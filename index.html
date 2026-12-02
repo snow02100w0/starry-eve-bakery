@@ -1564,6 +1564,134 @@ function renderBackground(){
 }
 
 /* ============ 渲染：全部 ============ */
+  /* ============ 渲染：菜單 ============ */
+function renderMenuGrid(){
+  const catTabs = document.getElementById("catTabs");
+  if(!catTabs) return;
+  
+  // 確保有預設分類
+  if(!window._curCat && D.categories.length > 0) window._curCat = D.categories[0];
+  
+  // 渲染分類按鈕
+  catTabs.innerHTML = D.categories.map(c => `
+    <button class="${c === window._curCat ? 'on' : ''}" onclick="window._curCat='${c}'; renderMenuGrid();">${c}</button>
+  `).join('');
+
+  // 渲染菜單內容
+  const grid = document.getElementById("menuGrid");
+  if(!grid) return;
+  
+  const filtered = D.menu.filter(m => m.cat === window._curCat);
+  if(filtered.length === 0){
+    grid.innerHTML = `<div class="cart-empty">此分類尚無餐點</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map((m, i) => {
+    // 找到在原陣列中的真實 index
+    const realIdx = D.menu.indexOf(m);
+    const isSoldOut = m.is_sold_out === true || m.sold_out === true;
+    return `
+      <div class="menu-item ${isSoldOut ? 'sold-out' : ''}">
+        <div class="admin-controls">
+          <button class="icon-btn" onclick="editItem('menu',${realIdx})">✎</button>
+        </div>
+        <div class="row">
+          <div class="name">${escapeHtml(m.name)}</div>
+          <div class="price">${escapeHtml(m.price)}</div>
+        </div>
+        ${m.en ? `<div class="en">${escapeHtml(m.en)}</div>` : ''}
+        <div class="desc">${escapeHtml(m.desc).replace(/\n/g, '<br>')}</div>
+        ${isSoldOut ? `<div class="sold-tag">已售罄</div>` : `<button class="add-order-btn" onclick="addToCart(${realIdx})">＋ 加點</button>`}
+      </div>
+    `;
+  }).join('');
+}
+
+/* ============ 渲染：員工 ============ */
+function renderStaffGrid(){
+  const grid = document.getElementById("staffGrid");
+  if(!grid) return;
+  grid.innerHTML = D.staff.map((s, i) => {
+    const onDuty = s.is_on_duty === true;
+    return `
+      <div class="staff-card ${onDuty ? 'on-duty' : ''}">
+        <div class="admin-controls">
+          <button class="icon-btn" onclick="editItem('staff',${i})">✎</button>
+        </div>
+        <div class="duty-badge ${onDuty ? 'on' : 'off'}">${onDuty ? '🟢 當值中' : '⚫ 休息中'}</div>
+        <div class="photo">
+          ${s.photo 
+            ? `<img src="${escapeHtml(s.photo)}" alt="${escapeHtml(s.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+               <div class="fallback" style="display:none">${escapeHtml(s.initial||s.name[0]||'?')}</div>` 
+            : `<div class="fallback">${escapeHtml(s.initial||s.name[0]||'?')}</div>`}
+        </div>
+        <div class="info">
+          <div class="n">${escapeHtml(s.name)}</div>
+          <div class="r">${escapeHtml(s.role)}</div>
+          <div class="b">${escapeHtml(s.bio).replace(/\n/g, '<br>')}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ============ 渲染：售罄管理 ============ */
+function renderStockGrid(){
+  const grid = document.getElementById("stockGrid");
+  if(!grid) return;
+  grid.innerHTML = D.menu.map((m, i) => {
+    const isSoldOut = m.is_sold_out === true || m.sold_out === true;
+    return `
+      <div class="stock-row">
+        <div class="sn">${escapeHtml(m.name)}<small>${escapeHtml(m.cat)}</small></div>
+        <button class="stock-btn ${isSoldOut ? 'sold' : ''}" onclick="toggleSoldOut(${i})">
+          ${isSoldOut ? '標記為販售中' : '標記為售罄'}
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+async function toggleSoldOut(idx){
+  if(!isOwner && !isStaff) return;
+  const m = D.menu[idx];
+  if(!m) return;
+  const newVal = !(m.is_sold_out === true || m.sold_out === true);
+  try{
+    const { error } = await sb.from('menu_items').update({is_sold_out: newVal}).eq('id', m.id);
+    if(error) throw error;
+    m.is_sold_out = newVal;
+    renderMenuGrid();
+    renderStockGrid();
+    toast(newVal ? `已將「${m.name}」標記為售罄` : `「${m.name}」已恢復販售`);
+  }catch(err){
+    console.error(err);
+    toast("操作失敗：" + (err.message||''));
+  }
+}
+
+/* ============ 渲染：當值排班 ============ */
+function renderDutyPanel(){
+  const grid = document.getElementById("dutyGrid");
+  const cntEl = document.getElementById("dutyCount");
+  if(!grid) return;
+  
+  const onDutyCount = D.staff.filter(s => s.is_on_duty === true).length;
+  if(cntEl) cntEl.textContent = `（目前 ${onDutyCount} 人當值）`;
+
+  grid.innerHTML = D.staff.map((s, i) => {
+    const onDuty = s.is_on_duty === true;
+    return `
+      <div class="duty-row ${onDuty ? 'on' : ''}">
+        <div class="dn">${escapeHtml(s.name)}<small>${escapeHtml(s.role)}</small></div>
+        <button class="duty-btn ${onDuty ? 'on' : ''}" onclick="toggleDuty(${i})">
+          ${onDuty ? '🟢 當值中' : '⚫ 休息中'}
+        </button>
+      </div>
+    `;
+  }).join('');
+}
 function render(){
   renderBackground();
   document.getElementById("homeTitle").textContent = D.home.title;
