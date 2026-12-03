@@ -1,0 +1,3952 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星夕烘焙屋 · Starry Eve Bakery</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Noto+Serif+TC:wght@400;600;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky-top:#0b1035;
+  --sky-mid:#3a2358;
+  --sky-warm:#c5643d;
+  --sky-glow:#f2b061;
+  --sea:#1a1c3a;
+  --gold:#f4d29a;
+  --gold-2:#c9994d;
+  --gold-bright:#ebc680;
+  --ink:#f6ecd6;
+  --ink-soft:#d9c9a3;
+  --panel:rgba(14,16,45,.55);
+  --panel-b:rgba(244,210,154,.35);
+  --parchment:#f4ebd9;
+  --parchment-2:#e8dcc5;
+  --parchment-3:#ddceb0;
+  --parchment-edge:#b89768;
+  --parchment-edge-2:#8f6f45;
+  --parchment-ink:#3e2c1c;
+  --parchment-ink-soft:#6b5334;
+  --stamp-red:#a8322a;
+  --stamp-red-2:#7a1f1a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:"Noto Serif TC","Zen Maru Gothic",serif;color:var(--ink);background:#000}
+button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:none}
+input,textarea,select{font-family:inherit}
+
+/* 載入保護 */
+#pageLoader{
+  position:fixed;inset:0;z-index:9999;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#050826 0%,#1a1746 40%,#3a2358 70%,#0a0d2a 100%);
+  color:var(--gold);letter-spacing:6px;font-size:14px;
+  font-family:"Cinzel","Noto Serif TC",serif;
+  transition:opacity .45s ease;
+}
+#pageLoader .loader-inner{display:flex;flex-direction:column;align-items:center;gap:14px}
+#pageLoader .loader-star{width:34px;height:34px;animation:loaderSpin 2.4s linear infinite;filter:drop-shadow(0 0 8px rgba(235,198,128,.7))}
+@keyframes loaderSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+#pageLoader .loader-text{opacity:.85;text-shadow:0 0 14px rgba(235,198,128,.5)}
+#pageLoader.hidden{opacity:0;pointer-events:none}
+#appRoot{opacity:0;transition:opacity .5s ease}
+body.app-ready #appRoot{opacity:1}
+body.app-ready #pageLoader{opacity:0;pointer-events:none}
+#homeTitle,#homeDesc,#announceGrid{opacity:0;transition:opacity .35s ease}
+body.app-ready #homeTitle,body.app-ready #homeDesc,body.app-ready #announceGrid{opacity:1}
+
+/* === 背景 === */
+.scene{position:fixed;inset:0;z-index:0;overflow:hidden;background:linear-gradient(180deg,#050826 0%,#1a1746 25%,#4b2a5e 48%,#a35146 60%,#e6a45c 66%,#f4c98a 68%,#1a1c3a 70%,#0a0d2a 100%)}
+.custom-bg{position:fixed;inset:-30px;z-index:1;background-size:cover;background-position:center;background-repeat:no-repeat;pointer-events:none;filter:blur(var(--bg-blur,0px));display:block;background-image:url("images/ffxiv_20260604_063233_878.webp");opacity:0;transition:opacity .6s ease;}
+.custom-bg.on{display:block}
+.custom-bg::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,var(--bg-dim,.5))}
+.stars,.stars2,.stars3,.bigstars{position:absolute;left:0;right:0;top:0;height:70%;background-repeat:repeat;pointer-events:none}
+.stars{background-image:
+  radial-gradient(1px 1px at 12px 22px,#fff,transparent),
+  radial-gradient(1px 1px at 48px 88px,#fff,transparent),
+  radial-gradient(1.4px 1.4px at 92px 40px,#fff,transparent),
+  radial-gradient(1px 1px at 140px 130px,#fff,transparent),
+  radial-gradient(1.2px 1.2px at 180px 66px,#fff8dc,transparent),
+  radial-gradient(1px 1px at 220px 12px,#fff,transparent),
+  radial-gradient(1.6px 1.6px at 260px 180px,#fff,transparent),
+  radial-gradient(1px 1px at 300px 100px,#fff,transparent),
+  radial-gradient(1px 1px at 340px 44px,#ffe9b8,transparent),
+  radial-gradient(1.3px 1.3px at 30px 160px,#fff,transparent),
+  radial-gradient(1px 1px at 70px 210px,#fff,transparent),
+  radial-gradient(1px 1px at 118px 8px,#fff,transparent),
+  radial-gradient(1.5px 1.5px at 200px 200px,#fff,transparent),
+  radial-gradient(1px 1px at 250px 60px,#fff,transparent),
+  radial-gradient(1px 1px at 290px 240px,#fff,transparent),
+  radial-gradient(1.2px 1.2px at 360px 220px,#fff8dc,transparent);
+  background-size:380px 260px;animation:twinkle 4s ease-in-out infinite alternate;opacity:.95}
+.stars2{background-image:
+  radial-gradient(1px 1px at 22px 40px,#fff,transparent),
+  radial-gradient(1.4px 1.4px at 60px 130px,#ffe9b8,transparent),
+  radial-gradient(1px 1px at 110px 20px,#fff,transparent),
+  radial-gradient(1px 1px at 150px 200px,#fff,transparent),
+  radial-gradient(1.5px 1.5px at 210px 80px,#fff,transparent),
+  radial-gradient(1px 1px at 250px 160px,#fff,transparent),
+  radial-gradient(1.2px 1.2px at 300px 30px,#fff,transparent),
+  radial-gradient(1px 1px at 340px 240px,#fff8dc,transparent),
+  radial-gradient(1px 1px at 80px 260px,#fff,transparent),
+  radial-gradient(1.3px 1.3px at 180px 300px,#fff,transparent),
+  radial-gradient(1px 1px at 260px 280px,#fff,transparent);
+  background-size:420px 340px;animation:twinkle 6s ease-in-out infinite alternate-reverse;opacity:.7}
+.stars3{background-image:
+  radial-gradient(0.8px 0.8px at 15px 55px,#fff,transparent),
+  radial-gradient(0.8px 0.8px at 55px 15px,#fff,transparent),
+  radial-gradient(0.8px 0.8px at 95px 95px,#fff,transparent),
+  radial-gradient(0.8px 0.8px at 135px 35px,#fff,transparent),
+  radial-gradient(0.8px 0.8px at 175px 145px,#fff,transparent),
+  radial-gradient(0.8px 0.8px at 215px 65px,#fff,transparent),
+  radial-gradient(0.8px 0.8px at 25px 175px,#fff,transparent),
+  radial-gradient(0.8px 0.8px at 75px 125px,#fff,transparent),
+  radial-gradient(0.8px 0.8px at 125px 205px,#fff,transparent),
+  radial-gradient(0.8px 0.8px at 185px 25px,#fff,transparent),
+  radial-gradient(0.8px 0.8px at 235px 195px,#fff,transparent);
+  background-size:260px 230px;animation:twinkle 8s ease-in-out infinite alternate;opacity:.55}
+.bigstars{background-image:
+  radial-gradient(2px 2px at 120px 60px,#fff,rgba(255,255,255,0) 60%),
+  radial-gradient(2.4px 2.4px at 380px 110px,#fff6d5,rgba(255,255,255,0) 60%),
+  radial-gradient(2px 2px at 620px 40px,#fff,rgba(255,255,255,0) 60%),
+  radial-gradient(2.6px 2.6px at 240px 180px,#ffe9b8,rgba(255,255,255,0) 60%),
+  radial-gradient(2px 2px at 500px 220px,#fff,rgba(255,255,255,0) 60%),
+  radial-gradient(2.2px 2.2px at 720px 160px,#fff,rgba(255,255,255,0) 60%),
+  radial-gradient(2px 2px at 60px 260px,#fff6d5,rgba(255,255,255,0) 60%);
+  background-size:820px 320px;animation:twinkle 3.5s ease-in-out infinite alternate;opacity:1;filter:drop-shadow(0 0 3px rgba(255,240,200,.9))}
+@keyframes twinkle{from{opacity:.2}to{opacity:1}}
+.milky{position:absolute;left:-10%;right:-10%;top:5%;height:50%;background:
+  radial-gradient(ellipse 60% 30% at 30% 40%,rgba(180,180,255,.12),transparent 70%),
+  radial-gradient(ellipse 50% 20% at 70% 25%,rgba(220,180,255,.10),transparent 70%),
+  radial-gradient(ellipse 40% 15% at 55% 55%,rgba(255,220,180,.08),transparent 70%);
+  transform:rotate(-8deg);filter:blur(2px);pointer-events:none;mix-blend-mode:screen}
+.shooting{position:absolute;top:0;left:0;width:100%;height:60%;pointer-events:none;overflow:hidden}
+.shooting span{position:absolute;width:120px;height:1px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff,rgba(255,255,255,0));filter:drop-shadow(0 0 6px #fff);transform:rotate(-25deg);opacity:0;animation:shoot 7s linear infinite}
+.shooting span:nth-child(1){top:12%;left:-20%;animation-delay:1s}
+.shooting span:nth-child(2){top:24%;left:-20%;animation-delay:3.5s;animation-duration:9s}
+.shooting span:nth-child(3){top:8%;left:-20%;animation-delay:6s;animation-duration:6s;width:160px}
+.shooting span:nth-child(4){top:30%;left:-20%;animation-delay:8.5s;animation-duration:8s}
+@keyframes shoot{
+  0%{transform:translate(0,0) rotate(-25deg);opacity:0}
+  5%{opacity:1}
+  40%{opacity:1}
+  60%{transform:translate(90vw,45vh) rotate(-25deg);opacity:0}
+  100%{transform:translate(90vw,45vh) rotate(-25deg);opacity:0}
+}
+.sun{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);width:min(46vh,320px);height:min(46vh,320px);border-radius:50%;background:radial-gradient(circle,#fff6d5 0%,#f7c266 40%,#e08a3a 65%,rgba(224,138,58,0) 72%);filter:blur(.5px);box-shadow:0 0 120px 40px rgba(247,180,90,.35)}
+.sea{position:absolute;left:0;right:0;top:70%;bottom:0;background:linear-gradient(180deg,#1a1c3a 0%,#0a0d2a 100%);overflow:hidden}
+.sea::before,.sea::after{content:"";position:absolute;left:-10%;right:-10%;height:2px;background:linear-gradient(90deg,transparent,rgba(247,200,120,.7),transparent);top:6%;filter:blur(.5px);animation:wave 6s ease-in-out infinite}
+.sea::after{top:14%;animation-delay:-3s;opacity:.5}
+@keyframes wave{50%{transform:translateX(20px)}}
+.reflect{position:absolute;left:50%;top:70%;transform:translateX(-50%);width:min(46vh,320px);height:22vh;background:radial-gradient(ellipse at center top,rgba(247,180,90,.55),rgba(247,180,90,0) 70%);filter:blur(2px);mix-blend-mode:screen;pointer-events:none}
+.horizon{position:absolute;left:0;right:0;top:70%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,220,160,.6),transparent);box-shadow:0 0 12px rgba(255,220,160,.5)}
+.cloud{position:absolute;height:24px;background:rgba(20,10,40,.55);border-radius:50%;filter:blur(6px)}
+.c1{width:220px;top:52%;left:8%}
+.c2{width:180px;top:58%;right:10%}
+.c3{width:260px;top:62%;left:35%}
+
+/* === 主容器 === */
+#appRoot{position:relative;z-index:2;height:100vh;display:flex;flex-direction:column;padding:24px 28px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:14px}
+.brand .logo{font-family:"Cinzel",serif;font-size:14px;letter-spacing:6px;color:var(--gold);opacity:.85}
+.brand h1{font-size:28px;font-weight:600;letter-spacing:8px;text-shadow:0 0 24px rgba(247,200,120,.35)}
+.brand small{font-family:"Cinzel",serif;color:var(--ink-soft);letter-spacing:3px;opacity:.7}
+
+/* 營業狀態招牌 */
+.shop-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:8px 18px;border-radius:999px;
+  font-size:13px;letter-spacing:3px;font-weight:600;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  transition:.4s ease;
+}
+.shop-badge.open{
+  background:linear-gradient(135deg,rgba(40,180,120,.25),rgba(20,80,60,.4));
+  border:1px solid rgba(120,230,170,.7);
+  color:#8bf0b8;
+  box-shadow:0 0 20px rgba(80,230,150,.4), inset 0 0 12px rgba(80,230,150,.2);
+  text-shadow:0 0 10px rgba(120,240,180,.6);
+}
+.shop-badge.closed{
+  background:linear-gradient(135deg,rgba(20,30,80,.6),rgba(10,15,40,.8));
+  border:1px solid rgba(180,180,200,.4);
+  color:#b0b0d0;
+  box-shadow:0 0 16px rgba(50,60,120,.4);
+}
+
+nav{display:flex;gap:6px;flex-wrap:nowrap;align-items:center;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;-ms-overflow-style:none}
+nav::-webkit-scrollbar{display:none}
+nav button{padding:8px 14px;border:1px solid transparent;border-radius:999px;color:var(--ink-soft);letter-spacing:2px;transition:.3s;font-size:13px;white-space:nowrap}
+nav button:hover{color:var(--gold);border-color:var(--panel-b)}
+nav button.active{color:#1a1030;background:linear-gradient(135deg,var(--gold),var(--gold-2));border-color:var(--gold);box-shadow:0 0 20px rgba(247,200,120,.4)}
+.admin-btn{padding:6px 12px;border:1px solid var(--panel-b);border-radius:999px;color:var(--gold);font-size:12px;letter-spacing:2px;background:rgba(18,24,42,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:.3s;white-space:nowrap}
+.admin-btn:hover{background:rgba(244,210,154,.12);border-color:var(--gold)}
+.admin-btn.on{background:rgba(244,210,154,.15);border-color:var(--gold);color:var(--gold-bright)}
+.logout-btn{padding:6px 12px;border:1px solid rgba(255,120,120,.5);border-radius:999px;color:#ff9a9a;font-size:12px;letter-spacing:2px;display:none;background:rgba(18,24,42,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);white-space:nowrap}
+.logout-btn:hover{background:rgba(255,120,120,.12);border-color:#ff9a9a}
+body.admin .logout-btn, body.staff-mode .logout-btn{display:inline-block}
+.change-pwd-btn{padding:6px 12px;border:1px solid rgba(120,180,255,.55);border-radius:999px;color:#9ec5ff;font-size:12px;letter-spacing:2px;display:none;background:rgba(18,24,42,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);white-space:nowrap}
+.change-pwd-btn:hover{background:rgba(120,180,255,.12);border-color:#9ec5ff}
+body.staff-mode .change-pwd-btn{display:inline-block}
+
+/* === 頁面切換 === */
+main{flex:1;position:relative;margin-top:20px;min-height:0}
+.page{position:absolute;inset:0;opacity:0;pointer-events:none;transform:translateY(20px) scale(.98);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.7,.3,1);display:flex;flex-direction:column;min-height:0}
+.page.active{opacity:1;pointer-events:auto;transform:translateY(0) scale(1)}
+.panel{background:var(--panel);border:1px solid var(--panel-b);border-radius:18px;backdrop-filter:blur(var(--panel-blur,14px));-webkit-backdrop-filter:blur(var(--panel-blur,14px));padding:28px 32px;box-shadow:0 20px 60px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.06);flex:1;display:flex;flex-direction:column;min-height:0}
+.panel h2{font-size:22px;letter-spacing:6px;color:var(--gold);border-bottom:1px dashed var(--panel-b);padding-bottom:12px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center}
+.panel h2 .en{font-family:"Cinzel",serif;font-size:12px;letter-spacing:4px;color:var(--ink-soft);opacity:.6}
+.scroll-area{flex:1;overflow-y:auto;padding-right:8px}
+.scroll-area::-webkit-scrollbar{width:6px}
+.scroll-area::-webkit-scrollbar-thumb{background:var(--gold-2);border-radius:3px}
+
+/* Home */
+.hero{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;gap:18px}
+.hero .tag{font-family:"Cinzel",serif;letter-spacing:8px;color:var(--gold);opacity:.8}
+.hero .title{font-size:min(6vh,54px);letter-spacing:14px;line-height:1.4;text-shadow:0 0 30px rgba(247,200,120,.4)}
+.hero .desc{max-width:640px;line-height:2;color:var(--ink-soft);letter-spacing:2px}
+.announce-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:20px;width:100%}
+.announce{background:rgba(10,12,40,.5);border:1px solid var(--panel-b);border-radius:12px;padding:16px;text-align:left;position:relative}
+.announce .date{font-family:"Cinzel",serif;font-size:11px;color:var(--gold);letter-spacing:2px;margin-bottom:6px}
+.announce .t{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:6px;letter-spacing:2px}
+.announce .b{font-size:13px;line-height:1.8;color:var(--ink-soft)}
+
+/* Menu */
+.cat-tabs{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.cat-tabs button{padding:6px 16px;border:1px solid var(--panel-b);border-radius:999px;font-size:12px;letter-spacing:3px;color:var(--ink-soft)}
+.cat-tabs button.on{background:var(--gold);color:#1a1030;border-color:var(--gold)}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.menu-item{background:rgba(10,12,40,.55);border:1px solid var(--panel-b);border-radius:12px;padding:16px;position:relative;transition:.3s;display:flex;flex-direction:column}
+.menu-item:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.menu-item .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}
+.menu-item .name{font-size:17px;font-weight:600;color:var(--gold);letter-spacing:2px}
+.menu-item .price{font-family:"Cinzel",serif;color:var(--ink);font-size:15px;white-space:nowrap}
+.menu-item .price::before{content:"❈ "}
+.menu-item .desc{font-size:13px;line-height:1.8;color:var(--ink-soft);flex:1}
+.menu-item .en{font-family:"Cinzel",serif;font-size:11px;letter-spacing:2px;color:var(--ink-soft);opacity:.55;margin-top:4px}
+.menu-item.sold-out{opacity:.6}
+.sold-tag{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:999px;font-size:11px;letter-spacing:2px;background:rgba(255,80,80,.15);border:1px solid rgba(255,120,120,.6);color:#ff9a9a}
+.add-order-btn{display:inline-block;margin-top:10px;padding:6px 14px;border:1px solid var(--panel-b);border-radius:8px;font-size:12px;letter-spacing:2px;color:var(--gold);transition:.2s;align-self:flex-start}
+.add-order-btn:hover:not(:disabled){border-color:var(--gold);background:rgba(244,210,154,.1)}
+.add-order-btn:disabled{opacity:.5;cursor:not-allowed;border-color:rgba(255,255,255,.1);color:var(--ink-soft)}
+
+/* Staff */
+.staff-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.staff-card{background:rgba(10,12,40,.55);border:1px solid var(--panel-b);border-radius:14px;overflow:hidden;position:relative;transition:.3s;display:flex;flex-direction:column}
+.staff-card:hover{border-color:var(--gold);box-shadow:0 8px 30px rgba(247,200,120,.15);transform:translateY(-2px)}
+.staff-card .photo{width:100%;aspect-ratio:1/1;background:linear-gradient(135deg,#2a1f52,#0f1030);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.staff-card .photo img{width:100%;height:100%;object-fit:cover;display:block}
+.staff-card .photo .fallback{font-family:"Cinzel",serif;font-size:64px;color:var(--gold);font-weight:700;text-shadow:0 0 24px rgba(247,200,120,.6);letter-spacing:0}
+.staff-card .photo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(180deg,transparent,rgba(10,12,40,.85));pointer-events:none}
+.staff-card .info{padding:16px 18px 20px;text-align:center}
+.staff-card .n{font-size:18px;letter-spacing:3px;color:var(--gold);margin-bottom:4px}
+.staff-card .r{font-family:"Cinzel",serif;font-size:12px;letter-spacing:3px;color:var(--ink-soft);margin-bottom:10px;opacity:.7}
+.staff-card .b{font-size:12px;line-height:1.8;color:var(--ink-soft);text-align:left}
+.staff-card .duty-badge{position:absolute;top:10px;right:10px;padding:4px 10px;border-radius:999px;font-size:11px;letter-spacing:1px;z-index:20;pointer-events:none;font-weight:600;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.staff-card .duty-badge.on{background:rgba(40,180,120,.22);border:1px solid rgba(90,230,160,.8);color:#8bf0b8;box-shadow:0 0 14px rgba(80,230,150,.55)}
+.staff-card .duty-badge.off{background:rgba(30,30,50,.6);border:1px solid rgba(180,180,200,.35);color:#b0b0c0;opacity:.85}
+.staff-card.on-duty{border-color:rgba(120,230,170,.65);box-shadow:0 0 22px rgba(80,230,150,.22),0 8px 30px rgba(247,200,120,.12)}
+.staff-card.on-duty .n{text-shadow:0 0 16px rgba(120,240,180,.4)}
+
+/* 未當值頭像灰階 */
+.staff-card:not(.on-duty) .photo img{filter:grayscale(100%);opacity:.75;transition:filter .3s,opacity .3s}
+.staff-card.on-duty .photo img{filter:none;opacity:1;transition:filter .3s,opacity .3s}
+
+/* Gallery */
+.gallery-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;align-items:start}
+.gallery-item{position:relative;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:linear-gradient(135deg,#2a1f52,#0f1030);border:1px solid var(--panel-b);cursor:pointer;transition:.3s;display:flex;align-items:center;justify-content:center}
+.gallery-item:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 10px 30px rgba(247,200,120,.2)}
+.gallery-item img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.gallery-item:hover img{transform:scale(1.05)}
+.gallery-item .caption{position:absolute;left:0;right:0;bottom:0;padding:10px 12px 8px;background:linear-gradient(180deg,transparent,rgba(10,12,40,.9));font-size:12px;color:var(--ink);letter-spacing:1px;pointer-events:none;opacity:0;transition:.3s}
+.gallery-item:hover .caption{opacity:1}
+.gallery-item .caption:empty{display:none}
+.gallery-item .broken{color:var(--ink-soft);font-size:12px;letter-spacing:2px;text-align:center;padding:8px}
+
+.gal-pager{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin:18px 0 8px;padding-top:14px;border-top:1px dashed var(--panel-b)}
+.gal-page-btn{padding:6px 14px;border:1px solid var(--panel-b);border-radius:6px;color:var(--ink-soft);font-size:13px;letter-spacing:2px;background:rgba(0,0,0,.2);transition:.2s;font-family:inherit;cursor:pointer}
+.gal-page-btn:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}
+.gal-page-btn.on{background:linear-gradient(135deg,var(--gold),var(--gold-2));color:#1a1030;border-color:var(--gold);font-weight:600}
+.gal-page-btn:disabled{opacity:.3;cursor:not-allowed}
+.gal-count{color:var(--ink-soft);font-size:12px;letter-spacing:2px;opacity:.7;margin-left:12px}
+
+/* Lightbox */
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:150;display:none;align-items:center;justify-content:center;padding:40px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.lightbox.on{display:flex}
+.lightbox img{max-width:90vw;max-height:82vh;border-radius:10px;box-shadow:0 30px 80px rgba(0,0,0,.6);border:1px solid var(--panel-b)}
+.lightbox .lb-caption{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);color:var(--ink);background:rgba(10,12,40,.8);padding:10px 20px;border-radius:999px;font-size:13px;letter-spacing:2px;border:1px solid var(--panel-b);max-width:80vw;text-align:center}
+.lightbox .lb-close{position:absolute;top:20px;right:24px;width:44px;height:44px;border-radius:50%;background:rgba(10,12,40,.7);border:1px solid var(--panel-b);color:var(--gold);font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.lightbox .lb-close:hover{background:rgba(244,210,154,.15);border-color:var(--gold)}
+.lightbox .lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;background:rgba(10,12,40,.7);border:1px solid var(--panel-b);color:var(--gold);font-size:24px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.lightbox .lb-prev{left:24px}
+.lightbox .lb-next{right:24px}
+.lightbox .lb-nav:hover{background:rgba(244,210,154,.15);border-color:var(--gold)}
+
+/* Contact */
+.contact-wrap{display:grid;grid-template-columns:1fr 1fr;gap:20px;height:100%}
+.contact-block{background:rgba(10,12,40,.5);border:1px solid var(--panel-b);border-radius:12px;padding:22px;position:relative}
+.contact-block h3{font-size:15px;letter-spacing:4px;color:var(--gold);margin-bottom:14px;padding-bottom:10px;border-bottom:1px dashed var(--panel-b)}
+.contact-block p{font-size:13px;line-height:2.1;color:var(--ink-soft);letter-spacing:1px}
+.contact-block .kv{display:grid;grid-template-columns:80px 1fr;gap:6px 12px;font-size:13px;line-height:2}
+.contact-block .kv b{color:var(--gold);font-weight:400;letter-spacing:2px}
+
+/* Guestbook */
+.gb-form{background:rgba(10,12,40,.5);border:1px solid var(--panel-b);border-radius:12px;padding:18px 20px;margin-bottom:18px}
+.gb-form .field{margin-bottom:10px}
+.gb-form .field:last-child{margin-bottom:0}
+.gb-list{display:flex;flex-direction:column;gap:12px}
+.gb-card{background:rgba(10,12,40,.55);border:1px solid var(--panel-b);border-radius:12px;padding:14px 16px;position:relative}
+.gb-card .gb-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.gb-card .gb-author{color:var(--gold);font-size:14px;letter-spacing:2px;font-weight:600}
+.gb-card .gb-time{font-family:"Cinzel",serif;color:var(--ink-soft);font-size:11px;letter-spacing:1px;opacity:.7}
+.gb-card .gb-msg{font-size:13px;line-height:1.9;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+.gb-card .gb-reply{margin-top:10px;padding:10px 12px;border-left:2px solid var(--gold-2);background:rgba(244,210,154,.06);border-radius:0 8px 8px 0;font-size:13px;line-height:1.8;color:var(--ink-soft)}
+.gb-card .gb-reply b{color:var(--gold);font-weight:600;letter-spacing:1px}
+.gb-card .gb-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.gb-btn{padding:4px 12px;border-radius:6px;font-size:12px;letter-spacing:1px;border:1px solid var(--panel-b);color:var(--gold);transition:.2s}
+.gb-btn:hover{border-color:var(--gold);background:rgba(244,210,154,.1)}
+.gb-btn.del{color:#ff9a9a;border-color:rgba(255,120,120,.5)}
+.gb-btn.del:hover{border-color:#ff9a9a;background:rgba(255,120,120,.12)}
+.gb-reply-editor{display:none;margin-top:10px}
+.gb-reply-editor.on{display:block}
+.gb-reply-editor textarea{width:100%;padding:8px 10px;background:rgba(0,0,0,.4);border:1px solid var(--panel-b);border-radius:8px;color:var(--ink);font-size:13px;font-family:inherit;min-height:60px;resize:vertical;outline:none}
+.gb-reply-editor textarea:focus{border-color:var(--gold)}
+.gb-reply-editor .btn-row{justify-content:flex-end;margin-top:8px}
+.gb-empty{color:var(--ink-soft);text-align:center;padding:20px 0;font-size:13px;letter-spacing:2px}
+.gb-note{font-size:11px;color:var(--ink-soft);opacity:.65;letter-spacing:1px;margin-top:6px;line-height:1.6}
+
+/* Modal */
+.modal-mask{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.modal-mask.on{display:flex}
+.modal{background:linear-gradient(180deg,#151538,#0a0c28);border:1px solid var(--panel-b);border-radius:16px;padding:28px;width:min(520px,92vw);max-height:88vh;overflow-y:auto;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.modal h3{color:var(--gold);letter-spacing:4px;margin-bottom:18px;font-size:18px;text-align:center}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;color:var(--ink-soft);letter-spacing:2px;margin-bottom:6px}
+.field input,.field textarea,.field select{width:100%;padding:10px 12px;background:rgba(0,0,0,.4);border:1px solid var(--panel-b);border-radius:8px;color:var(--ink);font-size:14px;outline:none;transition:.2s}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--gold)}
+.field textarea{resize:vertical;min-height:70px;font-family:inherit}
+.btn-row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.btn{padding:9px 20px;border-radius:8px;font-size:13px;letter-spacing:3px;transition:.2s;border:1px solid var(--panel-b);color:var(--ink-soft)}
+.btn:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}
+.btn.primary{background:linear-gradient(135deg,var(--gold),var(--gold-2));color:#1a1030;border-color:var(--gold);font-weight:600}
+.btn.primary:hover:not(:disabled){filter:brightness(1.1);color:#1a1030}
+.btn.danger{color:#ff9a9a;border-color:#663}
+.btn.danger:hover:not(:disabled){color:#ffb0b0;border-color:#a44}
+
+/* Admin controls */
+.admin-controls{position:absolute;top:8px;right:8px;display:none;gap:4px;z-index:10}
+body.admin .admin-controls{display:flex}
+.icon-btn{width:26px;height:26px;border-radius:6px;background:rgba(0,0,0,.5);border:1px solid var(--panel-b);color:var(--ink-soft);font-size:12px;display:flex;align-items:center;justify-content:center}
+.icon-btn:hover{color:var(--gold);border-color:var(--gold)}
+.add-card{border:2px dashed var(--panel-b);border-radius:12px;padding:20px;text-align:center;color:var(--ink-soft);font-size:14px;letter-spacing:3px;cursor:pointer;transition:.2s;display:none;align-items:center;justify-content:center;min-height:100px}
+.add-card:hover{border-color:var(--gold);color:var(--gold)}
+body.admin .add-card{display:flex}
+
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:rgba(20,20,50,.95);border:1px solid var(--gold);color:var(--gold);padding:12px 24px;border-radius:999px;z-index:200;letter-spacing:3px;font-size:13px;opacity:0;transition:.3s;pointer-events:none}
+.toast.on{opacity:1;top:30px}
+
+/* 點餐紙按鈕 */
+.cart-fab{
+  position:fixed;right:26px;bottom:26px;z-index:90;
+  display:flex;align-items:center;gap:10px;
+  padding:11px 18px 11px 15px;
+  border-radius:14px;
+  background:rgba(18,24,42,.85);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  color:var(--gold-bright);
+  font-family:"Noto Serif TC","Zen Maru Gothic",serif;
+  font-size:14px;letter-spacing:3px;font-weight:600;
+  cursor:pointer;transition:.3s ease;
+  border:1px solid rgba(235,198,128,.55);
+  box-shadow:0 4px 20px rgba(235,198,128,.25),inset 0 1px 0 rgba(255,240,210,.08);
+}
+.cart-fab:hover{
+  border-color:rgba(235,198,128,.9);
+  box-shadow:0 6px 26px rgba(235,198,128,.4),inset 0 1px 0 rgba(255,240,210,.14);
+  transform:translateY(-2px);
+}
+.cart-fab:active{transform:translateY(0)}
+.cart-fab .fab-icon{width:20px;height:20px;flex-shrink:0;display:block;filter:drop-shadow(0 0 4px rgba(235,198,128,.5))}
+.cart-fab .fab-icon svg{width:100%;height:100%;display:block}
+.cart-fab .fab-text{font-family:"Noto Serif TC","Zen Maru Gothic",serif;color:var(--gold-bright);text-shadow:0 0 10px rgba(235,198,128,.35);white-space:nowrap}
+.cart-fab .badge{min-width:20px;height:20px;display:flex;align-items:center;justify-content:center;border-radius:999px;background:radial-gradient(circle at 35% 30%,#ffe9b8,#d9a94f 70%,#a97b30);color:#2a1a08;font-family:"Cinzel",serif;font-weight:700;font-size:11px;letter-spacing:0;box-shadow:0 0 10px rgba(235,198,128,.55),inset 0 0 4px rgba(255,255,255,.5);border:1px solid rgba(255,235,190,.65)}
+
+/* 兌換卡包按鈕 */
+.redeem-fab{
+  position:fixed;right:26px;bottom:96px;z-index:90;
+  display:flex;align-items:center;gap:10px;
+  padding:11px 18px 11px 15px;
+  border-radius:14px;
+  background:rgba(18,24,42,.85);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  color:var(--gold-bright);
+  font-family:"Noto Serif TC","Zen Maru Gothic",serif;
+  font-size:14px;letter-spacing:3px;font-weight:600;
+  cursor:pointer;transition:.3s ease;
+  border:1px solid rgba(235,198,128,.55);
+  box-shadow:0 4px 20px rgba(235,198,128,.25),inset 0 1px 0 rgba(255,240,210,.08);
+}
+.redeem-fab:hover{
+  border-color:rgba(235,198,128,.9);
+  box-shadow:0 6px 26px rgba(235,198,128,.4),inset 0 1px 0 rgba(255,240,210,.14);
+  transform:translateY(-2px);
+}
+.redeem-fab:active{transform:translateY(0)}
+
+/* 點餐紙面板 */
+.cart-panel{
+  position:fixed;right:26px;bottom:166px;z-index:95;
+  width:min(400px,92vw);max-height:72vh;
+  display:none;flex-direction:column;
+  color:var(--parchment-ink);
+  border-radius:10px;
+  border:1px solid var(--parchment-edge);
+  outline:1px solid rgba(184,151,104,.35);
+  outline-offset:-5px;
+  background:
+    radial-gradient(ellipse at 18% 8%,rgba(255,250,235,.55),transparent 55%),
+    radial-gradient(ellipse at 85% 92%,rgba(180,140,90,.18),transparent 60%),
+    repeating-linear-gradient(0deg,rgba(120,90,50,.025) 0 1px,transparent 1px 5px),
+    linear-gradient(160deg,var(--parchment) 0%,var(--parchment-2) 55%,var(--parchment-3) 100%);
+  box-shadow:
+    0 30px 80px rgba(0,0,0,.65),
+    0 0 0 1px rgba(60,42,20,.15),
+    inset 0 0 0 1px rgba(255,248,230,.4),
+    inset 0 0 40px rgba(150,110,60,.16);
+  overflow:hidden;
+  transition:transform .18s ease, opacity .18s ease;
+}
+.cart-panel.on{display:flex;animation:parchmentOpen .32s cubic-bezier(.2,.8,.3,1)}
+@keyframes parchmentOpen{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.cart-panel .corner{position:absolute;width:26px;height:26px;z-index:5;pointer-events:none;color:var(--parchment-edge-2);opacity:.75}
+.cart-panel .corner svg{width:100%;height:100%;display:block}
+.cart-panel .corner.tl{top:6px;left:6px}
+.cart-panel .corner.tr{top:6px;right:6px;transform:scaleX(-1)}
+.cart-panel .corner.bl{bottom:6px;left:6px;transform:scaleY(-1)}
+.cart-panel .corner.br{bottom:6px;right:6px;transform:scale(-1,-1)}
+
+.cart-head{
+  padding:18px 22px 13px;
+  display:flex;justify-content:space-between;align-items:center;
+  font-family:"Ma Shan Zheng","Noto Serif TC",serif;
+  letter-spacing:3px;font-size:18px;color:var(--parchment-ink);
+  border-bottom:1px solid rgba(143,111,69,.35);
+  position:relative;margin:0 10px;
+}
+.cart-head::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:1px;background:rgba(143,111,69,.22)}
+.cart-head .title-wrap{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.cart-head .title-wrap .t-main{font-family:"Ma Shan Zheng","Noto Serif TC",serif;font-size:19px;letter-spacing:3px}
+.cart-head .title-wrap small{font-family:"Cinzel",serif;font-size:9.5px;letter-spacing:2.5px;opacity:.55;font-weight:400;color:var(--parchment-ink-soft)}
+.cart-head .close-x{width:26px;height:26px;border-radius:50%;color:var(--parchment-edge-2);font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;border:1px solid rgba(143,111,69,.4);background:rgba(255,248,230,.35);transition:.2s;flex-shrink:0}
+.cart-head .close-x:hover{background:rgba(255,248,230,.7);transform:rotate(90deg);border-color:var(--parchment-edge-2)}
+
+.cart-body{flex:1;overflow-y:auto;padding:10px 22px 12px;font-family:"Noto Serif TC",serif}
+.cart-body::-webkit-scrollbar{width:5px}
+.cart-body::-webkit-scrollbar-thumb{background:rgba(143,111,69,.4);border-radius:3px}
+.cart-body::-webkit-scrollbar-track{background:transparent}
+
+.cart-line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px dashed rgba(143,111,69,.4);font-size:14px;position:relative}
+.cart-line:last-child{border-bottom:none}
+.cart-line .nm{flex:1;color:var(--parchment-ink);line-height:1.5;font-family:"Noto Serif TC",serif}
+.cart-line .nm small{display:block;color:var(--parchment-ink-soft);font-size:11px;font-family:"Cinzel",serif;letter-spacing:1px;margin-top:1px}
+.qty-ctrl{display:flex;align-items:center;gap:7px}
+.qty-ctrl button{width:23px;height:23px;border-radius:50%;border:1px solid rgba(143,111,69,.45);color:var(--parchment-ink);font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;background:rgba(255,248,230,.4);transition:.2s}
+.qty-ctrl button:hover{background:rgba(255,248,230,.85);border-color:var(--parchment-edge-2)}
+.qty-ctrl span{min-width:20px;text-align:center;color:var(--parchment-ink);font-family:"Cinzel",serif;font-weight:700;font-size:14px}
+
+.cart-foot{padding:14px 22px 20px;border-top:1px solid rgba(143,111,69,.3);background:rgba(255,248,230,.18);margin:0 10px;position:relative}
+.cart-foot::before{content:"";position:absolute;left:0;right:0;top:-4px;height:1px;background:rgba(143,111,69,.18)}
+.cart-total{display:flex;justify-content:space-between;align-items:baseline;letter-spacing:2px;font-size:14px;font-family:"Ma Shan Zheng","Noto Serif TC",serif;margin-bottom:13px;color:var(--parchment-ink);padding-bottom:9px;border-bottom:1px dashed rgba(143,111,69,.4)}
+.cart-total span:first-child{font-size:15px}
+.cart-total #cartTotal{font-family:"Cinzel",serif;font-weight:700;font-size:17px;color:var(--parchment-edge-2)}
+
+.cart-foot .field{margin-bottom:10px}
+.cart-foot .field label{font-size:11px;color:var(--parchment-ink-soft);letter-spacing:2px;font-family:"Noto Serif TC",serif}
+.cart-foot input,.cart-foot textarea{font-size:13px;padding:8px 11px;background:rgba(255,250,240,.5);border:1px solid rgba(143,111,69,.45);border-radius:5px;color:var(--parchment-ink);font-family:"Noto Serif TC",serif;transition:.2s}
+.cart-foot input::placeholder,.cart-foot textarea::placeholder{color:rgba(107,83,52,.5)}
+.cart-foot input:focus,.cart-foot textarea:focus{border-color:var(--parchment-edge-2);background:rgba(255,250,240,.8);box-shadow:0 0 0 2px rgba(143,111,69,.15)}
+.cart-empty{color:var(--parchment-ink-soft);text-align:center;padding:26px 0;font-size:13px;letter-spacing:2px;font-family:"Noto Serif TC",serif;line-height:2}
+.cart-empty::before{content:"✦";display:block;font-family:"Cinzel",serif;font-size:20px;color:var(--parchment-edge);opacity:.6;margin-bottom:8px}
+.cart-foot .btn.primary{background:radial-gradient(circle at 50% 30%,#a83232,#7a1f1f 72%);color:#ffe9c4;border:1px solid #5e1414;font-family:"Ma Shan Zheng","Noto Serif TC",serif;letter-spacing:4px;font-size:15px;padding:11px 20px;border-radius:5px;box-shadow:0 4px 12px rgba(0,0,0,.3),inset 0 0 0 2px rgba(255,220,170,.35);text-shadow:0 1px 2px rgba(0,0,0,.4);transition:.2s}
+.cart-foot .btn.primary:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}
+.cart-foot .btn.primary:disabled{opacity:.5;cursor:not-allowed;filter:grayscale(1)}
+
+/* 蓋章動畫 */
+.cart-panel.stamping{animation:stampShake .42s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes stampShake{0%{transform:translateY(0) rotate(0)}18%{transform:translateY(3px) rotate(-.6deg)}36%{transform:translateY(-2px) rotate(.5deg)}54%{transform:translateY(2px) rotate(-.35deg)}72%{transform:translateY(-1px) rotate(.2deg)}100%{transform:translateY(0) rotate(0)}}
+.stamp-overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;z-index:40}
+.stamp-overlay.on{display:flex}
+.stamp-mark{width:min(70%,280px);aspect-ratio:1/1;border-radius:50%;border:4px solid rgba(168,50,42,.92);box-shadow:0 0 0 3px rgba(168,50,42,.55),0 0 0 9px rgba(168,50,42,.26),inset 0 0 26px rgba(168,50,42,.3);display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;color:rgba(168,50,42,.96);font-family:"Ma Shan Zheng","Noto Serif TC",serif;font-weight:700;font-size:clamp(12px,3vw,18px);letter-spacing:2px;line-height:1.4;background:radial-gradient(circle at 50% 45%,rgba(255,245,225,.25),rgba(255,245,225,0) 70%);text-shadow:0 1px 0 rgba(255,240,220,.5);mix-blend-mode:multiply;transform:scale(2.6) rotate(-12deg);opacity:0;filter:blur(1px)}
+.stamp-mark .stamp-inner{border:1px dashed rgba(168,50,42,.75);border-radius:50%;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:6px}
+.stamp-overlay.on .stamp-mark{animation:stampDrop .5s cubic-bezier(.19,1.2,.36,1) forwards}
+@keyframes stampDrop{0%{transform:scale(2.6) rotate(-12deg);opacity:0;filter:blur(1px)}55%{transform:scale(1.04) rotate(-4deg);opacity:1;filter:blur(0)}72%{transform:scale(.96) rotate(-3deg);opacity:1}100%{transform:scale(1) rotate(-3deg);opacity:1}}
+.stamp-mark .stamp-line{display:block;font-family:"Cinzel","Noto Serif TC",serif;font-size:.68em;letter-spacing:2.5px;opacity:.85;margin-top:5px}
+
+/* === 訂單管理 === */
+.stats-board{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;padding:16px 18px;background:rgba(10,12,40,.6);border:1px solid var(--gold-2);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(244,210,154,.15)}
+.stat-cell{text-align:center}
+.stat-cell .sv{font-family:"Cinzel",serif;font-size:24px;color:var(--gold);letter-spacing:1px;line-height:1.2;text-shadow:0 0 18px rgba(247,200,120,.35)}
+.stat-cell .sl{font-size:12px;color:var(--ink-soft);letter-spacing:2px;margin-top:4px}
+.stat-cell .sv small{font-size:13px;opacity:.8;margin-left:2px}
+
+.order-section{margin-bottom:22px}
+.order-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.order-section-head h3{color:var(--gold);letter-spacing:3px;font-size:14px}
+.order-section-head .cnt{color:var(--ink-soft);font-size:12px;letter-spacing:1px;opacity:.8;margin-left:8px}
+.clear-btn{padding:6px 14px;border-radius:8px;font-size:12px;letter-spacing:2px;color:#ff9a9a;border:1px solid rgba(255,120,120,.55);background:rgba(255,80,80,.08);transition:.2s}
+.clear-btn:hover{background:rgba(255,80,80,.18);border-color:#ff9a9a}
+.order-list{display:flex;flex-direction:column;gap:12px}
+.order-card{background:rgba(10,12,40,.6);border:1px solid var(--panel-b);border-radius:12px;padding:16px;position:relative}
+.order-card.done{opacity:.85;border-color:rgba(120,200,150,.35)}
+.order-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+.order-top .who{color:var(--gold);font-size:15px;letter-spacing:2px;font-weight:600}
+.order-top .time{color:var(--ink-soft);font-size:11px;font-family:"Cinzel",serif;letter-spacing:1px}
+.order-items{font-size:13px;line-height:1.9;color:var(--ink-soft)}
+.order-items .it{display:flex;justify-content:space-between;gap:10px}
+.order-total{margin-top:8px;text-align:right;color:var(--gold);font-size:14px;letter-spacing:2px}
+.order-note{margin-top:6px;font-size:12px;color:var(--ink-soft);opacity:.85}
+.order-handler{margin-top:6px;font-size:12px;color:var(--ink-soft);letter-spacing:1px;opacity:.9}
+.order-handler b{color:var(--gold);font-weight:600}
+.order-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.order-actions .btn{padding:6px 14px;font-size:12px}
+.order-done-tag{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;letter-spacing:2px;color:#9ee0b0;border:1px solid rgba(120,200,150,.5);background:rgba(120,200,150,.08)}
+.order-del-btn{margin-left:auto;padding:5px 12px;border-radius:6px;font-size:12px;letter-spacing:1px;color:#ff9a9a;border:1px solid rgba(255,120,120,.5);transition:.2s}
+.order-del-btn:hover{background:rgba(255,120,120,.12);border-color:#ff9a9a}
+.order-gacha-box{margin-top:10px;padding:10px;background:rgba(244,210,154,.08);border:1px dashed var(--gold-2);border-radius:8px;text-align:center;}
+.order-gacha-box .code{font-family:"Cinzel",serif;font-size:18px;color:var(--gold-bright);letter-spacing:2px;margin-bottom:8px;}
+.order-gacha-box .copy-btn{padding:6px 16px;font-size:12px;border-radius:6px;background:rgba(244,210,154,.15);border:1px solid var(--gold);color:var(--gold);cursor:pointer;transition:.2s;}
+.order-gacha-box .copy-btn:hover{background:rgba(244,210,154,.3);}
+
+.history-list{max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:6px}
+.history-list::-webkit-scrollbar{width:6px}
+.history-list::-webkit-scrollbar-thumb{background:var(--gold-2);border-radius:3px}
+.stock-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:14px}
+.stock-row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(10,12,40,.5);border:1px solid var(--panel-b);border-radius:10px;padding:10px 14px;font-size:13px}
+.stock-row .sn{color:var(--ink);flex:1;line-height:1.5}
+.stock-row .sn small{display:block;color:var(--ink-soft);font-size:11px}
+.stock-btn{padding:5px 12px;border-radius:6px;font-size:12px;letter-spacing:1px;border:1px solid var(--panel-b);color:var(--gold);white-space:nowrap}
+.stock-btn.sold{color:#ff9a9a;border-color:rgba(255,120,120,.5)}
+.stock-btn:hover{border-color:var(--gold)}
+
+/* 當值排班面板 */
+.duty-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:14px}
+.duty-row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(10,12,40,.5);border:1px solid var(--panel-b);border-radius:10px;padding:10px 14px;font-size:13px;transition:.2s}
+.duty-row.on{border-color:rgba(120,230,170,.6);background:rgba(30,90,60,.18);box-shadow:0 0 14px rgba(80,230,150,.12)}
+.duty-row .dn{color:var(--ink);flex:1;line-height:1.5}
+.duty-row .dn small{display:block;color:var(--ink-soft);font-size:11px}
+.duty-btn{padding:5px 12px;border-radius:6px;font-size:12px;letter-spacing:1px;border:1px solid var(--panel-b);color:var(--gold);white-space:nowrap;transition:.2s}
+.duty-btn.on{color:#8bf0b8;border-color:rgba(90,230,160,.7);background:rgba(40,180,120,.18)}
+.duty-btn:hover{border-color:var(--gold)}
+
+/* 音效開關 */
+.sound-toggle{padding:6px 14px;border-radius:999px;font-size:12px;letter-spacing:2px;border:1px solid var(--panel-b);color:var(--gold);transition:.2s;white-space:nowrap}
+.sound-toggle:hover{border-color:var(--gold);background:rgba(244,210,154,.1)}
+.sound-toggle.off{color:var(--ink-soft);opacity:.7}
+
+/* 店員帳號管理 */
+.staff-account-list{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.staff-account-row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(10,12,40,.5);border:1px solid var(--panel-b);border-radius:10px;padding:10px 14px;font-size:13px}
+.staff-account-row .an{color:var(--gold);letter-spacing:2px;font-weight:600}
+.staff-account-row .del-staff{padding:4px 12px;border-radius:6px;font-size:12px;letter-spacing:1px;color:#ff9a9a;border:1px solid rgba(255,120,120,.5);transition:.2s}
+.staff-account-row .del-staff:hover{background:rgba(255,120,120,.12);border-color:#ff9a9a}
+.staff-account-empty{color:var(--ink-soft);text-align:center;padding:14px 0;font-size:12px;letter-spacing:2px}
+
+.open-staff-acc-btn{width:100%;padding:12px;border-radius:10px;border:1px solid var(--gold-2);background:rgba(244,210,154,.08);color:var(--gold);letter-spacing:3px;font-size:14px;transition:.2s;margin-top:6px}
+.open-staff-acc-btn:hover{background:rgba(244,210,154,.16);border-color:var(--gold)}
+
+/* === 新功能：小費錢包 === */
+.tip-wallet-container{display:flex;flex-direction:column;gap:16px;margin-bottom:20px;width:100%;margin:0 auto 20px auto;}
+.wallet-card{background:linear-gradient(135deg,rgba(14,20,45,.8),rgba(10,12,30,.9));border:1px solid var(--gold-2);border-radius:14px;padding:20px;box-shadow:0 8px 30px rgba(0,0,0,.4);position:relative;overflow:hidden}
+.wallet-card::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.wallet-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+.wallet-title{color:var(--gold);font-size:16px;letter-spacing:2px;font-weight:600;display:flex;align-items:center;gap:8px}
+.wallet-amount{font-family:"Cinzel",serif;font-size:32px;color:var(--gold-bright);text-shadow:0 0 20px rgba(235,198,128,.5);letter-spacing:2px;text-align:right}
+.wallet-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.wallet-actions .btn{flex:1;min-width:140px}
+.wallet-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%;margin:0 auto;}
+@media(max-width:720px){.wallet-grid{grid-template-columns:1fr}}
+
+/* 全店小費結算總表 */
+.tip-summary-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+.tip-summary-table th{color:var(--ink-soft);text-align:left;padding:8px 10px;border-bottom:1px solid var(--panel-b);font-weight:400;letter-spacing:1px}
+.tip-summary-table td{color:var(--ink);padding:8px 10px;border-bottom:1px dashed rgba(255,255,255,.05)}
+.tip-summary-table td:last-child{text-align:right;color:var(--gold);font-family:"Cinzel",serif}
+.tip-summary-table tr.total-row td{border-top:2px solid var(--gold-2);border-bottom:none;font-weight:600;font-size:15px;color:var(--gold-bright);padding-top:12px}
+.tip-reset-btn{padding:6px 14px;border-radius:6px;font-size:12px;letter-spacing:1px;color:#ff9a9a;border:1px solid rgba(255,120,120,.5);transition:.2s}
+.tip-reset-btn:hover{background:rgba(255,120,120,.12);border-color:#ff9a9a}
+
+/* 營業開關 */
+.shop-toggle-container{display:flex;align-items:center;justify-content:space-between;background:rgba(10,12,40,.6);border:1px solid var(--panel-b);border-radius:12px;padding:16px 20px;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.shop-toggle-label{color:var(--ink);font-size:15px;letter-spacing:2px;display:flex;align-items:center;gap:10px}
+.shop-toggle-btn{padding:10px 24px;border-radius:999px;font-size:14px;letter-spacing:2px;font-weight:600;transition:.3s ease;display:flex;align-items:center;gap:8px}
+.shop-toggle-btn.open{background:rgba(40,180,120,.2);border:1px solid rgba(90,230,160,.8);color:#8bf0b8;box-shadow:0 0 15px rgba(80,230,150,.3)}
+.shop-toggle-btn.closed{background:rgba(30,30,50,.6);border:1px solid rgba(180,180,200,.4);color:#b0b0c0}
+.shop-toggle-btn:hover{filter:brightness(1.2)}
+
+/* === 新功能：幸運卡彈窗 === */
+.luck-card-modal{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:250;display:none;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:20px;opacity:0;transition:opacity .3s ease}
+.luck-card-modal.on{display:flex;opacity:1}
+.luck-card-wrapper{position:relative;perspective:1200px;cursor:pointer;margin-bottom:20px;transition:width .3s ease, aspect-ratio .3s ease;max-width:90vw}
+.luck-card-inner{position:relative;width:100%;height:100%;text-align:center;transition:transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);transform-style:preserve-3d}
+.luck-card-wrapper.flipped .luck-card-inner{transform:rotateY(180deg)}
+.luck-card-front,.luck-card-back{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6);border:2px solid var(--gold-2)}
+.luck-card-front img{width:100%;height:100%;object-fit:cover;display:block}
+.luck-card-back{background:linear-gradient(135deg,#0b1035,#1a1746);transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;border-color:var(--gold);position:relative}
+.luck-card-back::before{content:"";position:absolute;inset:8px;border:1px solid rgba(244,210,154,.4);border-radius:10px;pointer-events:none}
+.luck-card-back::after{content:"";position:absolute;inset:12px;border:1px dashed rgba(244,210,154,.2);border-radius:8px;pointer-events:none}
+.luck-title{color:var(--gold-bright);font-size:22px;letter-spacing:6px;margin-bottom:10px;text-shadow:0 0 15px rgba(244,210,154,.5);font-family:"Noto Serif TC",serif;font-weight:700;}
+.luck-rank{font-size:36px;font-weight:700;margin-bottom:10px;text-shadow:0 0 20px currentColor;font-family:"Noto Serif TC",serif;}
+.luck-rank.daji{color:#ff6b6b;text-shadow:0 0 20px #ff6b6b}
+.luck-rank.zhongji{color:#ffd93d;text-shadow:0 0 20px #ffd93d}
+.luck-rank.xiaoji{color:#6bff6b;text-shadow:0 0 20px #6bff6b}
+.luck-rank.daxiong{color:#8a2be2;text-shadow:0 0 20px #8a2be2}
+.luck-rank.xiaoxiong{color:#4b0082;text-shadow:0 0 20px #4b0082}
+.luck-rank.weixiong{color:#483d8b;text-shadow:0 0 20px #483d8b}
+.luck-desc{color:var(--ink);font-size:14px;line-height:1.8;letter-spacing:1px;padding:0 10px;font-family:'Zen Maru Gothic', 'Noto Sans TC', sans-serif;}
+.luck-card-hint{color:var(--ink-soft);font-size:13px;letter-spacing:2px;margin-bottom:14px;text-shadow:0 2px 4px rgba(0,0,0,.5)}
+.luck-card-close-btn{padding:12px 30px;border-radius:999px;background:linear-gradient(135deg,var(--gold),var(--gold-2));color:#1a1030;font-weight:600;letter-spacing:3px;font-size:15px;box-shadow:0 4px 20px rgba(235,198,128,.4);transition:.3s}
+.luck-card-close-btn:hover{transform:translateY(-2px);box-shadow:0 6px 25px rgba(235,198,128,.6)}
+
+/* 純文字幸運籤 (未達標) */
+.plain-fortune-modal{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:250;display:none;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:20px;opacity:0;transition:opacity .3s ease}
+.plain-fortune-modal.on{display:flex;opacity:1}
+.plain-fortune-card{background:linear-gradient(135deg,#0b1035,#1a1746);border:2px solid var(--gold-2);border-radius:16px;padding:30px 24px;width:min(400px, 90vw);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6);position:relative;}
+.plain-fortune-card::before{content:"";position:absolute;inset:8px;border:1px dashed rgba(244,210,154,.3);border-radius:10px;pointer-events:none}
+.plain-fortune-title{color:var(--gold-bright);font-size:20px;letter-spacing:4px;margin-bottom:20px;text-shadow:0 0 15px rgba(244,210,154,.5);font-family:"Noto Serif TC",serif;font-weight:700;}
+.plain-fortune-rank{font-size:42px;font-weight:700;margin-bottom:16px;text-shadow:0 0 20px currentColor;font-family:"Noto Serif TC",serif;}
+.plain-fortune-desc{color:var(--ink);font-size:15px;line-height:1.8;letter-spacing:1px;margin-bottom:20px;font-family:'Zen Maru Gothic', 'Noto Sans TC', sans-serif;}
+.plain-fortune-note{font-size:12px;color:var(--ink-soft);letter-spacing:1px;border-top:1px dashed var(--panel-b);padding-top:14px;margin-bottom:20px;}
+
+/* 神祕卡包 */
+.mystery-pack-modal{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:250;display:none;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:20px;opacity:0;transition:opacity .3s ease}
+.mystery-pack-modal.on{display:flex;opacity:1}
+.mystery-pack{width:240px;height:340px;background:linear-gradient(135deg,#0b1035,#1a1746);border:3px solid var(--gold);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;box-shadow:0 0 50px rgba(244,210,154,.4), 0 20px 60px rgba(0,0,0,.8);transition:.3s;overflow:hidden;}
+.mystery-pack:hover{transform:scale(1.05);box-shadow:0 0 80px rgba(244,210,154,.6), 0 20px 60px rgba(0,0,0,.8);}
+.mystery-pack::before{content:"";position:absolute;inset:10px;border:1px solid rgba(244,210,154,.4);border-radius:10px;pointer-events:none}
+.mystery-pack::after{content:"";position:absolute;inset:14px;border:1px dashed rgba(244,210,154,.2);border-radius:8px;pointer-events:none}
+.mystery-pack-star{font-size:48px;color:var(--gold-bright);margin-bottom:16px;text-shadow:0 0 20px var(--gold);animation:pulseStar 2s infinite alternate;}
+@keyframes pulseStar{from{transform:scale(1);opacity:.8}to{transform:scale(1.2);opacity:1}}
+.mystery-pack-title{color:var(--gold-bright);font-size:18px;letter-spacing:4px;font-weight:700;font-family:"Noto Serif TC",serif;text-align:center;padding:0 10px;line-height:1.4;}
+.mystery-pack-hint{color:var(--ink-soft);font-size:12px;letter-spacing:2px;margin-top:30px;animation:blink 1.5s infinite;}
+@keyframes blink{0%,100%{opacity:.5}50%{opacity:1}}
+
+/* 幸運籤文管理 */
+.luck-edit-list{display:flex;flex-direction:column;gap:10px;margin-top:10px;max-height:300px;overflow-y:auto;padding-right:4px}
+.luck-edit-list::-webkit-scrollbar{width:4px}
+.luck-edit-list::-webkit-scrollbar-thumb{background:var(--gold-2);border-radius:2px}
+.luck-edit-row{display:flex;gap:8px;align-items:flex-start;background:rgba(0,0,0,.2);padding:10px;border-radius:8px;border:1px solid var(--panel-b)}
+.luck-edit-row input.lv{width:80px;flex-shrink:0;text-align:center}
+.luck-edit-row textarea{flex:1;min-height:60px;resize:vertical}
+.luck-edit-row .del-luck-btn{color:#ff9a9a;border-color:rgba(255,120,120,.5);padding:4px 8px;height:fit-content}
+.luck-edit-row .del-luck-btn:hover{background:rgba(255,120,120,.12);border-color:#ff9a9a}
+
+/* 卡包設定面板 */
+.gacha-settings-panel{display:grid;grid-template-columns:1fr;gap:16px;margin-top:10px}
+.gacha-threshold-row{display:flex;align-items:center;gap:12px;background:rgba(10,12,40,.5);padding:12px;border-radius:8px;border:1px solid var(--panel-b)}
+.gacha-threshold-row label{font-size:13px;color:var(--ink-soft);letter-spacing:1px;white-space:nowrap;}
+.gacha-threshold-row input{width:150px;text-align:center;font-family:"Cinzel",serif;font-size:16px;color:var(--gold);}
+.card-weights-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:10px;max-height:300px;overflow-y:auto;padding-right:6px;}
+.card-weight-item{background:rgba(0,0,0,.3);border:1px solid var(--panel-b);border-radius:8px;padding:8px;text-align:center;}
+.card-weight-item img{width:100%;height:60px;object-fit:cover;border-radius:4px;margin-bottom:6px;border:1px solid rgba(255,255,255,.1);}
+.card-weight-item .c-num{font-size:11px;color:var(--ink-soft);margin-bottom:4px;}
+.card-weight-item input{width:100%;text-align:center;padding:4px;font-size:12px;font-family:"Cinzel",serif;margin-bottom:4px;}
+.card-weight-item .c-pct{font-size:11px;color:var(--gold-bright);}
+
+@media (max-width:1024px){.gallery-grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:720px){
+  #appRoot{padding:16px}
+  .brand h1{font-size:20px;letter-spacing:5px}
+  .brand .logo{display:none}
+  nav button{padding:8px 12px;letter-spacing:2px;font-size:12px}
+  .panel{padding:18px}
+  .contact-wrap{grid-template-columns:1fr}
+  .hero .title{font-size:26px;letter-spacing:6px}
+  .gallery-grid{grid-template-columns:repeat(2,1fr)}
+  .cart-fab{right:16px;bottom:16px;padding:10px 14px 10px 12px;font-size:13px}
+  .redeem-fab{right:16px;bottom:82px;padding:10px 14px 10px 12px;font-size:13px}
+  .cart-panel{right:16px;bottom:150px;width:min(360px,94vw)}
+  .stats-board{grid-template-columns:1fr 1fr;gap:10px}
+  .stat-cell .sv{font-size:20px}
+  .wallet-grid{grid-template-columns:1fr}
+}
+</style>
+<link rel="preload" as="image" href="images/ffxiv_20260604_063233_878.webp" fetchpriority="high" data-bg-patcher>
+</head>
+<body>
+
+<div id="pageLoader">
+  <div class="loader-inner">
+    <svg class="loader-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2l2.4 6.2 6.6.5-5 4.3 1.6 6.5L12 16l-5.6 3.5 1.6-6.5-5-4.3 6.6-.5L12 2z"/>
+    </svg>
+    <div class="loader-text">✦ 星夕烘焙屋 · 正在點亮星辰 ✦</div>
+  </div>
+</div>
+
+<!-- 背景 -->
+<div class="scene" aria-hidden="true">
+  <div class="milky"></div>
+  <div class="stars"></div>
+  <div class="stars2"></div>
+  <div class="stars3"></div>
+  <div class="bigstars"></div>
+  <div class="shooting"><span></span><span></span><span></span><span></span></div>
+  <div class="sun"></div>
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="cloud c3"></div>
+  <div class="horizon"></div>
+  <div class="sea"></div>
+  <div class="reflect"></div>
+</div>
+<div class="custom-bg" id="customBg"></div>
+
+<div id="appRoot">
+  <header>
+    <div class="brand">
+      <span class="logo">✦ STARRY EVE ✦</span>
+      <div>
+        <h1>星夕烘焙屋</h1>
+        <small>Starry Eve Bakery · Since Eorzea</small>
+      </div>
+    </div>
+    
+    <div id="shopBadge" class="shop-badge open" onclick="document.getElementById('adminBtn').click()">
+      ✦ 營業中 · OPEN NOW
+    </div>
+
+    <nav id="nav">
+      <button data-page="home" class="active">首頁</button>
+      <button data-page="menu">菜單</button>
+      <button data-page="staff">員工</button>
+      <button data-page="gallery">相簿</button>
+      <button data-page="guestbook">留言板</button>
+      <button data-page="contact">聯絡</button>
+      <button data-page="orders" id="ordersNavBtn" style="display:none">📋 即時接單</button>
+      <button id="changePwdBtn" class="change-pwd-btn">🔑 修改我的密碼</button>
+      <button id="adminBtn" class="admin-btn">🔒 管理員</button>
+      <button id="logoutBtn" class="logout-btn">🚪 登出</button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="page active" id="page-home">
+      <div class="panel">
+        <h2>店主寄語 <span class="en">WELCOME</span></h2>
+        <div class="scroll-area">
+          <div class="hero">
+            <div class="tag">◆ ANNOUNCEMENT ◆</div>
+            <div class="title" id="homeTitle"></div>
+            <div class="desc" id="homeDesc"></div>
+            <div class="announce-grid" id="announceGrid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-menu">
+      <div class="panel">
+        <h2>菜單 <span class="en">MENU</span></h2>
+        <div class="cat-tabs" id="catTabs"></div>
+        <div class="scroll-area">
+          <div class="menu-grid" id="menuGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-staff">
+      <div class="panel">
+        <h2>員工介紹 <span class="en">OUR STAFF</span></h2>
+        <div class="scroll-area">
+          <div class="staff-grid" id="staffGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-gallery">
+      <div class="panel">
+        <h2>店內相簿 <span class="en">GALLERY</span></h2>
+        <div class="scroll-area">
+          <div class="gallery-grid" id="galleryGrid"></div>
+          <div id="galleryPager"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-guestbook">
+      <div class="panel">
+        <h2>旅人留言板 <span class="en">GUESTBOOK</span></h2>
+        <div class="scroll-area">
+          <div class="gb-form">
+            <div class="field">
+              <label>遊戲內角色名稱（必填）</label>
+              <input type="text" id="gbName" maxlength="40" placeholder="例：雪蘿">
+            </div>
+            <div class="field">
+              <label>留言內容（必填）</label>
+              <textarea id="gbMsg" maxlength="500" placeholder="留下你想對星夕說的話…"></textarea>
+            </div>
+            <div class="btn-row" style="justify-content:flex-end;margin-top:6px">
+              <button class="btn primary" id="gbSubmitBtn">送出留言</button>
+            </div>
+            <div class="gb-note">送出後會即時顯示在下方。店長或店員有空時會親自回覆你。</div>
+          </div>
+          <div class="gb-list" id="gbList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-contact">
+      <div class="panel">
+        <h2>聯絡與預約 <span class="en">CONTACT</span></h2>
+        <div class="scroll-area">
+          <div class="contact-wrap" id="contactWrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-orders">
+      <div class="panel">
+        <h2>即時訂單與售罄管理 <span class="en">ORDERS</span>
+          <button class="sound-toggle" id="soundToggleBtn" style="margin-left:12px;font-size:11px;letter-spacing:1px">🔊 音效提醒：開</button>
+        </h2>
+        <div class="scroll-area">
+          <div class="stats-board" id="statsBoard">
+            <div class="stat-cell"><div class="sv" id="statPending">0</div><div class="sl">⏳ 待處理單數</div></div>
+            <div class="stat-cell"><div class="sv" id="statCompleted">0</div><div class="sl">✅ 已出餐單數</div></div>
+            <div class="stat-cell"><div class="sv" id="statRevenue">0<small> Gil</small></div><div class="sl">💰 今日累計營業額</div></div>
+            <div class="stat-cell"><div class="sv" id="statTips">0<small> Gil</small></div><div class="sl">💝 今日小費總額</div></div>
+          </div>
+
+          <!-- 開關控制 -->
+          <div class="shop-toggle-container">
+            <div class="shop-toggle-label">
+              <span>🏪 本店營業狀態</span>
+              <span style="font-size:11px;opacity:.6;letter-spacing:1px">(切換後全店訪客即時更新)</span>
+            </div>
+            <button id="shopToggleBtn" class="shop-toggle-btn open" onclick="toggleShopStatus()">
+              🟢 營業中
+            </button>
+          </div>
+
+          <!-- 小費錢包區塊 -->
+          <div class="tip-wallet-container" id="tipWalletContainer" style="display:none;">
+            <div class="wallet-grid" id="walletGrid">
+              <!-- 動態渲染 -->
+            </div>
+          </div>
+
+          <div style="margin-bottom:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <button class="btn" id="refreshOrdersBtn">🔄 重新整理</button>
+            <span style="font-size:12px;color:var(--ink-soft);opacity:.7" id="ordersUpdated"></span>
+            <span style="font-size:11px;color:var(--ink-soft);opacity:.6" id="realtimeStatus">📡 即時監聽中…</span>
+          </div>
+
+          <div class="order-section">
+            <div class="order-section-head">
+              <h3>🛎️ 今日當值店員排班 <span class="cnt" id="dutyCount"></span></h3>
+              <span style="font-size:11px;color:var(--ink-soft);opacity:.7">店長與店員皆可點擊切換上下班狀態</span>
+            </div>
+            <div class="duty-grid" id="dutyGrid"></div>
+          </div>
+
+          <div class="order-section">
+            <div class="order-section-head">
+              <h3>⏳ 待處理訂單 <span class="cnt" id="pendingCount">0 筆</span></h3>
+            </div>
+            <div class="order-list" id="orderList"></div>
+          </div>
+
+          <div class="order-section">
+            <div class="order-section-head">
+              <h3>📜 已出餐歷史紀錄 <span class="cnt" id="historyCount">0 筆</span></h3>
+              <button class="clear-btn" id="clearHistoryBtn" style="display:none">🗑️ 清空所有已出餐紀錄</button>
+            </div>
+            <div class="history-list" id="historyList"></div>
+          </div>
+
+          <div class="order-section">
+            <div class="order-section-head">
+              <h3>🍽️ 餐點售罄管理 <span class="cnt" id="stockCount"></span></h3>
+            </div>
+            <div class="stock-grid" id="stockGrid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 登入 Modal -->
+<div class="modal-mask" id="loginModal">
+  <div class="modal">
+    <h3>管理員登入</h3>
+    <div class="field">
+      <label>密碼</label>
+      <input type="password" id="pwdInput" placeholder="輸入店長或店員專屬密碼">
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="closeModal('loginModal')">取消</button>
+      <button class="btn primary" id="loginBtn">登入</button>
+    </div>
+    <div style="margin-top:12px;font-size:11px;color:var(--ink-soft);opacity:.6;line-height:1.7">
+      系統會自動辨識身分：店長密碼 → 👑 店長；店員專屬密碼 → 🛎️ 該店員。
+    </div>
+  </div>
+</div>
+
+<!-- 店員修改密碼 Modal -->
+<div class="modal-mask" id="changePwdModal">
+  <div class="modal">
+    <h3>🔑 修改我的密碼</h3>
+    <div class="field">
+      <label>目前登入身分</label>
+      <div style="color:var(--gold);letter-spacing:2px;font-size:14px" id="changePwdWho">—</div>
+    </div>
+    <div class="field">
+      <label>舊密碼</label>
+      <input type="password" id="oldPwdInput" placeholder="輸入目前的密碼">
+    </div>
+    <div class="field">
+      <label>新密碼</label>
+      <input type="password" id="newPwdInput" placeholder="輸入新密碼（至少 4 碼）">
+    </div>
+    <div class="field">
+      <label>確認新密碼</label>
+      <input type="password" id="newPwdConfirm" placeholder="再輸入一次新密碼">
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="closeModal('changePwdModal')">取消</button>
+      <button class="btn primary" id="saveMyPwdBtn">確認修改</button>
+    </div>
+  </div>
+</div>
+
+<!-- 編輯 Modal -->
+<div class="modal-mask" id="editModal">
+  <div class="modal">
+    <h3 id="editTitle">編輯</h3>
+    <div id="editFields"></div>
+    <div class="btn-row">
+      <button class="btn danger" id="deleteBtn" style="margin-right:auto">刪除</button>
+      <button class="btn" onclick="closeModal('editModal')">取消</button>
+      <button class="btn primary" id="saveBtn">儲存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 管理員面板 -->
+<div class="modal-mask" id="adminModal">
+  <div class="modal">
+    <h3>管理員面板</h3>
+    <div class="field">
+      <label>資料匯出 / 匯入</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="exportBtn">💾 匯出 JSON</button>
+        <button class="btn" id="importBtn">📂 匯入 JSON</button>
+        <input type="file" id="importFile" accept=".json" style="display:none">
+      </div>
+    </div>
+    <div class="field">
+      <label>修改店長密碼</label>
+      <input type="password" id="newPwd" placeholder="新店長密碼（留空不變更）">
+    </div>
+    <div class="field">
+      <label>首頁大字標題</label>
+      <input type="text" id="editHomeTitle">
+    </div>
+    <div class="field">
+      <label>首頁副標描述</label>
+      <textarea id="editHomeDesc"></textarea>
+    </div>
+    <div class="field">
+      <label>自訂背景圖網址（留空使用預設星空夕陽動畫）</label>
+      <input type="text" id="editBgUrl" placeholder="https://... 貼圖床連結，例如 Imgur / Discord">
+    </div>
+    <div class="field">
+      <label>背景遮罩暗度：<span id="bgDimVal">50</span>%（越大越暗，讓文字更清楚）</label>
+      <input type="range" id="editBgDim" min="0" max="90" value="50" style="width:100%">
+    </div>
+    <div class="field">
+      <label>背景圖本身模糊度：<span id="bgBlurVal">0</span>px（0 = 清晰）</label>
+      <input type="range" id="editBgBlur" min="0" max="30" value="0" style="width:100%">
+    </div>
+    <div class="field">
+      <label>面板玻璃磨砂效果：<span id="bgPanelBlurVal">14</span>px（0 = 完全清晰能看到背景，越大越像毛玻璃）</label>
+      <input type="range" id="editBgPanelBlur" min="0" max="30" value="14" style="width:100%">
+    </div>
+    <div class="field" style="margin-top:6px">
+      <label>店員帳號管理</label>
+      <button class="open-staff-acc-btn" id="openStaffAccBtn">🔑 開啟店員帳號管理</button>
+    </div>
+    <div class="field" style="margin-top:16px">
+      <label>📜 拉拉肥星夕幸運籤內容管理</label>
+      <button class="open-staff-acc-btn" id="openLuckEditBtn" style="border-color:var(--gold);color:var(--gold-bright)">📝 開啟幸運籤文編輯</button>
+    </div>
+    <div class="field" style="margin-top:16px">
+      <label>🎴 神祕卡包與加新卡設定</label>
+      <button class="open-staff-acc-btn" id="openGachaSettingsBtn" style="border-color:var(--gold);color:var(--gold-bright)">⚙️ 開啟卡包設定</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn danger" id="logoutBtn2" style="margin-right:auto">登出</button>
+      <button class="btn" onclick="closeModal('adminModal')">關閉</button>
+      <button class="btn primary" id="adminSaveBtn">套用</button>
+    </div>
+    <div style="margin-top:14px;font-size:11px;color:var(--ink-soft);opacity:.6;line-height:1.8">
+      提示：所有內容已同步至 Supabase 雲端資料庫。若要備份，請「匯出 JSON」保存。
+    </div>
+  </div>
+</div>
+
+<!-- 店員帳號管理 Modal -->
+<div class="modal-mask" id="staffAccountsModal">
+  <div class="modal">
+    <h3>🔑 店員帳號管理</h3>
+    <div class="field">
+      <label>新增店員</label>
+      <input type="text" id="newStaffName" placeholder="店員名字（例：小星）" maxlength="30">
+      <div style="height:8px"></div>
+      <input type="password" id="newStaffPwdAcc" placeholder="專屬密碼" maxlength="60">
+      <div class="btn-row" style="justify-content:flex-end;margin-top:10px">
+        <button class="btn primary" id="addStaffAccBtn">＋ 新增店員</button>
+      </div>
+    </div>
+    <div style="border-top:1px dashed var(--panel-b);padding-top:14px;margin-top:6px">
+      <label style="display:block;font-size:12px;color:var(--ink-soft);letter-spacing:2px;margin-bottom:10px">現有店員帳號</label>
+      <div class="staff-account-list" id="staffAccountList"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="closeModal('staffAccountsModal')">關閉</button>
+    </div>
+    <div style="margin-top:12px;font-size:11px;color:var(--ink-soft);opacity:.6;line-height:1.7">
+      店員登入後只能接單、標記售罄、具名回覆留言；無法修改網站內容或刪除紀錄。店員可自行修改自己的密碼。
+    </div>
+  </div>
+</div>
+
+<!-- 幸運籤文管理 Modal -->
+<div class="modal-mask" id="luckEditModal">
+  <div class="modal" style="width:min(600px, 95vw)">
+    <h3>📜 拉拉肥星夕幸運籤內容管理</h3>
+    <div class="luck-edit-list" id="luckEditList">
+      <!-- 動態渲染 -->
+    </div>
+    <div class="btn-row" style="margin-top:16px;justify-content:space-between">
+      <button class="btn" id="addLuckBtn" style="border-color:var(--gold);color:var(--gold)">＋ 新增籤文</button>
+      <div>
+        <button class="btn" onclick="closeModal('luckEditModal')">取消</button>
+        <button class="btn primary" id="saveLuckBtn">儲存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 卡包設定 Modal -->
+<div class="modal-mask" id="gachaSettingsModal">
+  <div class="modal" style="width:min(700px, 95vw)">
+    <h3>🎴 神祕卡包與加新卡設定</h3>
+    <div class="gacha-settings-panel">
+      <div class="gacha-threshold-row" style="margin-bottom:10px;">
+        <label>卡片總張數上限：</label>
+        <input type="number" id="totalCardsInput" min="1" step="1" value="21" style="width:100px;">
+        <span style="font-size:11px;color:var(--ink-soft);opacity:.7">(上限為 cards/ 資料夾內的圖片總數)</span>
+      </div>
+      <div class="gacha-threshold-row">
+        <label>每抽消費門檻 (Gil)：</label>
+        <input type="number" id="gachaThresholdInput" min="0" step="1000" value="20000">
+        <span style="font-size:11px;color:var(--ink-soft);opacity:.7">(0 = 不限金額)</span>
+      </div>
+      <div>
+        <label style="font-size:12px;color:var(--ink-soft);letter-spacing:2px;margin-bottom:6px;display:block">卡片出現機率權重 (0~100，0 代表不抽出)</label>
+        <div class="card-weights-grid" id="cardWeightsGrid">
+          <!-- 動態渲染 -->
+        </div>
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top:20px">
+      <button class="btn" onclick="closeModal('gachaSettingsModal')">取消</button>
+      <button class="btn primary" id="saveGachaSettingsBtn">儲存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 兌換卡包 Modal -->
+<div class="modal-mask" id="redeemModal">
+  <div class="modal" style="width:min(400px, 90vw)">
+    <h3>🎴 兌換卡包</h3>
+    <div class="field">
+      <label>請輸入店員提供的 5 碼專屬序號</label>
+      <input type="text" id="redeemCodeInput" placeholder="例：STAR-XXXX" maxlength="10" style="text-align:center;font-family:'Cinzel',serif;font-size:20px;letter-spacing:3px;text-transform:uppercase;">
+    </div>
+    <div class="btn-row" style="margin-top:20px">
+      <button class="btn" onclick="closeModal('redeemModal')">取消</button>
+      <button class="btn primary" id="redeemConfirmBtn">驗證並拆開</button>
+    </div>
+  </div>
+</div>
+
+<!-- 小費計算機 Modal -->
+<div class="modal-mask" id="calcModal">
+  <div class="modal" style="width:min(400px, 90vw)">
+    <h3>🧮 小費累加計算機</h3>
+    <div style="text-align:right;font-size:32px;font-family:'Cinzel',serif;color:var(--gold-bright);padding:10px;background:rgba(0,0,0,.4);border:1px solid var(--panel-b);border-radius:8px;margin-bottom:12px;min-height:60px" id="calcDisplay">0 <span style="font-size:16px;opacity:.6">Gil</span></div>
+    <div style="text-align:right;font-size:12px;color:var(--ink-soft);margin-bottom:16px;min-height:18px" id="calcPreview"></div>
+    
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px">
+      <button class="btn" style="padding:12px 0" onclick="calcInput('+1000')">+1,000</button>
+      <button class="btn" style="padding:12px 0" onclick="calcInput('+5000')">+5,000</button>
+      <button class="btn" style="padding:12px 0" onclick="calcInput('+10000')">+10,000</button>
+      <button class="btn danger" style="padding:12px 0" onclick="calcInput('C')">C</button>
+      
+      <button class="btn" style="padding:12px 0;font-size:18px" onclick="calcInput('7')">7</button>
+      <button class="btn" style="padding:12px 0;font-size:18px" onclick="calcInput('8')">8</button>
+      <button class="btn" style="padding:12px 0;font-size:18px" onclick="calcInput('9')">9</button>
+      <button class="btn" style="padding:12px 0;font-size:18px" onclick="calcInput('backspace')">⌫</button>
+      
+      <button class="btn" style="padding:12px 0;font-size:18px" onclick="calcInput('4')">4</button>
+      <button class="btn" style="padding:12px 0;font-size:18px" onclick="calcInput('5')">5</button>
+      <button class="btn" style="padding:12px 0;font-size:18px" onclick="calcInput('6')">6</button>
+      <button class="btn" style="padding:12px 0;font-size:18px" onclick="calcInput('+')">+</button>
+      
+      <button class="btn" style="padding:12px 0;font-size:18px" onclick="calcInput('1')">1</button>
+      <button class="btn" style="padding:12px 0;font-size:18px" onclick="calcInput('2')">2</button>
+      <button class="btn" style="padding:12px 0;font-size:18px" onclick="calcInput('3')">3</button>
+      <button class="btn" style="padding:12px 0;font-size:18px" onclick="calcInput('-')">-</button>
+      
+      <button class="btn" style="padding:12px 0;font-size:18px;grid-column:span 2" onclick="calcInput('0')">0</button>
+      <button class="btn" style="padding:12px 0;font-size:18px" onclick="calcInput('00')">00</button>
+      <button class="btn" style="padding:12px 0;font-size:18px" onclick="calcInput('=')">=</button>
+    </div>
+    
+    <div class="btn-row" style="margin-top:0">
+      <button class="btn" onclick="closeModal('calcModal')">取消</button>
+      <button class="btn primary" id="calcConfirmBtn">✅ 確認入帳</button>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <button class="lb-close" onclick="closeLightbox()">✕</button>
+  <button class="lb-nav lb-prev" onclick="lbNav(-1)">‹</button>
+  <button class="lb-nav lb-next" onclick="lbNav(1)">›</button>
+  <img id="lbImg" src="" alt="">
+  <div class="lb-caption" id="lbCaption"></div>
+</div>
+
+<!-- 點餐紙 -->
+<button class="cart-fab" id="cartFab" aria-label="我的點餐紙">
+  <span class="fab-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 20c3.2-3.2 7.4-7.4 10.2-10.2"/>
+      <path d="M14.2 4.2c1.6-.9 3.5-.6 4.6.5 1.1 1.1 1.4 3 .5 4.6L12.6 16 8 11.4l6.2-7.2z"/>
+      <path d="M8 11.4 4.6 15.8c-.3.4-.6 1-.6 1.6v1.6c0 .6.4 1 1 1h1.6c.6 0 1.2-.3 1.6-.6L12.6 16"/>
+      <circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none" opacity=".85"/>
+      <path d="M18.8 13.2l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6.6-1.4z" fill="currentColor" stroke="none" opacity=".9"/>
+    </svg>
+  </span>
+  <span class="fab-text">我的點餐紙</span>
+  <span class="badge" id="cartBadge">0</span>
+</button>
+
+<!-- 兌換卡包按鈕 -->
+<button class="redeem-fab" id="redeemFab" onclick="openRedeemModal()">
+  <span class="fab-icon">🎴</span>
+  <span class="fab-text">兌換卡包</span>
+</button>
+
+<div class="cart-panel" id="cartPanel">
+  <span class="corner tl"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1"><path d="M2 24V8c0-3.3 2.7-6 6-6h16" opacity=".8"/><path d="M6 22V10c0-2.2 1.8-4 4-4h12" opacity=".55"/><path d="M10 20v-8c0-1.1.9-2 2-2h8" opacity=".35"/><circle cx="3.5" cy="3.5" r="1.2" fill="currentColor" stroke="none"/></svg></span>
+  <span class="corner tr"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1"><path d="M2 24V8c0-3.3 2.7-6 6-6h16" opacity=".8"/><path d="M6 22V10c0-2.2 1.8-4 4-4h12" opacity=".55"/><path d="M10 20v-8c0-1.1.9-2 2-2h8" opacity=".35"/><circle cx="3.5" cy="3.5" r="1.2" fill="currentColor" stroke="none"/></svg></span>
+  <span class="corner bl"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1"><path d="M2 24V8c0-3.3 2.7-6 6-6h16" opacity=".8"/><path d="M6 22V10c0-2.2 1.8-4 4-4h12" opacity=".55"/><path d="M10 20v-8c0-1.1.9-2 2-2h8" opacity=".35"/><circle cx="3.5" cy="3.5" r="1.2" fill="currentColor" stroke="none"/></svg></span>
+  <span class="corner br"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1"><path d="M2 24V8c0-3.3 2.7-6 6-6h16" opacity=".8"/><path d="M6 22V10c0-2.2 1.8-4 4-4h12" opacity=".55"/><path d="M10 20v-8c0-1.1.9-2 2-2h8" opacity=".35"/><circle cx="3.5" cy="3.5" r="1.2" fill="currentColor" stroke="none"/></svg></span>
+
+  <div class="cart-head">
+    <div class="title-wrap">
+      <span class="t-main">✦ 星夕點餐紙</span>
+      <small>ORDER SHEET</small>
+    </div>
+    <button class="close-x" onclick="closeCart()" aria-label="收起點餐紙">✕</button>
+  </div>
+  <div class="cart-body" id="cartBody"></div>
+  <div class="cart-foot">
+    <div class="cart-total"><span>累計</span><span id="cartTotal">0 Gil</span></div>
+    <div class="field">
+      <label>旅人署名（遊戲內角色名稱）</label>
+      <input type="text" id="cartName" placeholder="例：雪蘿">
+    </div>
+    <div class="field">
+      <label>給店員的附註（選填）</label>
+      <textarea id="cartNote" placeholder="例：飲料去冰、少甜、想加一點小費…"></textarea>
+    </div>
+    <div id="cartGachaProgress" style="font-size:12px;text-align:center;margin-bottom:10px;color:var(--parchment-ink-soft);transition:.3s"></div>
+    <button class="btn primary" id="submitOrderBtn" style="width:100%;justify-content:center">✒ 遞交點餐紙</button>
+  </div>
+  <div class="stamp-overlay" id="stampOverlay">
+    <div class="stamp-mark">
+      <div class="stamp-inner">
+        <div>
+          ✦ 星夕烘焙屋 · 已受理 ✦
+          <span class="stamp-line">STARRY EVE · RECEIVED</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 神祕卡包彈窗 -->
+<div class="mystery-pack-modal" id="mysteryPackModal">
+  <div class="mystery-pack" onclick="openMysteryPack()">
+    <div class="mystery-pack-star">✦</div>
+    <div class="mystery-pack-title">星夕神祕幸運卡包</div>
+    <div class="mystery-pack-hint">點擊拆封</div>
+  </div>
+</div>
+
+<!-- 角色卡彈窗 -->
+<div class="luck-card-modal" id="luckCardModal">
+  <div class="luck-card-wrapper" id="luckCardWrapper" onclick="flipLuckCard()">
+    <div class="luck-card-inner">
+      <div class="luck-card-front">
+        <img id="luckCardImg" src="" alt="星夕角色卡">
+      </div>
+      <div class="luck-card-back">
+        <div class="luck-title">拉拉肥星夕幸運籤</div>
+        <div class="luck-rank" id="luckCardRank">大吉</div>
+        <div class="luck-desc" id="luckCardDesc">今日的旅程將充滿驚喜與美好！</div>
+      </div>
+    </div>
+  </div>
+  <div class="luck-card-hint">👆 點擊卡片翻看背面【拉拉肥星夕幸運籤】（可隨時正反翻轉）</div>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+    <button class="luck-card-close-btn" style="background:transparent;border:1px solid var(--gold);color:var(--gold);box-shadow:none" onclick="saveCardImage()">📥 保存角色卡</button>
+    <button class="luck-card-close-btn" style="background:transparent;border:1px solid var(--gold);color:var(--gold);box-shadow:none" onclick="saveFortuneImage()">🖼️ 保存今日運勢圖</button>
+    <button class="luck-card-close-btn" id="continueDrawBtn" style="display:none;background:linear-gradient(135deg,#ff6b6b,#c9994d);" onclick="continueDraw()">🎴 繼續拆下一包</button>
+    <button class="luck-card-close-btn" onclick="closeLuckCard()">✨ 收下小卡（關閉）</button>
+  </div>
+</div>
+
+<!-- 純文字幸運籤彈窗 (未達標) -->
+<div class="plain-fortune-modal" id="plainFortuneModal">
+  <div class="plain-fortune-card">
+    <div class="plain-fortune-title">✦ 點餐紙已交給吧台 · 今日拉拉肥星夕幸運籤 ✦</div>
+    <div class="plain-fortune-rank" id="plainFortuneRank">大吉</div>
+    <div class="plain-fortune-desc" id="plainFortuneDesc">今日的旅程將充滿驚喜與美好！</div>
+    <div class="plain-fortune-note" id="plainFortuneNote">✨ 單筆消費滿 20,000 Gil 即可獲得神祕卡包，抽取限量店員 Q 版小卡喔！</div>
+    <button class="luck-card-close-btn" onclick="closePlainFortune()">✨ 收下籤詩（關閉）</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Supabase CDN -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ============ Supabase 連線 ============ */
+const SUPABASE_URL = 'https://ctvktyjtzbcjhtlqayeb.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_uiEFxx12VF0pEwapVjU88A_0DfMeH1P';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let totalCards = 21;
+let gachaThreshold = 20000;
+let cardWeights = {};
+for(let i=1; i<=21; i++) cardWeights[i] = 10;
+
+const DEFAULT_LUCK_FORTUNES = [
+  { level: "大吉", desc: "今日的星辰為你閃耀，所有願望都將實現！" },
+  { level: "中吉", desc: "平穩的一天，適合與朋友分享甜點。" },
+  { level: "小吉", desc: "小小的驚喜藏在日常中，留意身邊的美好。" },
+  { level: "小凶", desc: "運氣稍有低迷，建議在店裡找一位拉拉肥撫摸一下化解厄運。" },
+  { level: "微凶", desc: "小心腳下，也許會踩到不該踩的東西。找拉拉肥打個招呼吧！" },
+  { level: "大凶", desc: "今日不宜出門，但只要撫摸店內的拉拉肥就能轉運！" }
+];
+
+/* ============ 預設資料 ============ */
+const DEFAULT_DATA = {
+  "pwdHash": "",
+  "home": {
+    "title": "日落之時，繁星初現",
+    "desc": "歡迎光臨星夕烘焙屋。<br>在海霧村的海灘旁一間小屋，我們以最新鮮的材料，烤出承載黃昏與星辰的甜點。<br>願旅人在此稍作歇息，飲一口暖茶，尋一片寧靜，願各位會愛上此地。<br>每天的艾奧傑亞時間 17:20 分開始店外將會有夕陽可觀賞<br>22:00 開始將有星河出現 0w0 希望大家別錯過<br> 本店亦會不定時進行2-8人演奏(非專業...只是愛玩..請見諒)"
+  },
+  "announcements": [
+    {"date":"29/11/2026","title":"今天多了一名實習員工了>W<","body":"名叫散落千本櫻 ,小櫻是有點容易害羞的 ~~大家跟她互動時要溫柔點不要嚇到她呢XD"},
+    {"date":"24/11/2026","title":"今天我們又多了一名新員工了","body":"她叫紅豆鯊>W< 同時推出輕食套餐 內附輕食+飲料一杯 ,希望大家會多來玩呢~~"},
+    {"date":"18/11/2026","title":"本店多了兩名新成員>w<","body":"分別是烘焙師的<七七莉玻>跟飲料調製師<衍恩> (拍手),大家可以多跟他們玩哦! 都是可愛的小拉拉肥!,喜歡他們的話可以給他們小費呢~"},
+    {"date":"25/7/2026","title":"本店DC會有開店資訊以及相簿","body":"客人可以加進來哦,營業時會在這公佈的~ Discord https://discord.gg/kKkGfqxSEz"},
+    {"date":"24/7/2026","title":"本店營業時間","body":"基於店長一人看店:所有營業時間基於招募與 DC 公佈為準〜請見諒 QAQ"},
+    {"date":"24/7/2026","title":"星夕的線上菜單終於面世","body":"花了幾天終於成功得到屬於星夕的線上菜單了，特此感謝雷德爾的幫助 0w0/"}
+  ],
+  "categories": ["各種蛋糕&麵包","手工餅乾類","輕食類套餐","飲料","特別服務"],
+  "menu": [
+    {"cat":"飲品（單點品）","name":"星夕雞尾酒","en":"","price":"10000 GIL","desc":"你問我...雞尾酒有什麼? 有香蕉...和花果..以及各種東東混制而成的"},
+    {"cat":"甜品（單點品）","name":"星夕蘋果批（單點品）","en":"","price":"10000 GIL","desc":"小蘿親手新鮮焓製仙子蘋果派 選用上等仙子蘋果製成\n　　注：此為單點品"},
+    {"cat":"甜品（單點品）","name":"星夕栗子蛋糕（單點品）","en":"","price":"10000 GIL","desc":"小蘿新鮮製作的索姆阿爾栗子蛋糕，雖然是栗子蛋糕〜但甜度並沒有很高呢　注：此為單點品"},
+    {"cat":"飲品（單點品）","name":"路易波士紅茶","en":"","price":"10000 GIL","desc":"帶有微甜的健康茶飲（店長推薦）"},
+    {"cat":"飲品（單點品）","name":"果香特飲","en":"","price":"10000 GIL","desc":"以採用上等仙子蘋果與其他香料製成的果茶"},
+    {"cat":"特別項目","name":"變美味的魔法(?)","en":"","price":"5000","desc":"嗯...大概是驚險又刺激的項目? 吶～冒險者～你認為是命運的女神會眷顧你還是....死神擁抱你了０ｗ０？? 對了 點這個記得問店長拿藥.."},
+    {"cat":"各種蛋糕","name":"經典濃郁巧克力奶油蛋糕","en":"Chocolate Cream Cake","price":"5000 GIL","desc":"「絲滑甘納許與醇厚可可的交響樂，獻給所有巧克力的狂熱者。」\n【風味特色】\n這是一部屬於可可的完美協奏曲。柔軟的巧克力戚風蛋糕，層層抹上輕盈不膩的巧克力鮮奶油，最後在表面淋上厚厚一層光澤誘人的特濃巧克力甘納許（Ganache）。入口時，先是外層的濃郁化開，緊接著是奶油的絲滑與蛋糕體的鬆軟，苦甜交織的層次在舌尖漫延，是搭配無糖紅茶或美式咖啡的極致享受。"},
+    {"cat":"各種蛋糕","name":"經典香蕉星磅蛋糕","en":"Banana Pound Cake","price":"5000 GIL","desc":"「濃郁香蕉與蓬鬆蛋糕體的完美結合，下午茶的療癒首選。」\n【風味特色】\n外皮烤得微微酥脆，內裡卻驚人地蓬鬆柔軟。每一口都能品嚐到濃郁狂野的香蕉果香，甜而不膩。出爐放涼後經過時間的「回油」熟成，風味更加濃郁順口，是搭配黑咖啡或熱茶的完美靈魂伴侶。"},
+    {"cat":"各種蛋糕","name":"職人手作高級生吐司","en":"Premium Toast","price":"5000 GIL","desc":"「純粹的小麥清香與濃郁乳香，回歸麵包最原始的感動。」\n\n【風味特色】\n烘焙師每日手工現揉、經過長時間低溫發酵熟成。這款高級吐司擁有金黃薄脆的吐司邊，內裡組織卻如天鵝絨般綿密細緻。不需要烤過、也不需要任何抹醬，直接用雙手撕開享用，就能品嚐到如雲朵般濕潤柔軟的極致口感。"},
+    {"cat":"各種蛋糕","name":"職人手作紙杯甜馬芬","en":"Sweet Muffin","price":"5000 GIL","desc":"「蓬鬆飽滿的黃金圓頂，咬一口現烤出爐的純粹幸福。」\n【風味特色】\n擁有漂亮黃金蘑菇圓頂的經典紙杯馬芬。外皮帶著一絲絲烘烤後的微酥，內裡組織卻蓬鬆柔軟、保水度極佳。每當現烤出爐，濃郁的奶油香氣便會瀰漫整間店。這是一款最樸實、最耐吃，且不論男女老少都會愛上的經典點心，不論是作為早晨的能量補給，還是下午茶的輕盈點綴都再適合不過。"},
+    {"cat":"各種蛋糕&麵包","name":"經典香蕉星磅蛋糕","en":"Banana Pound Cake","price":"5000 GIL","desc":"「濃郁香蕉與蓬鬆蛋糕體的完美結合，下午茶的療癒首選。」\n【風味特色】\n外皮烤得微微酥脆，內裡卻驚人地蓬鬆柔軟。每一口都能品嚐到濃郁狂野的香蕉果香，甜而不膩。出爐放涼後經過時間的「回油」熟成，風味更加濃郁順口，是搭配黑咖啡或熱茶的完美靈魂伴侶。"},
+    {"cat":"各種蛋糕&麵包","name":"經典濃郁巧克力奶油蛋糕","en":"Chocolate Cream Cake","price":"5000 GIL ","desc":"「絲滑甘納許與醇厚可可的交響樂，獻給所有巧克力的狂熱者。」\n【風味特色】\n這是一部屬於可可的完美協奏曲。柔軟的巧克力戚風蛋糕，層層抹上輕盈不膩的巧克力鮮奶油，最後在表面淋上厚厚一層光澤誘人的特濃巧克力甘納許（Ganache）。入口時，先是外層的濃郁化開，緊接著是奶油的絲滑與蛋糕體的鬆軟，苦甜交織的層次在舌尖漫延，是搭配無糖紅茶或美式咖啡的極致享受。"},
+    {"cat":"各種蛋糕&麵包","name":"職人手作紙杯甜馬芬","en":"Sweet Muffin","price":"5000 GIL","desc":"「蓬鬆飽滿的黃金圓頂，咬一口現烤出爐的純粹幸福。」\n【風味特色】\n擁有漂亮黃金蘑菇圓頂的經典紙杯馬芬。外皮帶著一絲絲烘烤後的微酥，內裡組織卻蓬鬆柔軟、保水度極佳。每當現烤出爐，濃郁的奶油香氣便會瀰漫整間店。這是一款最樸實、最耐吃，且不論男女老少都會愛上的經典點心，不論是作為早晨的能量補給，還是下午茶的輕盈點綴都再適合不過。"},
+    {"cat":"各種蛋糕&麵包","name":"羅蘭莓酸甜乳酪蛋糕","en":"Rolanberry Cheesecake","price":"5000 GIL","desc":"「濃郁重乳酪與紅寶石莓果醬的完美邂逅，優雅優美的舌尖華爾滋。」\n【風味特色】\n這是一款兼具視覺與味覺的經典殿堂級甜點。厚實、濃郁且充滿奶香的重乳酪蛋糕，頂層鋪上一層厚厚的特製羅蘭莓果醬。入口時，濃醇的乳酪在舌尖化開，緊接著迎來莓果奔放的酸甜與果香，瞬間平衡了乳酪的厚重感，最後由底層的香脆餅乾碎完美收尾。恰到好處的酸甜比例，讓人忍不住一口接一口。\n"},
+    {"cat":"飲料","name":"絲滑野生香蕉濃醇果昔","en":"Wild Banana Smoothie","price":"5000 GIL","desc":"「如絲綢般綿密的冰涼盛宴，陽光雨林孕育的天然醇甜。」\n【風味特色】\n這是一款口感介於頂級雪酪與冰淇淋之間的現打果昔。透過精準的冰塊與果肉比例，打製出完全沒有碎冰感、極致絲滑的綿密質地。野生香蕉獨特的濃郁果香被乳酸優格完美襯托，甜而不膩，冰涼順口。每一口都是厚實飽滿的療癒感，是午后消暑、補充能量的絕佳選擇。"},
+    {"cat":"飲料","name":"鮮榨微甜手作檸檬水","en":"Fresh Lemonade","price":"5000 GIL","desc":"「澄澈剔透的酸甜平衡，沁人心脾的經典解膩首選。」\n【風味特色】\n這是一款最純粹也最考驗功夫的經典清涼飲品。入口時，現榨檸檬特有的微酸與清新果香瞬間在口腔中擴散，隨之而來的是淡淡的蔗糖清甜，口感澄澈乾淨。不論是搭配濃郁的「巧克力奶油蛋糕」還是紮實的「高級吐司」，這杯檸檬水都能瞬間洗刷味蕾的負擔，帶來滿滿的清爽活力。"},
+    {"cat":"飲料","name":"100% 醇熟冷壓蘋果汁","en":"Pure Apple Juice","price":"5000 GIL","desc":"「滴滴皆是陽光熟成的甘甜，溫潤如蜜的純天然果香。」\n【風味特色】\n倒出時呈現高雅的金黃澄澈色澤，未飲先聞其柔和高雅的蘋果清香。一入口，滿滿的果肉清甜在舌尖漫延，口感溫潤順滑、毫不鎖喉。那股微酸微甜的尾韻在口中迴盪，彷彿咬下新鮮果實般鮮明。這是一款最溫和、最能撫慰人心的經典純果汁，也是陪伴你度過悠閒午後的完美夥伴。\n"},
+    {"cat":"飲料","name":"特濃絲滑奶油熱巧克力","en":"Hot Chocolate with Whipped Cream","price":"5000 GIL","desc":"「雙重可可的醇厚交織，融化在舌尖上的溫暖擁抱。」\n【風味特色】\n這是一款專為寒冷日子或需要療癒的午後而生的高級飲品。剛出爐時，溫熱濃郁的黑巧克力散發著迷人的可可豆香氣，與頂層微微融化的冰涼鮮奶油形成絕妙的溫度對比。入口時，先是鮮奶油的絲滑與乳香，緊接著是特濃熱巧克力的醇厚滑順，苦甜平衡得恰到好處，濃郁而不膩口。喝下一口，溫熱感從舌尖直達心底，是店內最具幸福感的療癒系招牌。"},
+    {"cat":"特別服務","name":"店長隨意拍照服務>W<","en":"","price":"免費 \\0w0/","desc":"其實這個是讓想合照但又不好意思說的客人點的 0w0 平常我也會去偷拍大家~假如有想一起拍的照片和動作要求可以點這個哦~~免費的免費的~但本店長不是專業拍照就是了wwww詳見此網站的相簿區"},
+    {"cat":"特別服務","name":"讓料理變好吃的魔法 (?)","en":"","price":"2000 GIL","desc":"充滿了刺激與運氣的魔法~! 客人的命運將會由魔法骰子控制了!!到底會變成怎樣了~小蘿很期待>w<目前提供魔法的有店長小蘿與小恩呢,PS 店長的魔法有點危險...要小心呢"},
+    {"cat":"手工餅乾類","name":"令客人幸福的配料滿滿咖啡曲奇","en":"Blissful Loaded Coffee Cookie","price":"5000 GIL","desc":"「充滿著某人心意的曲奇，醇厚的味道在口中久久回蕩」 【風味特色】 這是七七全心全意為客人手搓出來的餅乾，為了讓餅乾有多重的口感七七特地加了多種的配料，味道令人神魂顛倒。入口的時候可以清晰感受到愛幸福與和平，每一位吃過的客人無一不稱讚無比的美味。\n(由本店的新晉烘焙師<七七莉玻>負責的手工餅乾>W<)"},
+    {"cat":"飲料","name":"女王大人的初血 (山莓汁) ","en":"Her Majesty's First Blood","price":"5000 GIL","desc":"「女王大人恩賜的珍貴血液，吸收了緋紅夜色之精華，再經由眷屬悉心調配，滴淬而成的甜美甘露。」【風味特色】這是一款深受小羊羔們青睞與喜愛的飲品！光是它鮮紅的顏色就足以讓人聯想到女王大人小巧臉頰上的紅暈，輕啜第一口襲來全身的是女王大人那如月光般的溫柔，繼續細細品嘗能逐漸意識到與了解到身為血族一員的喜悅，飲完這份美味後，那種回味無窮的感覺像極了女王大人的加護時常伴身的愉悅，令人不禁想要一點再點，點完一杯再來一杯，甚至會忍不住衝動想要立刻找到女王大人，向她恭敬的述說想要加入血族的渴望。(由本店新晉沖泡師<衍恩>負責製作>w<) "},
+    {"cat":"各種蛋糕&麵包","name":"粉紅圓扇刺刺梨鮮果蛋糕","en":"Prickly Pear Strawberry-Style Cake","price":"5000 GIL","desc":"「嬌豔欲滴的粉紅草莓外衣，包裹著來自陽光沙漠的清甜驚喜。」【風味特色】\n這是一款兼具視覺驚喜與多層次口感的精緻甜點。圓扇刺刺梨的外觀被點綴得宛如一顆香甜多汁的粉紅草莓，切開後，粉嫩的圓扇刺刺梨汁會流到蛋糕的表面。入口時，輕盈的果香和鮮奶油率先在舌尖化開，蛋糕的柔軟、奶油的滑順與刺刺梨香味完美融合，甜而不膩，帶點小清新的感覺～每一口都是充滿驚喜的幸福滋味＞ｗ＜\n"},
+    {"cat":"輕食類套餐","name":"炸魚套餐","en":"Crispy Fish & Chips Platter","price":"9000 GIL","desc":"「極致酥脆的黃金麵衣包裹鮮嫩鯊鯊肉>w<，採用本店員工紅豆鯊的小腰肉~。」【風味特色】來自海洋的紅豆鯊...因為經常跑跑跳跳..結果肉質變得異常有口感>w< 而且採用的部位是嫩嫩的小腰~結果外脆內嫩~配搭薯條一起吃,絕對是輕食首選~ (內附自選飲料一杯)"}
+  ],
+  "staff": [
+    {"name":"雪蘿","role":"Owner / Baker","initial":"雪蘿","bio":"會給特定客人加料法棍的馬鈴薯店長，專業加料 0w0!！！\n\n注：強烈不建議在沒有解毒劑的情況下要求店長施美味魔法！如需解毒劑請提前聯絡店長！","photo":"images/ffxiv_20260507_030024_012.webp","is_on_duty":false},
+    {"name":"七七莉玻","role":"Baker","initial":"七七","bio":"給客人帶來各種滿滿惡意(x )愛意的發芽土豆！!    (店長:七七的特製餅乾很好吃的0w0/ 店長...誠..意推介..! 嗯嗯 !愛吃...多吃!!!嚼嚼嚼)","photo":"images/ffxiv_20261118_035412_608.webp","is_on_duty":false},
+    {"name":"衍恩","role":"BREWER","initial":"衍恩","bio":"想對大家友善的普通馬鈴薯店員:D 有時候恍神或不專注還請多多包涵！ 真實的姿態是女王大人的忠僕、血族的眷屬，歡迎小羔羊們加入血族~  (店長:小恩很可愛的而且特調都很好喝～大家可以多跟她要飲料呢>w<)","photo":"images/ffxiv_20261118_041711_687.webp","is_on_duty":false},
+    {"name":"紅豆鯊","role":"ingredient","initial":"鯊鯊","bio":"「你好~我想要一份巧克力奶油蛋糕...咦？你說我是店員是什麼意思？」(店長表示:嗯?為什麼最近巧克力奶油蛋糕的存庫又少了呢..?)","photo":"images/ffxiv_20261124_052945_665.webp","is_on_duty":false},
+    {"name":"散落千本櫻","role":"Trainee","initial":"櫻","bio":"這裡是有點i的實習店員(怎麼成為店員了?) 容易健忘希望大家不要介意0.0/目前料理能力0 也希望以後有機會能夠做好吃的料理給大家~歡迎來找我說故事 您有故事 我有事故OuOb","photo":"images/ffxiv_20261129_012856_328.webp","is_on_duty":false}
+  ],
+  "contact": [
+    {"title":"地點 Location","lines":{"伺服器":"迦樓羅","地址":"海都—海霧村 14 區 49 號"}},
+    {"title":"營業時間 Hours（以招募／DC 公告為準）","lines":{"深夜":"01:00 — 03:00"}},
+    {"title":"社群 Community","lines":{"Discord":"https://discord.gg/kKkGfqxSEz","threads":"snow0210_0w0","備註":"歡迎旅人自由加入我們的 Discord 獲得最新營業資訊以及店內的照片，同時可作聊天一用 0w0"}}
+  ],
+  "gallery": [
+    {"url":"images/ffxiv_20260604_063233_878.webp","caption":"屬於星夕的最初","size":"normal"},
+    {"url":"images/ffxiv_20260623_194618_277.webp","caption":"明星月月登場!?","size":"normal"},
+    {"url":"images/ffxiv_20260626_023725_972.webp","caption":"可愛的小wen~","size":"normal"},
+    {"url":"images/ffxiv_20260626_025148_476.webp","caption":"店長跟澪澪0w0!","size":"normal"},
+    {"url":"images/ffxiv_20260628_225030_069.webp","caption":"這位客人的背是不是感到涼涼了? 清潔員波波在盯著你了","size":"normal"},
+    {"url":"images/ffxiv_20260628_213224_037.webp","caption":"ZzZz....為什麼好像有人快要窒息了..?","size":"normal"},
+    {"url":"images/ffxiv_20260625_210713_785.webp","caption":"3....2...1...店長跳","size":"normal"},
+    {"url":"images/ffxiv_20260703_073530_068.webp","caption":"是星星耶0w0+","size":"normal"},
+    {"url":"images/ffxiv_20260703_072345_195.webp","caption":"小路還沒變灰兔的時候...看完星空後就變了(x","size":"normal"},
+    {"url":"images/ffxiv_20260703_070919_205.webp","caption":"夕陽...好...耀眼...","size":"normal"},
+    {"url":"images/ffxiv_20260701_045515_642.webp","caption":"美美的紅月0w0+","size":"normal"},
+    {"url":"images/ffxiv_20260706_102219_014.webp","caption":"店中三隻小狼0w0+","size":"normal"},
+    {"url":"images/ffxiv_20260626_034721_144.webp","caption":"鋼鐵龍蝦&阿智","size":"normal"},
+    {"url":"images/ffxiv_20260701_172727_975.webp","caption":"看畫中的小雨","size":"normal"},
+    {"url":"images/ffxiv_20261112_011715_290.webp","caption":"可愛的水中七七XD","size":"normal"},
+    {"url":"images/ffxiv_20261112_024605_106.webp","caption":"可愛的衍恩 0w0/ ","size":"normal"},
+    {"url":"images/ffxiv_20261112_025557_372.webp","caption":"美美的七七>w<","size":"normal"},
+    {"url":"images/ffxiv_20261112_030357_209.webp","caption":"嗯....有人惹天使大人生氣在罰做掌上壓了","size":"normal"},
+    {"url":"images/ffxiv_20261117_023847_532.webp","caption":"七七與小恩在店外涼亭拍照 超美吧~~!","size":"normal"},
+    {"url":"images/ffxiv_20261120_045608_285.webp","caption":"休店後大家一起去外面拍照了>w0","size":"normal"},
+    {"url":"images/ffxiv_20261124_021202_412.webp","caption":"醉掉的七七在小睡中呢...噓....別吵醒她呢(輕壓)","size":"normal"},
+    {"url":"images/ffxiv_20261124_033659_534.webp","caption":"今天來了一名新客人是第一次接觸RP 挺可愛的XD ","size":"normal"},
+    {"url":"images/ffxiv_20261124_055046_339.webp","caption":"新加入的員工 紅豆鯊>w< 又名 鯊鯊~!","size":"normal"}
+  ],
+  "background": {"url":"images/ffxiv_20260703_073530_068.webp","dim":5,"blur":0,"panelBlur":0}
+};
+
+/* ============ 狀態 ============ */
+const SETTINGS_ID = 1;
+let D = JSON.parse(JSON.stringify(DEFAULT_DATA));
+let luckFortunes = JSON.parse(JSON.stringify(DEFAULT_LUCK_FORTUNES));
+
+let supabaseReady = false;
+let isOpen = true;
+let isOwner = false;
+let isStaff = false;
+let currentStaffName = "";
+let currentStaffAccountId = null;
+let guestbookCache = [];
+let staffAccountsCache = [];
+let ownerTipCache = 0;
+let myTipCache = 0;
+
+let ownerPasswordCache = "";
+let loadedBackground = null;
+
+let lastPendingCount = 0;
+let soundEnabled = true;
+let audioCtx = null;
+let realtimeChannel = null;
+let staffRealtimeChannel = null;
+let settingsRealtimeChannel = null;
+let pollingTimer = null;
+let notificationGranted = false;
+let stampingInProgress = false;
+
+let currentCalcValue = 0;
+let calcHistory = []; 
+let calcExpression = "";
+
+let pendingOrderTotal = 0; // 用於記錄剛送出的訂單金額
+
+// 用於記錄正在兌換的序號
+let currentRedeemCode = "";
+let currentRedeemDraws = 0;
+let currentRedeemOrderId = null;
+
+async function sha256(str){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+
+function isSha256Hex(s){
+  return typeof s === "string" && /^[0-9a-f]{64}$/.test(s);
+}
+
+/* ============ 音效 ============ */
+function initAudioContext(){
+  if(!audioCtx){
+    try{
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }catch(e){ console.warn('AudioContext 初始化失敗', e); }
+  }
+  if(audioCtx && audioCtx.state === 'suspended'){
+    audioCtx.resume().catch(()=>{});
+  }
+}
+
+function playDingDong(){
+  if(!soundEnabled) return;
+  initAudioContext();
+  if(!audioCtx) return;
+  const now = audioCtx.currentTime;
+  const notes = [
+    {freq: 659.25, start: 0, dur: 0.18},
+    {freq: 783.99, start: 0.16, dur: 0.24}
+  ];
+  notes.forEach(n=>{
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(n.freq, now + n.start);
+    gain.gain.setValueAtTime(0.0001, now + n.start);
+    gain.gain.exponentialRampToValueAtTime(0.22, now + n.start + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now + n.start);
+    osc.stop(now + n.start + n.dur + 0.05);
+  });
+}
+
+function playStampThud(){
+  initAudioContext();
+  if(!audioCtx) return;
+  const now = audioCtx.currentTime;
+  const osc1 = audioCtx.createOscillator();
+  const g1 = audioCtx.createGain();
+  osc1.type = 'sine';
+  osc1.frequency.setValueAtTime(180, now);
+  osc1.frequency.exponentialRampToValueAtTime(52, now + 0.18);
+  g1.gain.setValueAtTime(0.0001, now);
+  g1.gain.exponentialRampToValueAtTime(0.85, now + 0.012);
+  g1.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+  osc1.connect(g1); g1.connect(audioCtx.destination);
+  osc1.start(now); osc1.stop(now + 0.36);
+  const osc2 = audioCtx.createOscillator();
+  const g2 = audioCtx.createGain();
+  osc2.type = 'triangle';
+  osc2.frequency.setValueAtTime(360, now);
+  osc2.frequency.exponentialRampToValueAtTime(120, now + 0.1);
+  g2.gain.setValueAtTime(0.0001, now);
+  g2.gain.exponentialRampToValueAtTime(0.35, now + 0.008);
+  g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+  osc2.connect(g2); g2.connect(audioCtx.destination);
+  osc2.start(now); osc2.stop(now + 0.16);
+}
+
+function playFlipSound(){
+  initAudioContext();
+  if(!audioCtx) return;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(800, now);
+  osc.frequency.exponentialRampToValueAtTime(300, now + 0.1);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.15, now + 0.05);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(now); osc.stop(now + 0.2);
+}
+
+function playMysteryOpenSound(){
+  initAudioContext();
+  if(!audioCtx) return;
+  const now = audioCtx.currentTime;
+  const notes = [523.25, 659.25, 783.99, 1046.50];
+  notes.forEach((freq, i) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now + i*0.08);
+    gain.gain.setValueAtTime(0.0001, now + i*0.08);
+    gain.gain.exponentialRampToValueAtTime(0.2, now + i*0.08 + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + i*0.08 + 0.4);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(now + i*0.08); osc.stop(now + i*0.08 + 0.5);
+  });
+}
+
+function updateSoundToggleUI(){
+  const btn = document.getElementById("soundToggleBtn");
+  if(!btn) return;
+  if(soundEnabled){
+    btn.textContent = "🔊 音效提醒：開";
+    btn.classList.remove("off");
+  } else {
+    btn.textContent = "🔇 音效提醒：關";
+    btn.classList.add("off");
+  }
+}
+
+document.getElementById("soundToggleBtn").addEventListener("click", ()=>{
+  soundEnabled = !soundEnabled;
+  initAudioContext();
+  updateSoundToggleUI();
+  if(soundEnabled) playDingDong();
+});
+
+/* ============ 桌面通知 ============ */
+async function requestNotificationPermission(){
+  if(!("Notification" in window)) return;
+  if(Notification.permission === "granted"){ notificationGranted = true; return; }
+  if(Notification.permission === "denied"){ notificationGranted = false; return; }
+  try{
+    const perm = await Notification.requestPermission();
+    notificationGranted = (perm === "granted");
+    if(notificationGranted){ toast("已開啟桌面通知"); }
+  }catch(e){}
+}
+
+function showDesktopNotification(title, body){
+  if(!notificationGranted || !("Notification" in window)) return;
+  if(Notification.permission !== "granted") return;
+  try{
+    const n = new Notification(title, {
+      body: body,
+      icon: "images/ffxiv_20260604_063233_878.webp",
+      tag: "starry-eve-order-" + Date.now()
+    });
+    n.onclick = ()=>{ window.focus(); n.close(); };
+    setTimeout(()=>{ try{ n.close(); }catch(e){} }, 12000);
+  }catch(e){}
+}
+
+function checkNewOrdersAndNotify(newPendingList){
+  const newCount = newPendingList.length;
+  if(newCount > lastPendingCount && isStaff){
+    let latest = null;
+    const sorted = newPendingList.slice().sort((a,b)=>{
+      const ta = a.created_at ? new Date(a.created_at).getTime() : 0;
+      const tb = b.created_at ? new Date(b.created_at).getTime() : 0;
+      return tb - ta;
+    });
+    latest = sorted[0] || null;
+    playDingDong();
+    if(latest){
+      const who = latest.customer_name || '客人';
+      const amount = Number(latest.total_gil || 0).toLocaleString();
+      showDesktopNotification("📜 星夕烘焙屋 · 新點餐紙送達！", `署名：${who}｜金額：${amount} Gil`);
+    } else {
+      showDesktopNotification("📜 星夕烘焙屋 · 新點餐紙送達！", `待處理點餐紙增加至 ${newCount} 張`);
+    }
+  }
+  lastPendingCount = newCount;
+}
+
+/* ============ Supabase 讀取 ============ */
+async function loadAllFromSupabase(){
+  try{
+    const { data: settingsRows, error: e1 } = await sb
+      .from('site_settings')
+      .select('*')
+      .eq('id', SETTINGS_ID)
+      .single();
+
+    if(e1){ console.warn('site_settings 讀取失敗：', e1); }
+
+    const { data: menuRows, error: e2 } = await sb.from('menu_items').select('*').order('id', {ascending:true});
+    if(e2) console.warn('menu_items error:', e2);
+    const { data: staffRows, error: e3 } = await sb.from('staff_members').select('*').order('id', {ascending:true});
+    if(e3) console.warn('staff_members error:', e3);
+    const { data: galleryRows, error: e4 } = await sb.from('gallery_photos').select('*').order('id', {ascending:true});
+    if(e4) console.warn('gallery_photos error:', e4);
+
+    if(!settingsRows || e1){
+      const seedSettings = {
+        id: SETTINGS_ID,
+        admin_password: await sha256("admin1234"),
+        home_title: DEFAULT_DATA.home.title,
+        home_desc: DEFAULT_DATA.home.desc,
+        bg_url: DEFAULT_DATA.background.url,
+        bg_dim: DEFAULT_DATA.background.dim,
+        bg_blur: DEFAULT_DATA.background.blur,
+        bg_panel_blur: DEFAULT_DATA.background.panelBlur,
+        categories: DEFAULT_DATA.categories,
+        announcements: DEFAULT_DATA.announcements,
+        contact: DEFAULT_DATA.contact,
+        is_open: true,
+        admin_tip: 0,
+        luck_fortunes: DEFAULT_LUCK_FORTUNES,
+        gacha_threshold: 20000,
+        total_cards: 21,
+        card_weights: cardWeights
+      };
+      const { error: seedErr } = await sb.from('site_settings').upsert(seedSettings, {onConflict:'id'});
+      if(seedErr) console.warn('seed settings error:', seedErr);
+
+      ownerPasswordCache = await sha256("admin1234");
+      D.home = {title: DEFAULT_DATA.home.title, desc: DEFAULT_DATA.home.desc};
+      loadedBackground = JSON.parse(JSON.stringify(DEFAULT_DATA.background));
+      D.categories = [...DEFAULT_DATA.categories];
+      D.announcements = JSON.parse(JSON.stringify(DEFAULT_DATA.announcements));
+      D.contact = JSON.parse(JSON.stringify(DEFAULT_DATA.contact));
+      isOpen = true;
+      ownerTipCache = 0;
+      luckFortunes = DEFAULT_LUCK_FORTUNES;
+      gachaThreshold = 20000;
+      totalCards = 21;
+      cardWeights = {};
+      for(let i=1; i<=21; i++) cardWeights[i] = 10;
+    } else {
+      ownerPasswordCache = settingsRows.admin_password || (await sha256("admin1234"));
+
+      D.home = {
+        title: settingsRows.home_title || DEFAULT_DATA.home.title,
+        desc: settingsRows.home_desc || DEFAULT_DATA.home.desc
+      };
+
+      loadedBackground = {
+        url: settingsRows.bg_url ?? DEFAULT_DATA.background.url,
+        dim: settingsRows.bg_dim ?? DEFAULT_DATA.background.dim,
+        blur: settingsRows.bg_blur ?? DEFAULT_DATA.background.blur,
+        panelBlur: settingsRows.bg_panel_blur ?? DEFAULT_DATA.background.panelBlur
+      };
+
+      D.categories = Array.isArray(settingsRows.categories) && settingsRows.categories.length
+        ? settingsRows.categories
+        : [...DEFAULT_DATA.categories];
+      D.announcements = Array.isArray(settingsRows.announcements)
+        ? settingsRows.announcements
+        : JSON.parse(JSON.stringify(DEFAULT_DATA.announcements));
+      D.contact = Array.isArray(settingsRows.contact)
+        ? settingsRows.contact
+        : JSON.parse(JSON.stringify(DEFAULT_DATA.contact));
+      
+      isOpen = settingsRows.is_open !== false;
+      ownerTipCache = Number(settingsRows.admin_tip) || 0;
+      
+      let loadedFortunes = settingsRows.luck_fortunes;
+      if(typeof loadedFortunes === 'string'){ try{ loadedFortunes = JSON.parse(loadedFortunes); }catch(e){} }
+      luckFortunes = Array.isArray(loadedFortunes) && loadedFortunes.length > 0
+        ? loadedFortunes
+        : JSON.parse(JSON.stringify(DEFAULT_LUCK_FORTUNES));
+
+      gachaThreshold = Number(settingsRows.gacha_threshold) || 0;
+      totalCards = Number(settingsRows.total_cards) || 21;
+      
+      let loadedWeights = settingsRows.card_weights;
+      if(typeof loadedWeights === 'string'){ try{ loadedWeights = JSON.parse(loadedWeights); }catch(e){} }
+      cardWeights = (loadedWeights && typeof loadedWeights === 'object') ? loadedWeights : {};
+      
+      // 確保 1~totalCards 都有值
+      for(let i=1; i<=totalCards; i++){
+        if(cardWeights[i] === undefined) cardWeights[i] = 10;
+      }
+    }
+
+    if(loadedBackground){
+      D.background = JSON.parse(JSON.stringify(loadedBackground));
+    }
+
+    if(!menuRows || menuRows.length === 0){
+      const seedMenu = DEFAULT_DATA.menu.map(m => ({
+        cat: m.cat, name: m.name, en: m.en || '', price: m.price, desc: m.desc,
+        is_sold_out: false
+      }));
+      const { error: seedMenuErr } = await sb.from('menu_items').insert(seedMenu);
+      if(seedMenuErr) console.warn('seed menu error:', seedMenuErr);
+      D.menu = seedMenu.map((m,i)=>({...m, id: i+1}));
+    } else {
+      D.menu = menuRows.map(r => ({
+        id: r.id,
+        cat: r.cat,
+        name: r.name,
+        en: r.en || '',
+        price: r.price,
+        desc: r.desc,
+        is_sold_out: (r.is_sold_out === true) || (r.sold_out === true)
+      }));
+    }
+
+    if(!staffRows || staffRows.length === 0){
+      const seedStaff = DEFAULT_DATA.staff.map(s => ({
+        name:s.name, role:s.role, initial:s.initial, bio:s.bio, photo:s.photo,
+        is_on_duty: s.is_on_duty === true
+      }));
+      const { error: seedStaffErr } = await sb.from('staff_members').insert(seedStaff);
+      if(seedStaffErr) console.warn('seed staff error:', seedStaffErr);
+      D.staff = seedStaff.map((s,i)=>({...s, id: i+1}));
+    } else {
+      D.staff = staffRows.map(r => ({
+        id:r.id, name:r.name, role:r.role, initial:r.initial, bio:r.bio, photo:r.photo,
+        is_on_duty: r.is_on_duty === true
+      }));
+    }
+
+    if(!galleryRows || galleryRows.length === 0){
+      const seedGallery = DEFAULT_DATA.gallery.map(g => ({url:g.url, caption:g.caption||'', size:g.size||'normal'}));
+      const { error: seedGalErr } = await sb.from('gallery_photos').insert(seedGallery);
+      if(seedGalErr) console.warn('seed gallery error:', seedGalErr);
+      D.gallery = seedGallery.map((g,i)=>({...g, id:i+1}));
+    } else {
+      D.gallery = galleryRows.map(r => ({id:r.id, url:r.url, caption:r.caption||'', size:r.size||'normal'}));
+    }
+
+    try{
+      const { data: accRows, error: accErr } = await sb.from('staff_accounts').select('*').order('id', {ascending:true});
+      if(accErr) console.warn('staff_accounts error:', accErr);
+      staffAccountsCache = accRows || [];
+    }catch(e){ staffAccountsCache = []; }
+
+    supabaseReady = true;
+    render();
+  }catch(err){
+    console.error('Supabase 載入失敗，使用預設資料：', err);
+    D = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    ownerPasswordCache = await sha256("admin1234");
+    loadedBackground = JSON.parse(JSON.stringify(DEFAULT_DATA.background));
+    supabaseReady = false;
+  }
+}
+
+/* ---- 儲存設定 ---- */
+async function saveSettingsToSupabase(){
+  if(!supabaseReady){
+    toast("尚未連上資料庫，無法儲存");
+    return false;
+  }
+  if(ownerPasswordCache && !isSha256Hex(ownerPasswordCache)){
+    ownerPasswordCache = await sha256(ownerPasswordCache);
+  }
+  const payload = {
+    id: SETTINGS_ID,
+    admin_password: ownerPasswordCache || (await sha256("admin1234")),
+    home_title: D.home.title,
+    home_desc: D.home.desc,
+    bg_url: (D.background && D.background.url) || '',
+    bg_dim: (D.background && D.background.dim) ?? 50,
+    bg_blur: (D.background && D.background.blur) ?? 0,
+    bg_panel_blur: (D.background && D.background.panelBlur) ?? 14,
+    categories: D.categories,
+    announcements: D.announcements,
+    contact: D.contact,
+    is_open: isOpen,
+    admin_tip: ownerTipCache,
+    luck_fortunes: luckFortunes,
+    gacha_threshold: gachaThreshold,
+    total_cards: totalCards,
+    card_weights: cardWeights
+  };
+  try{
+    const { data, error } = await sb
+      .from('site_settings')
+      .upsert(payload, {onConflict:'id'})
+      .select();
+    if(error){
+      console.error('save settings error:', error);
+      toast("設定儲存失敗：" + (error.message || '未知錯誤'));
+      return false;
+    }
+    console.log('site_settings 已儲存：', data);
+    return true;
+  }catch(err){
+    console.error('save settings exception:', err);
+    toast("設定儲存失敗：" + (err.message || ''));
+    return false;
+  }
+}
+
+async function saveMenuToSupabase(){
+  if(!supabaseReady) return;
+  const { error: delErr } = await sb.from('menu_items').delete().neq('id', 0);
+  if(delErr) console.warn('menu delete error:', delErr);
+  const rows = D.menu.map(m => ({
+    cat:m.cat, name:m.name, en:m.en||'', price:m.price, desc:m.desc,
+    is_sold_out: m.is_sold_out === true
+  }));
+  if(rows.length){
+    const { data, error } = await sb.from('menu_items').insert(rows).select();
+    if(error) console.warn('menu insert error:', error);
+    else if(data) data.forEach((r,i)=>{ if(D.menu[i]) D.menu[i].id = r.id; });
+  }
+}
+
+async function saveStaffToSupabase(){
+  if(!supabaseReady) return;
+  const { error: delErr } = await sb.from('staff_members').delete().neq('id', 0);
+  if(delErr) console.warn('staff delete error:', delErr);
+  const rows = D.staff.map(s => ({
+    name:s.name, role:s.role, initial:s.initial||'', bio:s.bio, photo:s.photo||'',
+    is_on_duty: s.is_on_duty === true
+  }));
+  if(rows.length){
+    const { data, error } = await sb.from('staff_members').insert(rows).select();
+    if(error) console.warn('staff insert error:', error);
+    else if(data) data.forEach((r,i)=>{ if(D.staff[i]) D.staff[i].id = r.id; });
+  }
+}
+
+async function saveGalleryToSupabase(){
+  if(!supabaseReady) return;
+  const { error: delErr } = await sb.from('gallery_photos').delete().neq('id', 0);
+  if(delErr) console.warn('gallery delete error:', delErr);
+  const rows = D.gallery.map(g => ({url:g.url||'', caption:g.caption||'', size:g.size||'normal'}));
+  if(rows.length){
+    const { data, error } = await sb.from('gallery_photos').insert(rows).select();
+    if(error) console.warn('gallery insert error:', error);
+    else if(data) data.forEach((r,i)=>{ if(D.gallery[i]) D.gallery[i].id = r.id; });
+  }
+}
+
+async function saveAllToSupabase(){
+  await saveSettingsToSupabase();
+  await saveMenuToSupabase();
+  await saveStaffToSupabase();
+  await saveGalleryToSupabase();
+}
+
+/* ============ Realtime ============ */
+function startRealtimeOrders(){
+  if(!supabaseReady) return;
+  if(realtimeChannel){ try{ sb.removeChannel(realtimeChannel); }catch(e){} }
+  try{
+    realtimeChannel = sb.channel('orders-realtime')
+      .on('postgres_changes', {event: '*', schema: 'public', table: 'orders'}, ()=>{
+        if(isStaff || isOwner) silentReloadOrders();
+      })
+      .subscribe((status)=>{
+        const el = document.getElementById("realtimeStatus");
+        if(el){
+          if(status === 'SUBSCRIBED') el.textContent = "📡 即時監聽中（WebSocket）";
+          else if(status === 'CHANNEL_ERROR') el.textContent = "⚠️ 即時監聽異常，改用背景輪詢";
+          else if(status === 'TIMED_OUT') el.textContent = "⚠️ 即時監聽逾時，改用背景輪詢";
+          else el.textContent = "📡 即時監聽：" + status;
+        }
+      });
+  }catch(e){ console.warn('Realtime 訂單訂閱失敗，將依賴輪詢', e); }
+}
+
+function stopRealtimeOrders(){
+  if(realtimeChannel){ try{ sb.removeChannel(realtimeChannel); }catch(e){} realtimeChannel = null; }
+}
+
+function startRealtimeStaffDuty(){
+  if(!supabaseReady) return;
+  if(staffRealtimeChannel){ try{ sb.removeChannel(staffRealtimeChannel); }catch(e){} }
+  try{
+    staffRealtimeChannel = sb.channel('staff-duty-realtime')
+      .on('postgres_changes', {event: '*', schema: 'public', table: 'staff_members'}, async ()=>{
+        try{
+          const { data, error } = await sb.from('staff_members').select('*').order('id', {ascending:true});
+          if(error) throw error;
+          D.staff = (data || []).map(r => ({
+            id:r.id, name:r.name, role:r.role, initial:r.initial, bio:r.bio, photo:r.photo,
+            is_on_duty: r.is_on_duty === true
+          }));
+          renderStaffGrid();
+          renderDutyPanel();
+        }catch(err){ console.warn('員工當值狀態即時更新失敗:', err); }
+      })
+      .subscribe();
+  }catch(e){ console.warn('員工當值狀態 Realtime 訂閱失敗', e); }
+}
+
+function stopRealtimeStaffDuty(){
+  if(staffRealtimeChannel){ try{ sb.removeChannel(staffRealtimeChannel); }catch(e){} staffRealtimeChannel = null; }
+}
+
+function startRealtimeSettings(){
+  if(!supabaseReady) return;
+  if(settingsRealtimeChannel){ try{ sb.removeChannel(settingsRealtimeChannel); }catch(e){} }
+  try{
+    settingsRealtimeChannel = sb.channel('settings-realtime')
+      .on('postgres_changes', {event: 'UPDATE', schema: 'public', table: 'site_settings', filter: 'id=eq.1'}, (payload)=>{
+        if(payload.new){
+          isOpen = payload.new.is_open !== false;
+          updateShopStatusUI();
+          if(isOwner){
+            ownerTipCache = Number(payload.new.admin_tip) || 0;
+            renderTipWallets();
+          }
+        }
+      })
+      .subscribe();
+  }catch(e){ console.warn('Settings Realtime 訂閱失敗', e); }
+}
+
+function stopRealtimeSettings(){
+  if(settingsRealtimeChannel){ try{ sb.removeChannel(settingsRealtimeChannel); }catch(e){} settingsRealtimeChannel = null; }
+}
+
+function startPolling(){
+  if(pollingTimer) clearInterval(pollingTimer);
+  pollingTimer = setInterval(()=>{
+    if((isStaff || isOwner) && supabaseReady) silentReloadOrders();
+  }, 5000);
+}
+
+function stopPolling(){
+  if(pollingTimer){ clearInterval(pollingTimer); pollingTimer = null; }
+}
+
+async function silentReloadOrders(){
+  if(!isStaff && !isOwner) return;
+  if(!supabaseReady) return;
+  try{
+    const { data: pendingData, error: pErr } = await sb.from('orders')
+      .select('*').eq('status','pending').order('created_at', {ascending:true});
+    if(pErr) throw pErr;
+    const newPending = pendingData || [];
+    checkNewOrdersAndNotify(newPending);
+    ordersPendingCache = newPending;
+
+    if(document.getElementById("page-orders").classList.contains("active")){
+      const { data: historyData, error: hErr } = await sb.from('orders')
+        .select('*').eq('status','completed').order('created_at', {ascending:false}).limit(200);
+      if(!hErr) ordersHistoryCache = historyData || [];
+      renderOrdersUI();
+      const upd = document.getElementById("ordersUpdated");
+      if(upd) upd.textContent = "更新於 " + new Date().toLocaleTimeString('zh-TW');
+    } else {
+      renderStatsBoard();
+    }
+  }catch(err){ console.warn('靜默載入訂單失敗:', err); }
+}
+
+/* ============ 分頁切換 ============ */
+document.querySelectorAll("#nav button[data-page]").forEach(btn=>{
+  btn.onclick = ()=>{
+    initAudioContext();
+    document.querySelectorAll("#nav button[data-page]").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+    const target = document.getElementById("page-"+btn.dataset.page);
+    if(target) target.classList.add("active");
+
+    if(btn.dataset.page==="menu"){
+      renderMenuGrid();
+    }
+    if(btn.dataset.page==="gallery"){
+      const gg = document.getElementById("galleryGrid");
+      if(!gg._rendered) render();
+    }
+    if(btn.dataset.page==="guestbook") loadGuestbook();
+    if(btn.dataset.page==="orders"){
+      renderStockGrid();
+      renderDutyPanel();
+      renderTipWallets();
+      loadOrders();
+      updateShopStatusUI();
+    }
+  };
+});
+
+/* ============ 價格解析 ============ */
+function parsePrice(p){
+  const m = String(p ?? "").match(/(\d+)/);
+  return m ? parseInt(m[1], 10) : 0;
+}
+
+/* ============ 渲染：背景 ============ */
+function renderBackground(){
+  const bg = document.getElementById("customBg");
+  if(D.background && D.background.url){
+    bg.style.backgroundImage = `url("${D.background.url.replace(/"/g,'\\"')}")`;
+    bg.style.setProperty("--bg-dim", ((D.background.dim||0)/100));
+    bg.style.setProperty("--bg-blur", (D.background.blur||0) + "px");
+    bg.classList.add("on");
+  } else {
+    bg.classList.remove("on");
+    bg.style.backgroundImage = "";
+  }
+  const pb = (D.background && D.background.panelBlur);
+  if(typeof pb === "number"){
+    document.documentElement.style.setProperty("--panel-blur", pb + "px");
+  }
+}
+
+/* ============ 渲染：菜單 ============ */
+function renderMenuGrid(){
+  const catTabs = document.getElementById("catTabs");
+  if(!catTabs) return;
+  
+  if(!window._curCat && D.categories.length > 0) window._curCat = D.categories[0];
+  
+  catTabs.innerHTML = D.categories.map(c => `
+    <button class="${c === window._curCat ? 'on' : ''}" onclick="window._curCat='${c}'; renderMenuGrid();">${c}</button>
+  `).join('');
+
+  const grid = document.getElementById("menuGrid");
+  if(!grid) return;
+  
+  const filtered = D.menu.filter(m => m.cat === window._curCat);
+  if(filtered.length === 0){
+    grid.innerHTML = `<div class="cart-empty" style="color:var(--ink-soft)">此分類尚無餐點</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map((m) => {
+    const realIdx = D.menu.indexOf(m);
+    const isSoldOut = m.is_sold_out === true || m.sold_out === true;
+    const disabled = !isOpen;
+    
+    let btnHtml = `<button class="add-order-btn" onclick="addToCart(${realIdx})" ${disabled ? 'disabled' : ''}>＋ 加點</button>`;
+    if(isSoldOut) btnHtml = `<div class="sold-tag">已售罄</div>`;
+    else if(disabled) btnHtml = `<button class="add-order-btn" disabled>休息中暫停點餐</button>`;
+
+    return `
+      <div class="menu-item ${isSoldOut ? 'sold-out' : ''}">
+        <div class="admin-controls">
+          <button class="icon-btn" onclick="editItem('menu',${realIdx})">✎</button>
+        </div>
+        <div class="row">
+          <div class="name">${escapeHtml(m.name)}</div>
+          <div class="price">${escapeHtml(m.price)}</div>
+        </div>
+        ${m.en ? `<div class="en">${escapeHtml(m.en)}</div>` : ''}
+        <div class="desc">${escapeHtml(m.desc).replace(/\n/g, '<br>')}</div>
+        ${btnHtml}
+      </div>
+    `;
+  }).join('');
+}
+
+/* ============ 渲染：員工 ============ */
+function renderStaffGrid(){
+  const grid = document.getElementById("staffGrid");
+  if(!grid) return;
+  grid.innerHTML = D.staff.map((s, i) => {
+    const onDuty = s.is_on_duty === true;
+    return `
+      <div class="staff-card ${onDuty ? 'on-duty' : ''}">
+        <div class="admin-controls">
+          <button class="icon-btn" onclick="editItem('staff',${i})">✎</button>
+        </div>
+        <div class="duty-badge ${onDuty ? 'on' : 'off'}">${onDuty ? '🟢 當值中' : '⚫ 休息中'}</div>
+        <div class="photo">
+          ${s.photo 
+            ? `<img src="${escapeHtml(s.photo)}" alt="${escapeHtml(s.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+               <div class="fallback" style="display:none">${escapeHtml(s.initial||s.name[0]||'?')}</div>` 
+            : `<div class="fallback">${escapeHtml(s.initial||s.name[0]||'?')}</div>`}
+        </div>
+        <div class="info">
+          <div class="n">${escapeHtml(s.name)}</div>
+          <div class="r">${escapeHtml(s.role)}</div>
+          <div class="b">${escapeHtml(s.bio).replace(/\n/g, '<br>')}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ============ 渲染：售罄管理 ============ */
+function renderStockGrid(){
+  const grid = document.getElementById("stockGrid");
+  if(!grid) return;
+  grid.innerHTML = D.menu.map((m, i) => {
+    const isSoldOut = m.is_sold_out === true || m.sold_out === true;
+    return `
+      <div class="stock-row">
+        <div class="sn">${escapeHtml(m.name)}<small>${escapeHtml(m.cat)}</small></div>
+        <button class="stock-btn ${isSoldOut ? 'sold' : ''}" onclick="toggleSoldOut(${i})">
+          ${isSoldOut ? '標記為販售中' : '標記為售罄'}
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+async function toggleSoldOut(idx){
+  if(!isOwner && !isStaff) return;
+  const m = D.menu[idx];
+  if(!m) return;
+  const newVal = !(m.is_sold_out === true || m.sold_out === true);
+  try{
+    const { error } = await sb.from('menu_items').update({is_sold_out: newVal}).eq('id', m.id);
+    if(error) throw error;
+    m.is_sold_out = newVal;
+    renderMenuGrid();
+    renderStockGrid();
+    toast(newVal ? `已將「${m.name}」標記為售罄` : `「${m.name}」已恢復販售`);
+  }catch(err){
+    console.error(err);
+    toast("操作失敗：" + (err.message||''));
+  }
+}
+
+/* ============ 渲染：當值排班 ============ */
+function renderDutyPanel(){
+  const grid = document.getElementById("dutyGrid");
+  const cntEl = document.getElementById("dutyCount");
+  if(!grid) return;
+  
+  const onDutyCount = D.staff.filter(s => s.is_on_duty === true).length;
+  if(cntEl) cntEl.textContent = `（目前 ${onDutyCount} 人當值）`;
+
+  grid.innerHTML = D.staff.map((s, i) => {
+    const onDuty = s.is_on_duty === true;
+    return `
+      <div class="duty-row ${onDuty ? 'on' : ''}">
+        <div class="dn">${escapeHtml(s.name)}<small>${escapeHtml(s.role)}</small></div>
+        <button class="duty-btn ${onDuty ? 'on' : ''}" onclick="toggleDuty(${i})">
+          ${onDuty ? '🟢 當值中' : '⚫ 休息中'}
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ============ 營業狀態與小費錢包渲染 ============ */
+function updateShopStatusUI(){
+  const badge = document.getElementById("shopBadge");
+  if(badge){
+    if(isOpen){
+      badge.className = "shop-badge open";
+      badge.textContent = "✦ 營業中 · OPEN NOW";
+    } else {
+      badge.className = "shop-badge closed";
+      badge.textContent = "🌙 本店休息中 · CLOSED（目前暫停點餐）";
+    }
+  }
+
+  const toggleBtn = document.getElementById("shopToggleBtn");
+  if(toggleBtn){
+    if(isOpen){
+      toggleBtn.className = "shop-toggle-btn open";
+      toggleBtn.innerHTML = "🟢 營業中";
+    } else {
+      toggleBtn.className = "shop-toggle-btn closed";
+      toggleBtn.innerHTML = "🌙 休息中";
+    }
+  }
+
+  renderMenuGrid();
+  
+  const submitBtn = document.getElementById("submitOrderBtn");
+  if(submitBtn){
+    if(!isOpen){
+      submitBtn.disabled = true;
+      submitBtn.textContent = "🌙 休息中暫停點餐";
+    } else {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "✒ 遞交點餐紙";
+    }
+  }
+}
+
+async function toggleShopStatus(){
+  if(!isOwner && !isStaff){ toast("需要店長或店員權限"); return; }
+  initAudioContext();
+  const newVal = !isOpen;
+  try{
+    const { error } = await sb.from('site_settings').update({is_open: newVal}).eq('id', SETTINGS_ID);
+    if(error) throw error;
+    isOpen = newVal;
+    updateShopStatusUI();
+    toast(isOpen ? "已開啟營業，客人現在可以點餐了！" : "已切換為休息中，全店暫停點餐。");
+  }catch(err){
+    console.error(err);
+    toast("操作失敗：" + (err.message||''));
+  }
+}
+
+function renderTipWallets(){
+  const container = document.getElementById("tipWalletContainer");
+  if(!container) return;
+  if(!isOwner && !isStaff){ container.style.display = "none"; return; }
+  container.style.display = "block";
+
+  const grid = document.getElementById("walletGrid");
+  let html = "";
+
+  if(isStaff && !isOwner){
+    const me = staffAccountsCache.find(a => a.id === currentStaffAccountId);
+    myTipCache = me ? (Number(me.personal_tip) || 0) : 0;
+    html += `
+      <div class="wallet-card" style="grid-column: 1 / -1;">
+        <div class="wallet-header">
+          <div class="wallet-title">💰 我的個人小費錢包 (${escapeHtml(currentStaffName)})</div>
+        </div>
+        <div class="wallet-amount">${myTipCache.toLocaleString()} <span style="font-size:16px;opacity:.6">Gil</span></div>
+        <div class="wallet-actions">
+          <button class="btn" onclick="openCalc()">🧮 開啟小費累加計算機</button>
+        </div>
+      </div>
+    `;
+  } else if(isOwner){
+    html += `
+      <div class="wallet-card">
+        <div class="wallet-header">
+          <div class="wallet-title">💰 店長個人小費錢包 (${escapeHtml(D.staff[0]?.name || '店長')})</div>
+        </div>
+        <div class="wallet-amount">${ownerTipCache.toLocaleString()} <span style="font-size:16px;opacity:.6">Gil</span></div>
+        <div class="wallet-actions">
+          <button class="btn" onclick="openCalc()">🧮 開啟小費累加計算機</button>
+        </div>
+      </div>
+      <div class="wallet-card">
+        <div class="wallet-header">
+          <div class="wallet-title">📊 全店小費結算總表</div>
+          <button class="tip-reset-btn" onclick="resetAllTips()">🗑️ 打烊結算歸零</button>
+        </div>
+        <table class="tip-summary-table">
+          <tr>
+            <th>成員</th>
+            <th style="text-align:right">累計小費</th>
+          </tr>
+          <tr>
+            <td>👑 店長 (${escapeHtml(D.staff[0]?.name || '店長')})</td>
+            <td>${ownerTipCache.toLocaleString()} Gil</td>
+          </tr>
+          ${staffAccountsCache.map(a => `
+            <tr>
+              <td>🛎️ ${escapeHtml(a.staff_name)}</td>
+              <td>${(Number(a.personal_tip) || 0).toLocaleString()} Gil</td>
+            </tr>
+          `).join('')}
+        </table>
+      </div>
+    `;
+  }
+  grid.innerHTML = html;
+}
+
+async function resetAllTips(){
+  if(!isOwner){ toast("只有店長可以執行此操作"); return; }
+  if(!confirm("確定要將所有人的小費歸零嗎？此動作無法復原。")) return;
+  try{
+    await sb.from('site_settings').update({admin_tip: 0}).eq('id', SETTINGS_ID);
+    ownerTipCache = 0;
+    for(const acc of staffAccountsCache){
+      await sb.from('staff_accounts').update({personal_tip: 0}).eq('id', acc.id);
+      acc.personal_tip = 0;
+    }
+    renderTipWallets();
+    toast("所有小費已歸零。");
+  }catch(err){
+    console.error(err);
+    toast("歸零失敗：" + (err.message||''));
+  }
+}
+
+/* ============ 計算機邏輯 ============ */
+function openCalc(){
+  initAudioContext();
+  currentCalcValue = 0;
+  calcHistory = [];
+  calcExpression = "";
+  document.getElementById("calcDisplay").innerHTML = `0 <span style="font-size:16px;opacity:.6">Gil</span>`;
+  document.getElementById("calcPreview").textContent = "";
+  openModal("calcModal");
+}
+
+function calcInput(cmd){
+  if(cmd === 'C'){
+    currentCalcValue = 0;
+    calcHistory = [];
+    calcExpression = "";
+  } else if(cmd === 'backspace'){
+    if(calcExpression.length > 0){
+      calcExpression = calcExpression.slice(0, -1);
+    }
+  } else if(cmd === '+' || cmd === '-'){
+    if(calcExpression && !calcExpression.endsWith('+')){
+      if(calcExpression.endsWith('-')){
+        calcExpression = calcExpression.slice(0, -1) + '+';
+      } else {
+        calcExpression += '+';
+      }
+    } else if(!calcExpression) {
+      if(cmd === '-') calcExpression += '-';
+    }
+  } else if(cmd === '='){
+    let expr = calcExpression.replace(/\+$/,'');
+    try{
+      let result = eval(expr);
+      calcExpression = String(result);
+      currentCalcValue = result;
+    }catch(e){}
+  } else {
+    if(cmd.startsWith('+')){
+      let val = parseInt(cmd.replace('+',''), 10);
+      if(calcExpression && !calcExpression.endsWith('+')) calcExpression += '+';
+      calcExpression += String(val);
+    } else {
+      calcExpression += cmd;
+    }
+  }
+
+  let displayVal = 0;
+  let expressionText = "";
+  try{
+    let expr = calcExpression.replace(/\+$/,'');
+    if(expr){
+      displayVal = eval(expr);
+      expressionText = calcExpression;
+    } else {
+      displayVal = 0;
+    }
+  }catch(e){
+    displayVal = 0;
+  }
+  currentCalcValue = displayVal;
+
+  document.getElementById("calcDisplay").innerHTML = `${Number(displayVal).toLocaleString()} <span style="font-size:16px;opacity:.6">Gil</span>`;
+  
+  if(expressionText){
+    let preview = expressionText.replace(/(\d+)/g, function(match){
+      return Number(match).toLocaleString();
+    }).replace(/\*/g, ' × ').replace(/\+/g, ' + ').replace(/-/g, ' - ');
+    document.getElementById("calcPreview").textContent = preview + ` = ${Number(displayVal).toLocaleString()} Gil`;
+  } else {
+    document.getElementById("calcPreview").textContent = "";
+  }
+}
+
+document.getElementById("calcConfirmBtn").onclick = async ()=>{
+  if(currentCalcValue <= 0){ toast("金額必須大於 0"); return; }
+  if(!isOwner && !isStaff){ toast("需要權限"); return; }
+  try{
+    if(isOwner){
+      const newTotal = ownerTipCache + currentCalcValue;
+      const { error } = await sb.from('site_settings').update({admin_tip: newTotal}).eq('id', SETTINGS_ID);
+      if(error) throw error;
+      ownerTipCache = newTotal;
+    } else {
+      const me = staffAccountsCache.find(a => a.id === currentStaffAccountId);
+      if(!me) throw new Error("找不到店員帳號");
+      const newTotal = (Number(me.personal_tip)||0) + currentCalcValue;
+      const { error } = await sb.from('staff_accounts').update({personal_tip: newTotal}).eq('id', currentStaffAccountId);
+      if(error) throw error;
+      me.personal_tip = newTotal;
+    }
+    closeModal("calcModal");
+    renderTipWallets();
+    toast(`已成功存入 ${currentCalcValue.toLocaleString()} Gil 小費！`);
+  }catch(err){
+    console.error(err);
+    toast("入帳失敗：" + (err.message||''));
+  }
+};
+
+/* ============ 神祕卡包與加權抽卡 ============ */
+function drawWeightedCard(){
+  let totalWeight = 0;
+  const weights = [];
+  for(let i=1; i<=totalCards; i++){
+    let w = Number(cardWeights[i]);
+    if(isNaN(w) || w < 0) w = 0;
+    weights.push(w);
+    totalWeight += w;
+  }
+  if(totalWeight <= 0) return 1;
+  let rand = Math.random() * totalWeight;
+  for(let i=0; i<totalCards; i++){
+    rand -= weights[i];
+    if(rand < 0) return i + 1;
+  }
+  return totalCards;
+}
+
+function openMysteryPack(){
+  document.getElementById("mysteryPackModal").classList.remove("on");
+  playMysteryOpenSound();
+  
+  const drawnCard = drawWeightedCard();
+  const imgPath = `cards/card_${drawnCard}.webp`;
+  
+  const fortune = luckFortunes[Math.floor(Math.random() * luckFortunes.length)];
+  
+  const img = document.getElementById("luckCardImg");
+  const wrapper = document.getElementById("luckCardWrapper");
+  const rankEl = document.getElementById("luckCardRank");
+  const descEl = document.getElementById("luckCardDesc");
+  
+  wrapper.classList.remove("flipped");
+  
+  img.onload = ()=>{
+    if(img.naturalWidth > img.naturalHeight){
+      wrapper.style.width = "360px";
+      wrapper.style.aspectRatio = "3 / 2";
+    } else {
+      wrapper.style.width = "270px";
+      wrapper.style.aspectRatio = "3 / 4";
+    }
+  };
+  img.src = imgPath;
+  
+  rankEl.textContent = fortune.level;
+  rankEl.className = "luck-rank " + 
+    (fortune.level.includes("大吉") ? "daji" : 
+     fortune.level.includes("中吉") ? "zhongji" : 
+     fortune.level.includes("小吉") ? "xiaoji" : 
+     fortune.level.includes("大凶") ? "daxiong" : 
+     fortune.level.includes("小凶") ? "xiaoxiong" : "weixiong");
+  descEl.textContent = fortune.desc;
+  
+  document.getElementById("luckCardModal").classList.add("on");
+}
+
+function showPlainFortune(draws){
+  const fortune = luckFortunes[Math.floor(Math.random() * luckFortunes.length)];
+  const rankEl = document.getElementById("plainFortuneRank");
+  const descEl = document.getElementById("plainFortuneDesc");
+  const noteEl = document.getElementById("plainFortuneNote");
+  
+  rankEl.textContent = fortune.level;
+  rankEl.className = "plain-fortune-rank " + 
+    (fortune.level.includes("大吉") ? "daji" : 
+     fortune.level.includes("中吉") ? "zhongji" : 
+     fortune.level.includes("小吉") ? "xiaoji" : 
+     fortune.level.includes("大凶") ? "daxiong" : 
+     fortune.level.includes("小凶") ? "xiaoxiong" : "weixiong");
+  descEl.textContent = fortune.desc;
+  
+  if(draws >= 1){
+    noteEl.innerHTML = `🎉 本單達成 <strong>${draws}</strong> 次神祕卡包資格！向店員交易付款後，即可索取專屬序號喔！`;
+    noteEl.style.color = "var(--gold-bright)";
+    noteEl.style.fontWeight = "bold";
+  } else {
+    noteEl.innerHTML = `✨ 單筆消費滿 ${gachaThreshold > 0 ? gachaThreshold.toLocaleString() : '0'} Gil 即可獲得神祕卡包，抽取限量店員 Q 版小卡喔！`;
+    noteEl.style.color = "var(--ink-soft)";
+    noteEl.style.fontWeight = "normal";
+  }
+  
+  document.getElementById("plainFortuneModal").classList.add("on");
+}
+
+function closePlainFortune(){
+  document.getElementById("plainFortuneModal").classList.remove("on");
+}
+
+function flipLuckCard(){
+  const wrapper = document.getElementById("luckCardWrapper");
+  wrapper.classList.toggle("flipped");
+  playFlipSound();
+}
+
+function closeLuckCard(){
+  document.getElementById("luckCardModal").classList.remove("on");
+}
+
+/* ============ 保存圖片功能 ============ */
+function saveCardImage(){
+  const img = document.getElementById("luckCardImg");
+  if(!img || !img.src) return;
+  const a = document.createElement("a");
+  a.href = img.src;
+  a.download = `星夕角色卡_${new Date().getTime()}.webp`;
+  a.target = "_blank";
+  a.click();
+}
+
+function saveFortuneImage(){
+  const wrapper = document.getElementById("luckCardWrapper");
+  const rank = document.getElementById("luckCardRank").textContent;
+  const desc = document.getElementById("luckCardDesc").textContent;
+  
+  const canvas = document.createElement("canvas");
+  canvas.width = 600;
+  canvas.height = 800;
+  const ctx = canvas.getContext("2d");
+  
+  const grad = ctx.createLinearGradient(0, 0, 600, 800);
+  grad.addColorStop(0, "#0b1035");
+  grad.addColorStop(1, "#1a1746");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 600, 800);
+  
+  ctx.strokeStyle = "#c9994d";
+  ctx.lineWidth = 6;
+  ctx.strokeRect(20, 20, 560, 760);
+  ctx.lineWidth = 2;
+  ctx.setLineDash([5, 5]);
+  ctx.strokeRect(30, 30, 540, 740);
+  ctx.setLineDash([]);
+  
+  ctx.fillStyle = "#ebc680";
+  ctx.font = "bold 32px 'Noto Serif TC', serif";
+  ctx.textAlign = "center";
+  ctx.fillText("✦ 拉拉肥星夕幸運籤 ✦", 300, 120);
+  
+  let rankColor = "#ffd93d";
+  if(rank.includes("大吉")) rankColor = "#ff6b6b";
+  else if(rank.includes("小吉")) rankColor = "#6bff6b";
+  else if(rank.includes("大凶")) rankColor = "#8a2be2";
+  else if(rank.includes("小凶")) rankColor = "#4b0082";
+  else if(rank.includes("微凶")) rankColor = "#483d8b";
+  
+  ctx.shadowColor = rankColor;
+  ctx.shadowBlur = 20;
+  ctx.fillStyle = rankColor;
+  ctx.font = "bold 72px 'Noto Serif TC', serif";
+  ctx.fillText(rank, 300, 260);
+  
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = "#f6ecd6";
+  ctx.font = "24px 'Zen Maru Gothic', sans-serif";
+  
+  const maxWidth = 480;
+  const lineHeight = 40;
+  let lines = [];
+  let currentLine = "";
+  for(let i=0; i<desc.length; i++){
+    const testLine = currentLine + desc[i];
+    if(ctx.measureText(testLine).width > maxWidth && i > 0){
+      lines.push(currentLine);
+      currentLine = desc[i];
+    } else {
+      currentLine = testLine;
+    }
+  }
+  lines.push(currentLine);
+  
+  let startY = 380;
+  lines.forEach(line => {
+    ctx.fillText(line, 300, startY);
+    startY += lineHeight;
+  });
+  
+  ctx.fillStyle = "#d9c9a3";
+  ctx.font = "16px 'Zen Maru Gothic', sans-serif";
+  ctx.fillText("—— 星夕烘焙屋 · Starry Eve Bakery ——", 300, 700);
+  
+  const url = canvas.toDataURL("image/png");
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `星夕幸運籤_${rank}_${new Date().getTime()}.png`;
+  a.click();
+}
+
+/* ============ 點餐紙與卡包進度提示 ============ */
+function updateCartGachaProgress(total){
+  const el = document.getElementById("cartGachaProgress");
+  if(!el) return;
+  
+  let draws = 0;
+  if(gachaThreshold > 0){
+    draws = Math.floor(total / gachaThreshold);
+  } else {
+    draws = total > 0 ? 1 : 0;
+  }
+
+  if(total === 0){
+    el.innerHTML = "";
+    return;
+  }
+
+  if(draws >= 1){
+    el.innerHTML = `🎉 本單消費可獲得 <strong>${draws}</strong> 次神祕卡包抽獎！`;
+    el.style.color = "var(--parchment-edge-2)";
+    el.style.fontWeight = "bold";
+  } else {
+    let diff = gachaThreshold - total;
+    el.innerHTML = `再點 <strong>${diff.toLocaleString()}</strong> Gil 即可獲得 1 次卡包抽獎！`;
+    el.style.color = "var(--parchment-ink-soft)";
+    el.style.fontWeight = "normal";
+  }
+}
+
+/* ============ 後台幸運籤文編輯 ============ */
+function openLuckEdit(){
+  if(!isOwner){ toast("需要店長權限"); return; }
+  renderLuckEditList();
+  openModal("luckEditModal");
+}
+
+function renderLuckEditList(){
+  const list = document.getElementById("luckEditList");
+  if(!list) return;
+  list.innerHTML = luckFortunes.map((f, i) => `
+    <div class="luck-edit-row">
+      <input type="text" class="lv" value="${escapeHtml(f.level)}" placeholder="等級" data-idx="${i}" data-k="level">
+      <textarea placeholder="籤文內容" data-idx="${i}" data-k="desc">${escapeHtml(f.desc)}</textarea>
+      <button class="btn del-luck-btn" onclick="deleteLuckFortune(${i})">刪除</button>
+    </div>
+  `).join('');
+}
+
+window.deleteLuckFortune = function(idx){
+  luckFortunes.splice(idx, 1);
+  renderLuckEditList();
+};
+
+document.getElementById("openLuckEditBtn").onclick = openLuckEdit;
+
+document.getElementById("addLuckBtn").onclick = ()=>{
+  luckFortunes.push({ level: "小吉", desc: "" });
+  renderLuckEditList();
+};
+
+document.getElementById("saveLuckBtn").onclick = async ()=>{
+  const rows = document.querySelectorAll("#luckEditList .luck-edit-row");
+  const newFortunes = [];
+  rows.forEach(row=>{
+    const lv = row.querySelector('input[data-k="level"]').value.trim();
+    const desc = row.querySelector('textarea[data-k="desc"]').value.trim();
+    if(lv && desc) newFortunes.push({ level: lv, desc: desc });
+  });
+  if(newFortunes.length === 0){ toast("請至少保留一條籤文"); return; }
+  luckFortunes = newFortunes;
+  try{
+    const { error } = await sb.from('site_settings').update({ luck_fortunes: luckFortunes }).eq('id', SETTINGS_ID);
+    if(error) throw error;
+    closeModal("luckEditModal");
+    toast("幸運籤文已更新至雲端");
+  }catch(err){
+    console.error(err);
+    toast("儲存失敗：" + (err.message||''));
+  }
+};
+
+/* ============ 後台卡包機率編輯 ============ */
+document.getElementById("openGachaSettingsBtn").onclick = ()=>{
+  if(!isOwner){ toast("需要店長權限"); return; }
+  closeModal("adminModal");
+  renderGachaSettings();
+  openModal("gachaSettingsModal");
+};
+
+function renderGachaSettings(){
+  document.getElementById("totalCardsInput").value = totalCards;
+  document.getElementById("gachaThresholdInput").value = gachaThreshold;
+  const grid = document.getElementById("cardWeightsGrid");
+  grid.innerHTML = "";
+  
+  let totalW = 0;
+  for(let i=1; i<=totalCards; i++) totalW += Number(cardWeights[i]) || 0;
+  
+  for(let i=1; i<=totalCards; i++){
+    const weight = Number(cardWeights[i]) || 0;
+    const pct = totalW > 0 ? ((weight / totalW) * 100).toFixed(1) : 0;
+    grid.innerHTML += `
+      <div class="card-weight-item">
+        <img src="cards/card_${i}.webp" alt="Card ${i}" onerror="this.src='images/ffxiv_20260604_063233_878.webp'">
+        <div class="c-num">#${i}</div>
+        <input type="number" min="0" step="1" value="${weight}" data-card="${i}" oninput="updateGachaPct()">
+        <div class="c-pct" id="pct-${i}">${pct}%</div>
+      </div>
+    `;
+  }
+}
+
+window.updateGachaPct = function(){
+  let total = 0;
+  const inputs = document.querySelectorAll("#cardWeightsGrid input[data-card]");
+  inputs.forEach(inp => {
+    total += Math.max(0, Number(inp.value) || 0);
+  });
+  
+  inputs.forEach(inp => {
+    const i = inp.dataset.card;
+    const w = Math.max(0, Number(inp.value) || 0);
+    const pct = total > 0 ? ((w / total) * 100).toFixed(1) : 0;
+    document.getElementById(`pct-${i}`).textContent = `${pct}%`;
+  });
+};
+
+document.getElementById("saveGachaSettingsBtn").onclick = async ()=>{
+  const newTotalCards = Math.max(1, Number(document.getElementById("totalCardsInput").value) || 1);
+  const threshold = Math.max(0, Number(document.getElementById("gachaThresholdInput").value) || 0);
+  
+  // 重新構建 weights
+  const newWeights = {};
+  let hasAny = false;
+  
+  // 先讀取現有輸入框的值
+  const existingInputs = {};
+  document.querySelectorAll("#cardWeightsGrid input[data-card]").forEach(inp=>{
+    existingInputs[inp.dataset.card] = Number(inp.value) || 0;
+  });
+  
+  for(let i=1; i<=newTotalCards; i++){
+    const w = existingInputs[i] !== undefined ? Math.max(0, existingInputs[i]) : 10;
+    newWeights[i] = w;
+    if(w > 0) hasAny = true;
+  }
+  
+  if(!hasAny){ toast("請至少讓一張卡片的權重大於 0"); return; }
+  
+  try{
+    const { error } = await sb.from('site_settings').update({
+      total_cards: newTotalCards,
+      gacha_threshold: threshold,
+      card_weights: newWeights
+    }).eq('id', SETTINGS_ID);
+    if(error) throw error;
+    
+    totalCards = newTotalCards;
+    gachaThreshold = threshold;
+    cardWeights = newWeights;
+    
+    closeModal("gachaSettingsModal");
+    toast("卡包與機率設定已更新至雲端");
+  }catch(err){
+    console.error(err);
+    toast("儲存失敗：" + (err.message||''));
+  }
+};
+
+/* ============ 兌換卡包邏輯 ============ */
+function openRedeemModal(){
+  document.getElementById("redeemCodeInput").value = "";
+  openModal("redeemModal");
+}
+
+document.getElementById("redeemConfirmBtn").onclick = async ()=>{
+  const code = document.getElementById("redeemCodeInput").value.trim().toUpperCase();
+  if(!code){ toast("請輸入序號"); return; }
+  
+  try{
+    const { data, error } = await sb.from('orders')
+      .select('*')
+      .eq('gacha_code', code)
+      .gt('gacha_draws', 0)
+      .order('created_at', {ascending:false})
+      .limit(1);
+      
+    if(error) throw error;
+    if(!data || data.length === 0){
+      toast("序號無效或已抽完");
+      return;
+    }
+    
+    const order = data[0];
+    
+    // 扣除一次抽卡次數
+    const newDraws = order.gacha_draws - 1;
+    const { error: updateErr } = await sb.from('orders').update({gacha_draws: newDraws}).eq('id', order.id);
+    if(updateErr) throw updateErr;
+    
+    currentRedeemCode = code;
+    currentRedeemDraws = newDraws;
+    currentRedeemOrderId = order.id;
+    
+    closeModal("redeemModal");
+    
+    // 顯示卡包拆封
+    document.getElementById("mysteryPackModal").classList.add("on");
+    
+    // 更新繼續拆按鈕
+    const continueBtn = document.getElementById("continueDrawBtn");
+    if(newDraws > 0){
+      continueBtn.style.display = "inline-block";
+      continueBtn.textContent = `🎴 繼續拆下一包（還剩 ${newDraws} 次）`;
+    } else {
+      continueBtn.style.display = "none";
+    }
+    
+  }catch(err){
+    console.error(err);
+    toast("驗證失敗：" + (err.message||''));
+  }
+};
+
+function continueDraw(){
+  if(currentRedeemDraws <= 0){
+    toast("已經沒有抽卡次數了");
+    return;
+  }
+  
+  // 減少次數
+  currentRedeemDraws -= 1;
+  
+  // 更新 DB
+  sb.from('orders').update({gacha_draws: currentRedeemDraws}).eq('id', currentRedeemOrderId).then(({error})=>{
+    if(error) console.error('更新抽卡次數失敗:', error);
+  });
+  
+  // 關閉當前卡片並重新拆包
+  document.getElementById("luckCardModal").classList.remove("on");
+  document.getElementById("mysteryPackModal").classList.add("on");
+  
+  // 更新繼續拆按鈕
+  const continueBtn = document.getElementById("continueDrawBtn");
+  if(currentRedeemDraws > 0){
+    continueBtn.style.display = "inline-block";
+    continueBtn.textContent = `🎴 繼續拆下一包（還剩 ${currentRedeemDraws} 次）`;
+  } else {
+    continueBtn.style.display = "none";
+  }
+}
+
+/* ============ 渲染：全部 ============ */
+function render(){
+  renderBackground();
+  document.getElementById("homeTitle").textContent = D.home.title;
+  document.getElementById("homeDesc").innerHTML = D.home.desc;
+
+  const ag = document.getElementById("announceGrid");
+  ag.innerHTML = (Array.isArray(D.announcements) ? D.announcements : []).map((a,i)=>`
+    <div class="announce">
+      <div class="admin-controls">
+        <button class="icon-btn" onclick="editItem('announcement',${i})">✎</button>
+      </div>
+      <div class="date">${escapeHtml(a.date||'')}</div>
+      <div class="t">${escapeHtml(a.title||'')}</div>
+      <div class="b">${escapeHtml(a.body||"")}</div>
+    </div>
+  `).join("") + `<div class="add-card" onclick="editItem('announcement',-1)">＋ 新增公告</div>`;
+
+  renderMenuGrid();
+  renderStaffGrid();
+
+  const cw = document.getElementById("contactWrap");
+  cw.innerHTML = D.contact.map((c,i)=>`
+    <div class="contact-block">
+      <div class="admin-controls">
+        <button class="icon-btn" onclick="editItem('contact',${i})">✎</button>
+      </div>
+      <h3>${escapeHtml(c.title||'')}</h3>
+      <div class="kv">
+        ${Object.entries(c.lines||{}).map(([k,v])=>`<b>${escapeHtml(k)}</b><span>${escapeHtml(v)}</span>`).join("")}
+      </div>
+    </div>
+  `).join("") + `<div class="contact-block add-card" onclick="editItem('contact',-1)" style="align-self:start">＋ 新增區塊</div>`;
+
+  const galleryActive = document.getElementById("page-gallery").classList.contains("active");
+  const gg = document.getElementById("galleryGrid");
+  if(!galleryActive && !gg._rendered){ }
+  else {
+    gg._rendered = true;
+    const PER_PAGE = 15;
+    const total = D.gallery.length;
+    const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
+    if(!window._galPage || window._galPage > totalPages) window._galPage = 1;
+    const page = window._galPage;
+    const start = (page-1)*PER_PAGE;
+    const end = Math.min(start + PER_PAGE, total);
+    const pageItems = D.gallery.slice(start, end);
+
+    const itemsHtml = pageItems.map((g, localIdx)=>{
+      const i = start + localIdx;
+      const hasImg = g.url && g.url.trim();
+      return `<div class="gallery-item" onclick="openLightbox(${i})">
+        <div class="admin-controls">
+          <button class="icon-btn" onclick="event.stopPropagation();editItem('gallery',${i})">✎</button>
+        </div>
+        ${hasImg
+          ? `<img src="${escapeHtml(g.url)}" alt="${escapeHtml(g.caption||'')}" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+             <div class="broken" style="display:none">🖼 圖片載入失敗<br><small style="opacity:.6;font-size:10px;word-break:break-all">${escapeHtml(g.url.slice(0,40))}...</small></div>`
+          : `<div class="broken">（尚未設定圖片）</div>`}
+        ${g.caption?`<div class="caption">${escapeHtml(g.caption)}</div>`:''}
+      </div>`;
+    }).join("");
+
+    let pagerHtml = "";
+    if(totalPages > 1){
+      const btns = [];
+      btns.push(`<button class="gal-page-btn" ${page===1?"disabled":""} onclick="setGalPage(${page-1})">‹ 上一頁</button>`);
+      for(let p=1; p<=totalPages; p++){
+        btns.push(`<button class="gal-page-btn${p===page?' on':''}" onclick="setGalPage(${p})">${p}</button>`);
+      }
+      btns.push(`<button class="gal-page-btn" ${page===totalPages?"disabled":""} onclick="setGalPage(${page+1})">下一頁 ›</button>`);
+      pagerHtml = `<div class="gal-pager">${btns.join("")}<span class="gal-count">共 ${total} 張 · 第 ${start+1}–${end} 張</span></div>`;
+    } else if(total > 0){
+      pagerHtml = `<div class="gal-pager"><span class="gal-count">共 ${total} 張</span></div>`;
+    }
+
+    const addCard = `<div class="gallery-item add-card" onclick="editItem('gallery',-1)" style="min-height:auto;aspect-ratio:16/10">＋ 新增照片</div>`;
+    gg.innerHTML = itemsHtml + addCard;
+    document.getElementById("galleryPager").innerHTML = pagerHtml;
+  }
+
+  renderCart();
+  updateShopStatusUI();
+
+  if(document.getElementById("page-orders").classList.contains("active")){
+    renderStockGrid();
+    renderOrdersUI();
+    renderDutyPanel();
+    renderTipWallets();
+  }
+  if(document.getElementById("page-guestbook").classList.contains("active")){
+    renderGuestbook();
+  }
+}
+
+function setGalPage(p){
+  window._galPage = p;
+  document.getElementById("galleryGrid")._rendered = true;
+  render();
+  const sa = document.querySelector("#page-gallery .scroll-area");
+  if(sa) sa.scrollTop = 0;
+}
+
+function escapeHtml(s){
+  return String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+
+/* ============ 編輯 ============ */
+let editState = null;
+function editItem(type,idx){
+  if(!isOwner){ toast("需要店長權限"); return; }
+  editState = {type, idx};
+  const fields = document.getElementById("editFields");
+  const title = document.getElementById("editTitle");
+  document.getElementById("deleteBtn").style.display = idx>=0 ? "" : "none";
+
+  let html="";
+  if(type==="announcement"){
+    title.textContent = idx>=0 ? "編輯公告" : "新增公告";
+    const it = idx>=0 ? D.announcements[idx] : {date:"",title:"",body:""};
+    html = f("日期","date",it.date,"input") + f("標題","title",it.title,"input") + f("內容","body",it.body,"textarea");
+  } else if(type==="menu"){
+    title.textContent = idx>=0 ? "編輯菜色" : "新增菜色";
+    const it = idx>=0 ? D.menu[idx] : {cat:D.categories[0]||"",name:"",en:"",price:"",desc:"",is_sold_out:false};
+    html = fSelect("分類","cat",it.cat,D.categories) + f("名稱","name",it.name,"input") + f("英文名","en",it.en,"input") + f("價格","price",it.price,"input") + f("描述","desc",it.desc,"textarea");
+  } else if(type==="staff"){
+    title.textContent = idx>=0 ? "編輯員工" : "新增員工";
+    const it = idx>=0 ? D.staff[idx] : {name:"",role:"",initial:"",bio:"",photo:"",is_on_duty:false};
+    html = f("姓名","name",it.name,"input")
+         + f("職位","role",it.role,"input")
+         + f("照片網址（貼 Imgur / Discord / 推特圖床連結，留空則顯示字母）","photo",it.photo||"","input")
+         + f("字母（照片載入失敗時的備用顯示）","initial",it.initial,"input")
+         + f("介紹","bio",it.bio,"textarea");
+  } else if(type==="contact"){
+    title.textContent = idx>=0 ? "編輯區塊" : "新增區塊";
+    const it = idx>=0 ? D.contact[idx] : {title:"",lines:{}};
+    const linesText = Object.entries(it.lines).map(([k,v])=>`${k}: ${v}`).join("\n");
+    html = f("區塊標題","title",it.title,"input") + f("內容（每行一組「鍵: 值」，例：週一: 20:00 – 02:00）","lines",linesText,"textarea-lg");
+  } else if(type==="gallery"){
+    title.textContent = idx>=0 ? "編輯照片" : "新增照片";
+    const it = idx>=0 ? D.gallery[idx] : {url:"",caption:"",size:"normal"};
+    html = f("圖片網址（貼 Imgur / Discord / 推特圖床連結）","url",it.url||"","input")
+         + f("圖說（滑鼠移上時顯示，可空白）","caption",it.caption||"","input")
+         + fSelect("尺寸","size",it.size||"normal",["normal","wide","tall"]);
+  } else if(type==="categories"){
+    title.textContent = "管理分類";
+    document.getElementById("deleteBtn").style.display = "none";
+    html = f("分類（每行一個）","cats",D.categories.join("\n"),"textarea");
+  }
+  fields.innerHTML = html;
+  openModal("editModal");
+}
+
+function f(label,key,val,tag){
+  let el;
+  if(tag==="textarea") el = `<textarea data-k="${key}">${escapeHtml(val||"")}</textarea>`;
+  else if(tag==="textarea-lg") el = `<textarea data-k="${key}" style="min-height:180px">${escapeHtml(val||"")}</textarea>`;
+  else el = `<input data-k="${key}" value="${escapeHtml(val||"")}">`;
+  return `<div class="field"><label>${label}</label>${el}</div>`;
+}
+function fSelect(label,key,val,options){
+  return `<div class="field"><label>${label}</label><select data-k="${key}">${options.map(o=>`<option ${o===val?"selected":""}>${escapeHtml(o)}</option>`).join("")}</select></div>`;
+}
+
+document.getElementById("saveBtn").onclick = async ()=>{
+  const kv = {};
+  document.querySelectorAll("#editFields [data-k]").forEach(el=> kv[el.dataset.k] = el.value);
+  const {type,idx} = editState;
+  if(type==="announcement"){
+    const rec = {date:kv.date,title:kv.title,body:kv.body};
+    if(idx>=0) D.announcements[idx]=rec; else D.announcements.unshift(rec);
+    await saveSettingsToSupabase();
+  } else if(type==="menu"){
+    const old = idx>=0 ? D.menu[idx] : {};
+    const rec = {
+      cat:kv.cat, name:kv.name, en:kv.en, price:kv.price, desc:kv.desc,
+      is_sold_out: old.is_sold_out === true || old.sold_out === true
+    };
+    if(idx>=0) D.menu[idx]=rec; else D.menu.push(rec);
+    await saveMenuToSupabase();
+  } else if(type==="staff"){
+    const old = idx>=0 ? D.staff[idx] : {};
+    const rec = {
+      name:kv.name, role:kv.role, initial:kv.initial||kv.name[0]||"?", bio:kv.bio,
+      photo:(kv.photo||"").trim(),
+      is_on_duty: old.is_on_duty === true
+    };
+    if(idx>=0) D.staff[idx]=rec; else D.staff.push(rec);
+    await saveStaffToSupabase();
+  } else if(type==="contact"){
+    const lines = {};
+    kv.lines.split(/\n/).forEach(line=>{
+      const m = line.match(/^\s*([^:：]+)\s*[:：]\s*(.*)$/);
+      if(m) lines[m[1].trim()] = m[2].trim();
+    });
+    const rec = {title:kv.title,lines};
+    if(idx>=0) D.contact[idx]=rec; else D.contact.push(rec);
+    await saveSettingsToSupabase();
+  } else if(type==="gallery"){
+    const rec = {url:(kv.url||"").trim(),caption:kv.caption||"",size:kv.size||"normal"};
+    if(idx>=0) D.gallery[idx]=rec; else D.gallery.push(rec);
+    await saveGalleryToSupabase();
+  } else if(type==="categories"){
+    D.categories = kv.cats.split(/\n/).map(s=>s.trim()).filter(Boolean);
+    if(!D.categories.includes(window._curCat)) window._curCat = D.categories[0] || "";
+    await saveSettingsToSupabase();
+  }
+  render(); closeModal("editModal"); toast("已儲存");
+};
+
+document.getElementById("deleteBtn").onclick = async ()=>{
+  const {type,idx} = editState;
+  if(idx<0) return;
+  if(!confirm("確定刪除？")) return;
+  if(type==="announcement"){ D.announcements.splice(idx,1); await saveSettingsToSupabase(); }
+  else if(type==="menu"){ D.menu.splice(idx,1); await saveMenuToSupabase(); }
+  else if(type==="staff"){ D.staff.splice(idx,1); await saveStaffToSupabase(); }
+  else if(type==="contact"){ D.contact.splice(idx,1); await saveSettingsToSupabase(); }
+  else if(type==="gallery"){ D.gallery.splice(idx,1); await saveGalleryToSupabase(); }
+  render(); closeModal("editModal"); toast("已刪除");
+};
+
+/* ============ 當值狀態切換 ============ */
+async function toggleDuty(idx){
+  if(!isStaff && !isOwner) return;
+  initAudioContext();
+  const staff = D.staff[idx];
+  if(!staff) return;
+  const newVal = !(staff.is_on_duty === true);
+  try{
+    const { error } = await sb.from('staff_members').update({is_on_duty: newVal}).eq('id', staff.id);
+    if(error) throw error;
+    staff.is_on_duty = newVal;
+    renderStaffGrid();
+    renderDutyPanel();
+    toast(newVal ? `🟢 ${staff.name} 已上線當值` : `⚫ ${staff.name} 已下班休息`);
+  }catch(err){
+    console.error(err);
+    toast("操作失敗：" + (err.message||''));
+  }
+}
+
+/* ============ 登入 / 管理員 ============ */
+document.getElementById("adminBtn").onclick = ()=>{
+  initAudioContext();
+  if(isOwner || isStaff){
+    if(isOwner){
+      document.getElementById("editHomeTitle").value = D.home.title;
+      document.getElementById("editHomeDesc").value = D.home.desc;
+      document.getElementById("editBgUrl").value = (D.background && D.background.url) || "";
+      const dim = (D.background && D.background.dim) ?? 50;
+      document.getElementById("editBgDim").value = dim;
+      document.getElementById("bgDimVal").textContent = dim;
+      const blur = (D.background && D.background.blur) ?? 0;
+      document.getElementById("editBgBlur").value = blur;
+      document.getElementById("bgBlurVal").textContent = blur;
+      const pblur = (D.background && D.background.panelBlur) ?? 14;
+      document.getElementById("editBgPanelBlur").value = pblur;
+      document.getElementById("bgPanelBlurVal").textContent = pblur;
+      document.getElementById("newPwd").value = "";
+      openModal("adminModal");
+    } else {
+      toast("店員請使用「即時接單」分頁");
+      document.getElementById("ordersNavBtn").click();
+    }
+  } else {
+    document.getElementById("pwdInput").value = "";
+    openModal("loginModal");
+    setTimeout(()=>document.getElementById("pwdInput").focus(),100);
+  }
+};
+
+document.getElementById("loginBtn").onclick = async ()=>{
+  initAudioContext();
+  const pwd = document.getElementById("pwdInput").value;
+  if(!pwd){ toast("請輸入密碼"); return; }
+
+  const hashedInput = await sha256(pwd);
+
+  if(ownerPasswordCache){
+    let ownerOk = false;
+    let needUpgrade = false;
+    if(isSha256Hex(ownerPasswordCache)){
+      ownerOk = (hashedInput === ownerPasswordCache);
+    } else {
+      ownerOk = (pwd === ownerPasswordCache);
+      needUpgrade = true;
+    }
+    if(ownerOk){
+      if(needUpgrade){
+        try{
+          ownerPasswordCache = hashedInput;
+          if(supabaseReady){
+            await sb.from('site_settings').update({admin_password: ownerPasswordCache}).eq('id', SETTINGS_ID);
+          }
+        }catch(e){ console.warn('店長密碼升級為 hash 失敗:', e); }
+      }
+      isOwner = true; isStaff = true; currentStaffName = ""; currentStaffAccountId = null;
+      document.body.classList.add("admin");
+      document.body.classList.remove("staff-mode");
+      document.getElementById("adminBtn").classList.add("on");
+      document.getElementById("adminBtn").textContent = "🔓 👑 店長";
+      document.getElementById("ordersNavBtn").style.display = "";
+      closeModal("loginModal");
+      render();
+      toast("👑 店長登入成功");
+      await requestNotificationPermission();
+      startRealtimeOrders();
+      startRealtimeSettings();
+      startPolling();
+      lastPendingCount = -1;
+      return;
+    }
+  }
+
+  let matched = null;
+  let matchedNeedUpgrade = false;
+  for(const acc of staffAccountsCache){
+    if(isSha256Hex(acc.password)){
+      if(acc.password === hashedInput){ matched = acc; break; }
+    } else if(acc.password === pwd){
+      matched = acc; matchedNeedUpgrade = true; break;
+    }
+  }
+  if(matched){
+    if(matchedNeedUpgrade && supabaseReady){
+      try{
+        await sb.from('staff_accounts').update({password: hashedInput}).eq('id', matched.id);
+        matched.password = hashedInput;
+      }catch(e){ console.warn('店員密碼升級為 hash 失敗:', e); }
+    }
+    isStaff = true; isOwner = false;
+    currentStaffName = matched.staff_name || "店員";
+    currentStaffAccountId = matched.id;
+    document.body.classList.remove("admin");
+    document.body.classList.add("staff-mode");
+    document.getElementById("adminBtn").classList.add("on");
+    document.getElementById("adminBtn").textContent = "🔓 🛎️ " + currentStaffName;
+    document.getElementById("ordersNavBtn").style.display = "";
+    closeModal("loginModal");
+    document.getElementById("ordersNavBtn").click();
+    render();
+    toast("🛎️ 店員 " + currentStaffName + " 登入成功");
+    await requestNotificationPermission();
+    startRealtimeOrders();
+    startRealtimeSettings();
+    startPolling();
+    lastPendingCount = -1;
+    return;
+  }
+  toast("密碼錯誤");
+};
+document.getElementById("pwdInput").addEventListener("keydown",e=>{if(e.key==="Enter") document.getElementById("loginBtn").click();});
+
+document.getElementById("adminSaveBtn").onclick = async ()=>{
+  initAudioContext();
+  const newPwd = document.getElementById("newPwd").value;
+  if(newPwd){ ownerPasswordCache = await sha256(newPwd); }
+
+  D.home.title = document.getElementById("editHomeTitle").value;
+  D.home.desc = document.getElementById("editHomeDesc").value;
+  D.background = {
+    url: document.getElementById("editBgUrl").value.trim(),
+    dim: parseInt(document.getElementById("editBgDim").value,10) || 0,
+    blur: parseInt(document.getElementById("editBgBlur").value,10) || 0,
+    panelBlur: parseInt(document.getElementById("editBgPanelBlur").value,10) || 0
+  };
+
+  const ok = await saveSettingsToSupabase();
+  if(ok){
+    render();
+    closeModal("adminModal");
+    toast("設定已儲存至雲端 ✦");
+  }
+};
+
+document.getElementById("editBgDim").addEventListener("input",(e)=>{
+  document.getElementById("bgDimVal").textContent = e.target.value;
+  document.getElementById("customBg").style.setProperty("--bg-dim", (e.target.value/100));
+});
+document.getElementById("editBgBlur").addEventListener("input",(e)=>{
+  document.getElementById("bgBlurVal").textContent = e.target.value;
+  document.getElementById("customBg").style.setProperty("--bg-blur", e.target.value+"px");
+});
+document.getElementById("editBgPanelBlur").addEventListener("input",(e)=>{
+  document.getElementById("bgPanelBlurVal").textContent = e.target.value;
+  document.documentElement.style.setProperty("--panel-blur", e.target.value+"px");
+});
+
+function doLogout(){
+  isOwner = false; isStaff = false; currentStaffName = ""; currentStaffAccountId = null;
+  document.body.classList.remove("admin");
+  document.body.classList.remove("staff-mode");
+  const b = document.getElementById("adminBtn");
+  b.classList.remove("on");
+  b.textContent = "🔒 管理員";
+  document.getElementById("ordersNavBtn").style.display = "none";
+  closeModal("adminModal");
+  closeModal("staffAccountsModal");
+  closeModal("changePwdModal");
+  closeModal("luckEditModal");
+  closeModal("calcModal");
+  closeModal("gachaSettingsModal");
+  closeModal("redeemModal");
+  stopRealtimeOrders();
+  stopRealtimeSettings();
+  stopPolling();
+  document.querySelectorAll("#nav button[data-page]").forEach(x=>x.classList.remove("active"));
+  const homeBtn = document.querySelector('#nav button[data-page="home"]');
+  if(homeBtn) homeBtn.classList.add("active");
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  const homePage = document.getElementById("page-home");
+  if(homePage) homePage.classList.add("active");
+  render();
+  toast("已登出");
+}
+document.getElementById("logoutBtn").onclick = doLogout;
+document.getElementById("logoutBtn2").onclick = doLogout;
+
+/* ============ 店員自行修改密碼 ============ */
+document.getElementById("changePwdBtn").onclick = ()=>{
+  initAudioContext();
+  if(!isStaff || isOwner){ toast("只有店員可以使用此功能"); return; }
+  document.getElementById("changePwdWho").textContent = "🛎️ " + currentStaffName;
+  document.getElementById("oldPwdInput").value = "";
+  document.getElementById("newPwdInput").value = "";
+  document.getElementById("newPwdConfirm").value = "";
+  openModal("changePwdModal");
+};
+
+document.getElementById("saveMyPwdBtn").onclick = async ()=>{
+  if(!isStaff || isOwner){ toast("只有店員可以使用此功能"); return; }
+  if(!currentStaffAccountId){ toast("找不到店員帳號，請重新登入"); return; }
+  const oldPwd = document.getElementById("oldPwdInput").value;
+  const newPwd = document.getElementById("newPwdInput").value;
+  const confirmPwd = document.getElementById("newPwdConfirm").value;
+  const me = staffAccountsCache.find(a => a.id === currentStaffAccountId);
+  if(!me){ toast("找不到店員帳號，請重新登入"); return; }
+
+  const hashedOld = await sha256(oldPwd);
+  let oldOk = false;
+  if(isSha256Hex(me.password)){
+    oldOk = (me.password === hashedOld);
+  } else {
+    oldOk = (me.password === oldPwd);
+  }
+  if(!oldOk){ toast("舊密碼不正確"); return; }
+  if(!newPwd || newPwd.length < 4){ toast("新密碼至少需要 4 碼"); return; }
+  if(newPwd !== confirmPwd){ toast("兩次輸入的新密碼不一致"); return; }
+
+  try{
+    const hashedNew = await sha256(newPwd);
+    const { error } = await sb.from('staff_accounts').update({password: hashedNew}).eq('id', currentStaffAccountId);
+    if(error) throw error;
+    me.password = hashedNew;
+    closeModal("changePwdModal");
+    toast("密碼已更新，下次登入請使用新密碼");
+  }catch(err){
+    console.error(err);
+    toast("修改失敗：" + (err.message||''));
+  }
+};
+
+/* ============ 店員帳號管理 ============ */
+document.getElementById("openStaffAccBtn").onclick = ()=>{
+  initAudioContext();
+  if(!isOwner){ toast("只有店長可以管理店員帳號"); return; }
+  closeModal("adminModal");
+  renderStaffAccountsList();
+  openModal("staffAccountsModal");
+};
+
+function renderStaffAccountsList(){
+  const el = document.getElementById("staffAccountList");
+  if(!el) return;
+  if(!staffAccountsCache || staffAccountsCache.length === 0){
+    el.innerHTML = `<div class="staff-account-empty">尚未建立任何店員帳號</div>`;
+    return;
+  }
+  el.innerHTML = staffAccountsCache.map(a=>`
+    <div class="staff-account-row">
+      <span class="an">🛎️ ${escapeHtml(a.staff_name||'(未命名)')}</span>
+      <button class="del-staff" onclick="deleteStaffAccount(${a.id})">🗑️ 刪除</button>
+    </div>
+  `).join('');
+}
+
+document.getElementById("addStaffAccBtn").onclick = async ()=>{
+  if(!isOwner){ toast("只有店長可以管理店員帳號"); return; }
+  const name = document.getElementById("newStaffName").value.trim();
+  const pwd = document.getElementById("newStaffPwdAcc").value;
+  if(!name){ toast("請輸入店員名字"); return; }
+  if(!pwd){ toast("請輸入專屬密碼"); return; }
+  if(staffAccountsCache.some(a => a.staff_name === name)){ toast("此店員名字已存在"); return; }
+  try{
+    const hashedPwd = await sha256(pwd);
+    const { data, error } = await sb.from('staff_accounts').insert({staff_name: name, password: hashedPwd, personal_tip: 0}).select();
+    if(error) throw error;
+    staffAccountsCache = staffAccountsCache.concat(data || []);
+    document.getElementById("newStaffName").value = "";
+    document.getElementById("newStaffPwdAcc").value = "";
+    renderStaffAccountsList();
+    toast("已新增店員：" + name);
+  }catch(err){
+    console.error(err);
+    toast("新增失敗：" + (err.message||''));
+  }
+};
+
+async function deleteStaffAccount(id){
+  if(!isOwner){ toast("只有店長可以刪除店員帳號"); return; }
+  if(!confirm("確定刪除這位店員的帳號？")) return;
+  try{
+    const { error } = await sb.from('staff_accounts').delete().eq('id', id);
+    if(error) throw error;
+    staffAccountsCache = staffAccountsCache.filter(a => a.id !== id);
+    renderStaffAccountsList();
+    renderTipWallets();
+    toast("已刪除店員帳號");
+  }catch(err){
+    console.error(err);
+    toast("刪除失敗：" + (err.message||''));
+  }
+}
+
+/* ============ 匯出 / 匯入 ============ */
+document.getElementById("exportBtn").onclick = ()=>{
+  const blob = new Blob([JSON.stringify(D,null,2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `starfall-bakery-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast("已匯出");
+};
+document.getElementById("importBtn").onclick = ()=> document.getElementById("importFile").click();
+document.getElementById("importFile").onchange = (e)=>{
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = async ()=>{
+    try{
+      const obj = JSON.parse(r.result);
+      if(!obj.menu || !obj.staff) throw new Error("格式錯誤");
+      D = obj;
+      if(!D.pwdHash) D.pwdHash = "";
+      if(!D.staff.every(s=>typeof s.is_on_duty === "boolean")){
+        D.staff.forEach(s=>{ if(typeof s.is_on_duty !== "boolean") s.is_on_duty = false; });
+      }
+      await saveAllToSupabase();
+      render(); closeModal("adminModal"); toast("匯入成功");
+    }catch(err){ toast("匯入失敗：" + err.message); }
+  };
+  r.readAsText(f);
+  e.target.value = "";
+};
+
+/* ============ Modal ============ */
+function openModal(id){ document.getElementById(id).classList.add("on"); }
+function closeModal(id){ document.getElementById(id).classList.remove("on"); }
+document.querySelectorAll(".modal-mask").forEach(m=>{
+  m.addEventListener("click",e=>{ if(e.target===m) m.classList.remove("on"); });
+});
+
+/* ============ Lightbox ============ */
+let _lbIdx = 0;
+function openLightbox(idx){
+  const g = D.gallery[idx];
+  if(!g || !g.url) return;
+  _lbIdx = idx;
+  document.getElementById("lbImg").src = g.url;
+  const cap = document.getElementById("lbCaption");
+  cap.textContent = g.caption || "";
+  cap.style.display = g.caption ? "" : "none";
+  document.getElementById("lightbox").classList.add("on");
+}
+function closeLightbox(){ document.getElementById("lightbox").classList.remove("on"); }
+function lbNav(dir){
+  const valid = D.gallery.map((g,i)=>g.url?i:-1).filter(i=>i>=0);
+  if(valid.length===0) return;
+  const pos = valid.indexOf(_lbIdx);
+  const next = valid[(pos + dir + valid.length) % valid.length];
+  openLightbox(next);
+}
+document.getElementById("lightbox").addEventListener("click",e=>{
+  if(e.target.id==="lightbox") closeLightbox();
+});
+document.addEventListener("keydown",e=>{
+  if(!document.getElementById("lightbox").classList.contains("on")) return;
+  if(e.key==="Escape") closeLightbox();
+  else if(e.key==="ArrowLeft") lbNav(-1);
+  else if(e.key==="ArrowRight") lbNav(1);
+});
+
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("on");
+  clearTimeout(window._tt);
+  window._tt = setTimeout(()=>t.classList.remove("on"),1800);
+}
+
+/* ============ 點餐紙 ============ */
+let cart = {};
+
+function addToCart(idx){
+  if(!isOpen){ toast("目前休息中，暫停點餐。"); return; }
+  const item = D.menu[idx];
+  if(!item || item.is_sold_out === true || item.sold_out === true) return;
+  const key = item.id || idx;
+  if(cart[key]) cart[key].qty += 1;
+  else cart[key] = {idx, qty:1};
+  renderCart();
+  toast(`已寫上點餐紙：${item.name || ''}`);
+}
+
+function renderCart(){
+  const badge = document.getElementById("cartBadge");
+  const body = document.getElementById("cartBody");
+  const totalEl = document.getElementById("cartTotal");
+  if(!badge) return;
+  Object.keys(cart).forEach(k=>{
+    const e = cart[k];
+    const m = D.menu[e.idx];
+    if(!m || m.is_sold_out === true || m.sold_out === true) delete cart[k];
+  });
+  const validEntries = Object.values(cart);
+  let total = 0; let count = 0;
+  validEntries.forEach(e=>{
+    const it = D.menu[e.idx];
+    if(!it) return;
+    count += e.qty;
+    total += parsePrice(it.price) * e.qty;
+  });
+  badge.textContent = count;
+  if(validEntries.length === 0){
+    body.innerHTML = `<div class="cart-empty">點餐紙還是空白的呢。<br>到菜單頁把想吃的寫上來吧～</div>`;
+    updateCartGachaProgress(0);
+  } else {
+    body.innerHTML = validEntries.map(e=>{
+      const it = D.menu[e.idx];
+      return `<div class="cart-line">
+        <div class="nm">${escapeHtml(it.name||'')}<small>${escapeHtml(it.price||'')}</small></div>
+        <div class="qty-ctrl">
+          <button onclick="changeQty(${e.idx},-1)">−</button>
+          <span>${e.qty}</span>
+          <button onclick="changeQty(${e.idx},1)">＋</button>
+        </div>
+      </div>`;
+    }).join("");
+    updateCartGachaProgress(total);
+  }
+  totalEl.textContent = total.toLocaleString() + " Gil";
+}
+
+function changeQty(idx, delta){
+  const key = D.menu[idx]?.id || idx;
+  if(!D.menu[idx]) return;
+  if(!cart[key]) cart[key] = {idx, qty:0};
+  cart[key].qty += delta;
+  if(cart[key].qty <= 0) delete cart[key];
+  renderCart();
+}
+
+document.getElementById("cartFab").onclick = ()=>{
+  initAudioContext();
+  document.getElementById("cartPanel").classList.toggle("on");
+};
+function closeCart(){ document.getElementById("cartPanel").classList.remove("on"); }
+
+function playStampAnimationAndSound(){
+  if(stampingInProgress) return;
+  stampingInProgress = true;
+
+  const panel = document.getElementById("cartPanel");
+  const overlay = document.getElementById("stampOverlay");
+  if(!panel || !overlay){ stampingInProgress = false; return; }
+
+  panel.classList.add("stamping");
+  overlay.classList.add("on");
+  const mark = overlay.querySelector(".stamp-mark");
+  if(mark){
+    mark.style.animation = "none";
+    void mark.offsetWidth;
+    mark.style.animation = "";
+  }
+
+  setTimeout(()=>{ playStampThud(); }, 250);
+
+  setTimeout(()=>{
+    panel.classList.remove("stamping");
+    overlay.classList.remove("on");
+    cart = {};
+    document.getElementById("cartName").value = "";
+    document.getElementById("cartNote").value = "";
+    renderCart();
+    closeCart();
+    stampingInProgress = false;
+    
+    let draws = 0;
+    if(gachaThreshold > 0){
+      draws = Math.floor(pendingOrderTotal / gachaThreshold);
+    } else {
+      draws = pendingOrderTotal > 0 ? 1 : 0;
+    }
+    
+    showPlainFortune(draws);
+    
+  }, 1600 + 450);
+}
+
+document.getElementById("submitOrderBtn").onclick = async ()=>{
+  if(stampingInProgress) return;
+  if(!isOpen){ toast("目前休息中，暫停點餐。"); return; }
+  initAudioContext();
+  const name = document.getElementById("cartName").value.trim();
+  const note = document.getElementById("cartNote").value.trim();
+  if(!name){ toast("請在點餐紙上留下署名"); return; }
+  const entries = Object.values(cart).filter(e => {
+    const m = D.menu[e.idx];
+    return m && m.is_sold_out !== true && m.sold_out !== true;
+  });
+  if(entries.length === 0){ toast("點餐紙是空白的呢"); return; }
+  const items = entries.map(e=>{
+    const it = D.menu[e.idx];
+    return {name: it.name, price: it.price, qty: e.qty, unit: parsePrice(it.price)};
+  });
+  const total = items.reduce((s,it)=> s + it.unit * it.qty, 0);
+  pendingOrderTotal = total;
+  
+  let draws = 0;
+  if(gachaThreshold > 0){
+    draws = Math.floor(total / gachaThreshold);
+  } else {
+    draws = total > 0 ? 1 : 0;
+  }
+  
+  try{
+    const { error } = await sb.from('orders').insert({
+      customer_name: name,
+      note: note,
+      items: items,
+      total_gil: total,
+      status: 'pending'
+    });
+    if(error) throw error;
+    playStampAnimationAndSound();
+  }catch(err){
+    console.error(err);
+    toast("遞交失敗：" + (err.message || "請稍後再試"));
+  }
+};
+
+/* ============ 訂單管理 ============ */
+let ordersPendingCache = [];
+let ordersHistoryCache = [];
+
+async function loadOrders(){
+  if(!isStaff && !isOwner) return;
+  initAudioContext();
+  const pendingEl = document.getElementById("orderList");
+  const historyEl = document.getElementById("historyList");
+  if(pendingEl) pendingEl.innerHTML = `<div style="color:var(--ink-soft);text-align:center;padding:16px;letter-spacing:2px">載入中…</div>`;
+  if(historyEl) historyEl.innerHTML = `<div style="color:var(--ink-soft);text-align:center;padding:12px;letter-spacing:2px;font-size:12px">載入中…</div>`;
+  try{
+    const { data: pendingData, error: pErr } = await sb.from('orders')
+      .select('*').eq('status','pending').order('created_at', {ascending:true});
+    if(pErr) throw pErr;
+    const newPending = pendingData || [];
+    checkNewOrdersAndNotify(newPending);
+    ordersPendingCache = newPending;
+
+    const { data: historyData, error: hErr } = await sb.from('orders')
+      .select('*').eq('status','completed').order('created_at', {ascending:false}).limit(200);
+    if(hErr) throw hErr;
+    ordersHistoryCache = historyData || [];
+
+    renderOrdersUI();
+    renderDutyPanel();
+    renderStockGrid();
+    renderTipWallets();
+    const upd = document.getElementById("ordersUpdated");
+    if(upd) upd.textContent = "更新於 " + new Date().toLocaleTimeString('zh-TW');
+  }catch(err){
+    console.error(err);
+    if(pendingEl) pendingEl.innerHTML = `<div class="cart-empty" style="color:#ff9a9a">載入失敗：${escapeHtml(err.message||'')}</div>`;
+  }
+}
+
+function renderOrdersUI(){
+  renderStatsBoard();
+  renderPendingList();
+  renderHistoryList();
+}
+
+function isToday(dateStr){
+  if(!dateStr) return false;
+  const d = new Date(dateStr);
+  if(isNaN(d.getTime())) return false;
+  const now = new Date();
+  return d.getFullYear() === now.getFullYear()
+      && d.getMonth() === now.getMonth()
+      && d.getDate() === now.getDate();
+}
+
+function renderStatsBoard(){
+  const pendingCount = ordersPendingCache.length;
+  const completedCount = ordersHistoryCache.length;
+  const revenue = ordersHistoryCache.reduce((s,o)=> s + (Number(o.total_gil)||0), 0);
+  
+  const totalTipPool = ownerTipCache + staffAccountsCache.reduce((s,a)=> s + (Number(a.personal_tip)||0), 0);
+
+  const elP = document.getElementById("statPending");
+  const elC = document.getElementById("statCompleted");
+  const elR = document.getElementById("statRevenue");
+  const elT = document.getElementById("statTips");
+  if(elP) elP.textContent = pendingCount;
+  if(elC) elC.textContent = completedCount;
+  if(elR) elR.innerHTML = revenue.toLocaleString() + `<small> Gil</small>`;
+  if(elT) elT.innerHTML = totalTipPool.toLocaleString() + `<small> Gil</small>`;
+}
+
+function renderPendingList(){
+  const listEl = document.getElementById("orderList");
+  const cntEl = document.getElementById("pendingCount");
+  if(!listEl) return;
+  if(cntEl) cntEl.textContent = ordersPendingCache.length + " 筆";
+  if(ordersPendingCache.length === 0){
+    listEl.innerHTML = `<div class="cart-empty">目前沒有待處理點餐紙</div>`;
+    return;
+  }
+  listEl.innerHTML = ordersPendingCache.map(o=>{
+    const items = Array.isArray(o.items) ? o.items : [];
+    const t = o.created_at ? new Date(o.created_at).toLocaleString('zh-TW') : '';
+    return `<div class="order-card" id="order-${o.id}">
+      <div class="order-top">
+        <span class="who">📜 ${escapeHtml(o.customer_name||'客人')}</span>
+        <span class="time">${escapeHtml(t)}</span>
+      </div>
+      <div class="order-items">
+        ${items.map(it=>`<div class="it"><span>${escapeHtml(it.name)} × ${it.qty}</span><span>${(Number(it.unit||0)*Number(it.qty||0)).toLocaleString()} Gil</span></div>`).join('')}
+      </div>
+      <div class="order-total">總計 ${Number(o.total_gil||0).toLocaleString()} Gil</div>
+      ${o.note ? `<div class="order-note">備註：${escapeHtml(o.note)}</div>` : ''}
+      <div class="order-actions">
+        <button class="btn primary" onclick="confirmOrder(${o.id})">✅ 確認出餐</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderHistoryList(){
+  const listEl = document.getElementById("historyList");
+  const cntEl = document.getElementById("historyCount");
+  const clearBtn = document.getElementById("clearHistoryBtn");
+  if(!listEl) return;
+  if(cntEl) cntEl.textContent = ordersHistoryCache.length + " 筆";
+  if(clearBtn) clearBtn.style.display = isOwner ? "" : "none";
+
+  if(ordersHistoryCache.length === 0){
+    listEl.innerHTML = `<div class="cart-empty">尚無已出餐紀錄</div>`;
+    return;
+  }
+  listEl.innerHTML = ordersHistoryCache.map(o=>{
+    const items = Array.isArray(o.items) ? o.items : [];
+    const t = o.created_at ? new Date(o.created_at).toLocaleString('zh-TW') : '';
+    const handler = o.handled_by ? `<div class="order-handler">經手人：<b>${escapeHtml(o.handled_by)}</b></div>` : '';
+    const delBtn = isOwner ? `<button class="order-del-btn" onclick="deleteHistoryOrder(${o.id})">🗑️ 刪除</button>` : '';
+    
+    let gachaHtml = "";
+    if(o.gacha_code && o.gacha_draws > 0){
+      const copyText = `/t ${o.customer_name} 感謝光臨星夕烘焙屋！這是您的神祕卡包序號：${o.gacha_code}（共 ${o.gacha_draws} 次抽卡機會），快去官網右下角「兌換卡包」拆開吧 ✦`;
+      gachaHtml = `
+        <div class="order-gacha-box">
+          <div class="code">🎴 序號：${o.gacha_code}（剩餘 ${o.gacha_draws} 抽）</div>
+          <button class="copy-btn" onclick="copyGachaText('${escapeHtml(copyText).replace(/'/g, "\\'")}')">📋 複製密語指令</button>
+        </div>
+      `;
+    }
+    
+    return `<div class="order-card done" id="history-${o.id}">
+      <div class="order-top">
+        <span class="who">✅ ${escapeHtml(o.customer_name||'客人')}</span>
+        <span class="time">${escapeHtml(t)}</span>
+      </div>
+      <div class="order-items">
+        ${items.map(it=>`<div class="it"><span>${escapeHtml(it.name)} × ${it.qty}</span><span>${(Number(it.unit||0)*Number(it.qty||0)).toLocaleString()} Gil</span></div>`).join('')}
+      </div>
+      <div class="order-total">總計 ${Number(o.total_gil||0).toLocaleString()} Gil</div>
+      ${o.note ? `<div class="order-note">備註：${escapeHtml(o.note)}</div>` : ''}
+      ${handler}
+      ${gachaHtml}
+      <div class="order-actions">
+        <span class="order-done-tag">已出餐</span>
+        ${delBtn}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function copyGachaText(text){
+  navigator.clipboard.writeText(text).then(()=>{
+    toast("已複製密語指令！");
+  }).catch(err=>{
+    console.error('複製失敗', err);
+    toast("複製失敗，請手動選取");
+  });
+}
+
+function generateGachaCode(){
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let result = 'STAR-';
+  for(let i=0; i<4; i++){
+    result += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return result;
+}
+
+async function confirmOrder(id){
+  if(!isStaff && !isOwner) return;
+  initAudioContext();
+  const handler = isOwner ? "👑 店長" : ("🛎️ 店員 " + (currentStaffName || "店員"));
+  
+  const order = ordersPendingCache.find(o => o.id === id);
+  let code = null;
+  let draws = 0;
+  
+  if(order && order.total_gil > 0){
+    if(gachaThreshold > 0){
+      draws = Math.floor(order.total_gil / gachaThreshold);
+    } else {
+      draws = 1;
+    }
+    if(draws > 0){
+      code = generateGachaCode();
+    }
+  }
+  
+  try{
+    const updateData = {
+      status: 'completed',
+      handled_by: handler
+    };
+    if(code){
+      updateData.gacha_code = code;
+      updateData.gacha_draws = draws;
+    }
+    
+    const { error } = await sb.from('orders').update(updateData).eq('id', id);
+    if(error) throw error;
+    
+    toast("已確認出餐（經手人：" + handler + "）" + (code ? `，已發放 ${draws} 抽序號！` : ""));
+    ordersPendingCache = ordersPendingCache.filter(o => o.id !== id);
+    lastPendingCount = ordersPendingCache.length;
+    await loadOrders();
+  }catch(err){
+    console.error(err);
+    toast("操作失敗：" + (err.message||''));
+  }
+}
+
+async function deleteHistoryOrder(id){
+  if(!isOwner){ toast("只有店長可以刪除紀錄"); return; }
+  if(!confirm("確定刪除這筆歷史訂單？")) return;
+  try{
+    const { error } = await sb.from('orders').delete().eq('id', id);
+    if(error) throw error;
+    toast("已刪除");
+    await loadOrders();
+  }catch(err){
+    console.error(err);
+    toast("刪除失敗：" + (err.message||''));
+  }
+}
+
+document.getElementById("clearHistoryBtn").onclick = async ()=>{
+  if(!isOwner){ toast("只有店長可以清空紀錄"); return; }
+  if(ordersHistoryCache.length === 0){ toast("目前沒有已出餐紀錄"); return; }
+  if(!confirm(`確定清空所有已出餐紀錄（共 ${ordersHistoryCache.length} 筆）？此動作無法復原。`)) return;
+  try{
+    const { error } = await sb.from('orders').delete().eq('status','completed');
+    if(error) throw error;
+    toast("已清空所有已出餐紀錄");
+    await loadOrders();
+  }catch(err){
+    console.error(err);
+    toast("清空失敗：" + (err.message||''));
+  }
+};
+
+document.getElementById("refreshOrdersBtn").onclick = ()=>{
+  renderStockGrid();
+  loadOrders();
+};
+
+/* ============ 留言板 ============ */
+async function loadGuestbook(){
+  const listEl = document.getElementById("gbList");
+  if(!listEl) return;
+  listEl.innerHTML = `<div class="gb-empty">載入留言中…</div>`;
+  try{
+    const { data, error } = await sb.from('guestbook')
+      .select('*').order('created_at', {ascending:false}).limit(60);
+    if(error) throw error;
+    guestbookCache = data || [];
+    renderGuestbook();
+  }catch(err){
+    console.error(err);
+    listEl.innerHTML = `<div class="gb-empty" style="color:#ff9a9a">載入失敗：${escapeHtml(err.message||'')}</div>`;
+  }
+}
+
+function renderGuestbook(){
+  const listEl = document.getElementById("gbList");
+  if(!listEl) return;
+  if(!guestbookCache || guestbookCache.length === 0){
+    listEl.innerHTML = `<div class="gb-empty">目前還沒有留言，成為第一位旅人吧！</div>`;
+    return;
+  }
+  const staffCanManage = isOwner || isStaff;
+  listEl.innerHTML = guestbookCache.map(g=>{
+    const t = g.created_at ? new Date(g.created_at).toLocaleString('zh-TW') : '';
+    const reply = g.staff_reply && String(g.staff_reply).trim();
+    return `<div class="gb-card" data-gbid="${g.id}">
+      <div class="gb-top">
+        <span class="gb-author">✧ ${escapeHtml(g.author_name||'旅人')}</span>
+        <span class="gb-time">${escapeHtml(t)}</span>
+      </div>
+      <div class="gb-msg">${escapeHtml(g.message||'')}</div>
+      ${reply ? `<div class="gb-reply">${escapeHtml(reply)}</div>` : ''}
+      <div class="gb-actions">
+        ${staffCanManage ? `<button class="gb-btn" onclick="toggleReplyEditor(${g.id})">💬 回覆</button>` : ''}
+        ${isOwner ? `<button class="gb-btn del" onclick="deleteGuestbook(${g.id})">🗑️ 刪除</button>` : ''}
+      </div>
+      ${staffCanManage ? `<div class="gb-reply-editor" id="gb-reply-editor-${g.id}">
+        <textarea id="gb-reply-text-${g.id}" maxlength="500" placeholder="輸入店家回覆…"></textarea>
+        <div class="btn-row">
+          <button class="btn" onclick="toggleReplyEditor(${g.id})">取消</button>
+          <button class="btn primary" onclick="submitReply(${g.id})">送出回覆</button>
+        </div>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function toggleReplyEditor(id){
+  const el = document.getElementById("gb-reply-editor-"+id);
+  if(el) el.classList.toggle("on");
+}
+
+async function submitReply(id){
+  if(!isOwner && !isStaff) return;
+  initAudioContext();
+  const ta = document.getElementById("gb-reply-text-"+id);
+  if(!ta) return;
+  const raw = ta.value.trim();
+  if(!raw){ toast("請輸入回覆內容"); return; }
+  const signer = isOwner ? "【店長 回覆】" : ("【店員 " + (currentStaffName || "店員") + " 回覆】");
+  const reply = signer + " " + raw;
+  try{
+    const { error } = await sb.from('guestbook').update({staff_reply: reply}).eq('id', id);
+    if(error) throw error;
+    toast("回覆已送出");
+    await loadGuestbook();
+  }catch(err){
+    console.error(err);
+    toast("回覆失敗：" + (err.message||''));
+  }
+}
+
+async function deleteGuestbook(id){
+  if(!isOwner) return;
+  if(!confirm("確定刪除這則留言？")) return;
+  try{
+    const { error } = await sb.from('guestbook').delete().eq('id', id);
+    if(error) throw error;
+    toast("留言已刪除");
+    await loadGuestbook();
+  }catch(err){
+    console.error(err);
+    toast("刪除失敗：" + (err.message||''));
+  }
+}
+
+document.getElementById("gbSubmitBtn").onclick = async ()=>{
+  const name = document.getElementById("gbName").value.trim();
+  const msg = document.getElementById("gbMsg").value.trim();
+  if(!name){ toast("請填寫遊戲內角色名稱"); return; }
+  if(!msg){ toast("請填寫留言內容"); return; }
+  try{
+    const { error } = await sb.from('guestbook').insert({
+      author_name: name,
+      message: msg,
+      staff_reply: null
+    });
+    if(error) throw error;
+    document.getElementById("gbName").value = "";
+    document.getElementById("gbMsg").value = "";
+    toast("留言已送出，謝謝你！");
+    await loadGuestbook();
+  }catch(err){
+    console.error(err);
+    toast("送出失敗：" + (err.message||''));
+  }
+};
+
+/* ============ 啟動 ============ */
+let appRevealed = false;
+let revealTimer = null;
+
+function revealApp(){
+  if(appRevealed) return;
+  appRevealed = true;
+  if(revealTimer){ clearTimeout(revealTimer); revealTimer = null; }
+  document.body.classList.add("app-ready");
+  const loader = document.getElementById("pageLoader");
+  if(loader){
+    loader.classList.add("hidden");
+    setTimeout(()=>{ try{ loader.remove(); }catch(e){} }, 600);
+  }
+}
+
+(async ()=>{
+  revealTimer = setTimeout(revealApp, 1500);
+
+  try{
+    D = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    ownerPasswordCache = await sha256("admin1234");
+    loadedBackground = JSON.parse(JSON.stringify(DEFAULT_DATA.background));
+    render();
+
+    await loadAllFromSupabase();
+    startRealtimeStaffDuty();
+    startRealtimeSettings();
+    
+    updateSoundToggleUI();
+    render();
+  }catch(err){
+    console.error('初始化失敗，使用預設資料：', err);
+    try{
+      D = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      ownerPasswordCache = await sha256("admin1234");
+      loadedBackground = JSON.parse(JSON.stringify(DEFAULT_DATA.background));
+      render();
+    }catch(e){}
+  }finally{
+    revealApp();
+  }
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon='{"version":"2024.11.0","token":"75124c326cb447fe934cde04713ae013","r":1}' crossorigin="anonymous"></script>
+<script>
+/* [bg-patcher] 淡入處理 */
+(function(){
+  const bg = document.getElementById("customBg");
+  if(!bg) return;
+  const url = getComputedStyle(bg).backgroundImage.replace(/^url\(["']?|["']?\)$/g,'');
+  if(!url || url==="none") { bg.style.opacity = 1; return; }
+  const im = new Image();
+  im.onload = ()=>{ bg.style.opacity = 1; };
+  im.onerror = ()=>{ bg.style.opacity = 1; };
+  im.src = url;
+})();
+</script>
+</body>
+</html>
