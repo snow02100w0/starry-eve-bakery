@@ -1237,7 +1237,7 @@ body.admin .add-card{display:flex}
     <h3>🎴 兌換卡包</h3>
     <div class="field">
       <label>請輸入店員提供的 5 碼專屬序號</label>
-      <input type="text" id="redeemCodeInput" placeholder="例：STAR-XXXX" maxlength="10" style="text-align:center;font-family:'Cinzel',serif;font-size:20px;letter-spacing:3px;text-transform:uppercase;">
+      <input type="text" id="redeemCodeInput" placeholder="例：STAR-XXXX" maxlength="20" style="text-align:center;font-family:'Cinzel',serif;font-size:20px;letter-spacing:3px;text-transform:uppercase;">
     </div>
     <div class="btn-row" style="margin-top:20px">
       <button class="btn" onclick="closeModal('redeemModal')">取消</button>
@@ -3495,10 +3495,10 @@ document.getElementById("redeemConfirmBtn").onclick = async ()=>{
     currentRedeemGiftCardNum = null;
 
     // 🎁 判斷是否為指定卡牌贈禮序號 GIFT-[編號]-[4碼]
-    const giftMatch = code.match(/^GIFT-(\d+)-[A-Z0-9]{4}$/);
+    const giftMatch = code.match(/^GIFT-(\d+)-[A-Z0-9]+$/);
     if(giftMatch){
       const giftNum = Number(giftMatch[1]);
-      if(giftNum >= 1 && giftNum <= totalCards){
+      if(giftNum >= 1
         currentRedeemGiftCardNum = giftNum;
         closeModal("redeemModal");
         // 直接顯示神祕卡包封套，不經系列選擇
