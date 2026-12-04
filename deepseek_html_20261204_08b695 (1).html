@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>星夕烘焙屋 · 星光角色卡 21 點</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        /* ===== 全域變數與重置 ===== */
+        :root {
+            --midnight: #0f1424;
+            --midnight-light: #1a2238;
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
+            --gold-dark: #b8942e;
+            --glass-bg: rgba(20, 28, 48, 0.55);
+            --glass-border: rgba(212, 175, 55, 0.45);
+            --text-main: #f0e6d0;
+            --text-dim: #a8a090;
+            --shadow-glow: 0 0 24px rgba(212, 175, 55, 0.25);
+            --radius-lg: 20px;
+            --radius-md: 14px;
+            --font-serif: 'Noto Serif TC', 'Zen Maru Gothic', serif;
+            --font-maru: 'Zen Maru Gothic', 'Noto Serif TC', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background-color: var(--midnight);
+            background-image:
+                radial-gradient(ellipse at 20% 10%, rgba(212, 175, 55, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 90%, rgba(100, 120, 200, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(30, 40, 70, 0.6) 0%, var(--midnight) 100%);
+            color: var(--text-main);
+            font-family: var(--font-maru);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-font-smoothing: antialiased;
+            user-select: none;
+        }
+
+        /* 星空閃爍效果 */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.7) 50%, transparent 50%),
+                radial-gradient(1px 1px at 30% 60%, rgba(255,255,255,0.5) 50%, transparent 50%),
+                radial-gradient(1.5px 1.5px at 55% 35%, rgba(255,255,255,0.8) 50%, transparent 50%),
+                radial-gradient(1px 1px at 75% 80%, rgba(255,255,255,0.4) 50%, transparent 50%),
+                radial-gradient(1px 1px at 90% 15%, rgba(255,255,255,0.6) 50%, transparent 50%),
+                radial-gradient(1.5px 1.5px at 45% 85%, rgba(255,255,255,0.5) 50%, transparent 50%),
+                radial-gradient(1px 1px at 65% 45%, rgba(255,255,255,0.7) 50%, transparent 50%),
+                radial-gradient(1px 1px at 15% 75%, rgba(255,255,255,0.5) 50%, transparent 50%);
+            background-repeat: no-repeat;
+            animation: twinkle 8s ease-in-out infinite alternate;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+
+        /* ===== 主容器 ===== */
+        #app {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            overflow: hidden;
+        }
+
+        /* ===== 畫面切換 ===== */
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 1100px;
+            height: 100%;
+            max-height: 850px;
+            flex-direction: column;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== 玻璃面板與金框 ===== */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1.5px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-glow), inset 0 0 40px rgba(212, 175, 55, 0.04);
+            padding: 24px 28px;
+            position: relative;
+        }
+
+        .glass-panel::before {
+            content: '';
+            position: absolute;
+            inset: 6px;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: calc(var(--radius-lg) - 6px);
+            pointer-events: none;
+        }
+
+        /* ===== 標題 ===== */
+        .game-title {
+            font-family: var(--font-serif);
+            font-weight: 700;
+            font-size: clamp(1.6rem, 4vw, 2.4rem);
+            letter-spacing: 0.12em;
+            color: var(--gold-light);
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.4), 0 2px 4px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+
+        .game-subtitle {
+            font-size: clamp(0.75rem, 1.6vw, 0.95rem);
+            color: var(--text-dim);
+            letter-spacing: 0.3em;
+            text-align: center;
+            margin-top: 6px;
+        }
+
+        .gold-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            margin: 16px 0;
+            border: none;
+        }
+
+        /* ===== 按鈕 ===== */
+        button {
+            font-family: var(--font-maru);
+            cursor: pointer;
+            border: none;
+            outline: none;
+            transition: all 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(212, 175, 55, 0.08));
+            border: 1.5px solid var(--gold);
+            color: var(--gold-light);
+            border-radius: var(--radius-md);
+            padding: 12px 24px;
+            font-size: clamp(0.85rem, 2vw, 1rem);
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            box-shadow: 0 0 12px rgba(212, 175, 55, 0.15);
+        }
+
+        .btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.35), rgba(212, 175, 55, 0.15));
+            box-shadow: 0 0 24px rgba(212, 175, 55, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        .btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            filter: grayscale(0.5);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: var(--midnight);
+            border-color: var(--gold-light);
+            font-weight: 700;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+            box-shadow: 0 0 28px rgba(212, 175, 55, 0.5);
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.85rem;
+        }
+
+        /* ===== 輸入框 ===== */
+        input[type="text"] {
+            font-family: var(--font-maru);
+            background: rgba(10, 15, 28, 0.6);
+            border: 1.5px solid rgba(212, 175, 55, 0.4);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            color: var(--text-main);
+            font-size: clamp(0.9rem, 2vw, 1rem);
+            width: 100%;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 16px rgba(212, 175, 55, 0.25);
+        }
+
+        input::placeholder {
+            color: rgba(168, 160, 144, 0.6);
+        }
+
+        /* ===== 登入畫面 ===== */
+        #screen-login {
+            justify-content: center;
+            align-items: center;
+            gap: 0;
+        }
+
+        #screen-login .glass-panel {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding: 36px 32px;
+        }
+
+        .login-form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .login-form-group label {
+            font-size: 0.85rem;
+            color: var(--gold-light);
+            letter-spacing: 0.1em;
+            font-weight: 500;
+        }
+
+        .login-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 4px;
+        }
+
+        .room-join-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .room-join-row input {
+            flex: 1;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .room-join-row .btn {
+            white-space: nowrap;
+            padding: 12px 20px;
+        }
+
+        .login-error {
+            color: #e88;
+            font-size: 0.82rem;
+            text-align: center;
+            min-height: 1.2em;
+            letter-spacing: 0.05em;
+        }
+
+        /* ===== 大廳畫面 ===== */
+        #screen-lobby {
+            justify-content: center;
+        }
+
+        #screen-lobby .glass-panel {
+            width: 100%;
+            max-width: 640px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            padding: 32px;
+        }
+
+        .lobby-room-info {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .room-code-badge {
+            font-family: var(--font-serif);
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: 0.35em;
+            color: var(--gold-light);
+            text-shadow: 0 0 16px rgba(212, 175, 55, 0.5);
+            padding: 4px 12px 4px 20px;
+            border: 1.5px solid var(--gold);
+            border-radius: var(--radius-md);
+            background: rgba(212, 175, 55, 0.08);
+        }
+
+        .lobby-seats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .seat-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(10, 15, 28, 0.45);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            min-height: 56px;
+            transition: all 0.3s;
+        }
+
+        .seat-card.occupied {
+            border-color: rgba(212, 175, 55, 0.6);
+            background: rgba(212, 175, 55, 0.06);
+        }
+
+        .seat-card.empty {
+            opacity: 0.5;
+            border-style: dashed;
+        }
+
+        .seat-card.is-host {
+            border-color: var(--gold);
+            box-shadow: 0 0 14px rgba(212, 175, 55, 0.2);
+        }
+
+        .seat-icon {
+            font-size: 1.3rem;
+            width: 32px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .seat-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .seat-tag {
+            font-size: 0.68rem;
+            color: var(--gold);
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            border-radius: 6px;
+            padding: 1px 6px;
+            margin-left: auto;
+            flex-shrink: 0;
+            letter-spacing: 0.05em;
+        }
+
+        .lobby-player-count {
+            text-align: center;
+            font-size: 1rem;
+            color: var(--gold-light);
+            letter-spacing: 0.15em;
+            font-weight: 600;
+        }
+
+        .lobby-hint {
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            letter-spacing: 0.05em;
+            min-height: 1.2em;
+        }
+
+        /* ===== 遊戲桌面畫面 ===== */
+        #screen-game {
+            gap: 12px;
+        }
+
+        .game-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 4px;
+            flex-shrink: 0;
+        }
+
+        .game-topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .room-mini {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            letter-spacing: 0.15em;
+        }
+
+        .room-mini b {
+            color: var(--gold-light);
+            letter-spacing: 0.25em;
+        }
+
+        .mute-btn {
+            background: rgba(10, 15, 28, 0.5);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            color: var(--gold-light);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .mute-btn:hover {
+            border-color: var(--gold);
+            box-shadow: 0 0 12px rgba(212, 175, 55, 0.3);
+        }
+
+        /* 座位桌面網格 */
+        .table-grid {
+            flex: 1;
+            display: grid;
+            gap: 10px;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .table-grid.count-2 { grid-template-columns: repeat(2, 1fr); grid-template-rows: 1fr; }
+        .table-grid.count-3 { grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr; }
+        .table-grid.count-4 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); }
+
+        .player-slot {
+            background: rgba(16, 22, 40, 0.6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1.5px solid rgba(212, 175, 55, 0.3);
+            border-radius: var(--radius-lg);
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            position: relative;
+            min-height: 0;
+            overflow: hidden;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .player-slot.is-self {
+            border-color: var(--gold);
+            box-shadow: inset 0 0 30px rgba(212, 175, 55, 0.06), 0 0 16px rgba(212, 175, 55, 0.12);
+        }
+
+        .player-slot.is-winner {
+            border-color: var(--gold-light);
+            box-shadow: 0 0 24px rgba(212, 175, 55, 0.5), inset 0 0 30px rgba(212, 175, 55, 0.15);
+            animation: winnerPulse 1.8s ease-in-out infinite;
+        }
+
+        @keyframes winnerPulse {
+            0%, 100% { box-shadow: 0 0 24px rgba(212, 175, 55, 0.5), inset 0 0 30px rgba(212, 175, 55, 0.15); }
+            50% { box-shadow: 0 0 36px rgba(212, 175, 55, 0.75), inset 0 0 40px rgba(212, 175, 55, 0.25); }
+        }
+
+        .player-slot.is-bust {
+            border-color: rgba(220, 80, 80, 0.5);
+        }
+
+        .player-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+
+        .player-name {
+            font-weight: 700;
+            font-size: clamp(0.82rem, 1.8vw, 0.95rem);
+            color: var(--gold-light);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 45%;
+        }
+
+        .player-total-badge {
+            font-family: var(--font-serif);
+            font-weight: 700;
+            font-size: clamp(0.85rem, 2vw, 1.05rem);
+            color: var(--gold-light);
+            background: rgba(212, 175, 55, 0.12);
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            border-radius: 8px;
+            padding: 2px 10px;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        .player-status-tag {
+            font-size: clamp(0.62rem, 1.3vw, 0.72rem);
+            padding: 2px 8px;
+            border-radius: 8px;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .status-thinking {
+            background: rgba(100, 140, 200, 0.18);
+            border: 1px solid rgba(120, 160, 220, 0.5);
+            color: #a8c8f0;
+        }
+
+        .status-stand {
+            background: rgba(100, 180, 120, 0.15);
+            border: 1px solid rgba(120, 200, 140, 0.5);
+            color: #a8e0b8;
+        }
+
+        .status-bust {
+            background: rgba(220, 80, 80, 0.15);
+            border: 1px solid rgba(220, 100, 100, 0.5);
+            color: #f0a0a0;
+        }
+
+        .status-winner {
+            background: rgba(212, 175, 55, 0.2);
+            border: 1px solid var(--gold);
+            color: var(--gold-light);
+        }
+
+        .player-cards {
+            flex: 1;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: flex-start;
+            align-content: flex-start;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 2px;
+        }
+
+        .player-cards::-webkit-scrollbar {
+            width: 4px;
+        }
+        .player-cards::-webkit-scrollbar-thumb {
+            background: rgba(212, 175, 55, 0.3);
+            border-radius: 2px;
+        }
+
+        /* ===== 卡片：全部統一為固定尺寸，絕不塌陷 ===== */
+        .card {
+            position: relative;
+            flex-shrink: 0;
+            width: 110px;
+            height: 150px;
+            border-radius: 8px;
+            border: 1.5px solid rgba(212, 175, 55, 0.5);
+            overflow: hidden;
+            background: var(--midnight-light);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+            transition: transform 0.2s;
+        }
+
+        .card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .card-point-badge {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 4px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: var(--midnight);
+            font-weight: 700;
+            font-size: clamp(0.6rem, 1.4vw, 0.72rem);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+            z-index: 2;
+            font-family: var(--font-serif);
+        }
+
+        .card.card-back {
+            background: linear-gradient(135deg, #1a2238 0%, #2a3455 50%, #1a2238 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card.card-back::after {
+            content: '✦';
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+            color: var(--gold);
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.6);
+            opacity: 0.8;
+        }
+
+        .card.card-back::before {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 5px;
+        }
+
+        /* 行動按鈕區 */
+        .player-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+            padding-top: 2px;
+        }
+
+        .player-actions .btn {
+            padding: 7px 12px;
+            font-size: clamp(0.7rem, 1.5vw, 0.82rem);
+            border-radius: 10px;
+            flex: 1;
+            min-width: 70px;
+            letter-spacing: 0.03em;
+        }
+
+        .waiting-bubble {
+            font-size: clamp(0.68rem, 1.4vw, 0.78rem);
+            color: var(--text-dim);
+            text-align: center;
+            letter-spacing: 0.08em;
+            padding: 6px 0;
+        }
+
+        /* 主持人控制列 */
+        .host-bar {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-shrink: 0;
+            padding: 4px 0;
+        }
+
+        /* ===== 結算彈窗 ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 16, 0.75);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 500px;
+            max-height: 85vh;
+            overflow-y: auto;
+            transform: translateY(16px) scale(0.97);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .modal-overlay.show .modal-box {
+            transform: translateY(0) scale(1);
+        }
+
+        .modal-box::-webkit-scrollbar {
+            width: 5px;
+        }
+        .modal-box::-webkit-scrollbar-thumb {
+            background: rgba(212, 175, 55, 0.35);
+            border-radius: 3px;
+        }
+
+        .result-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .result-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+            background: rgba(10, 15, 28, 0.5);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .result-row.is-winner-row {
+            border-color: var(--gold);
+            background: rgba(212, 175, 55, 0.08);
+            box-shadow: 0 0 14px rgba(212, 175, 55, 0.15);
+        }
+
+        .result-rank {
+            font-family: var(--font-serif);
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--gold-light);
+            width: 36px;
+            flex-shrink: 0;
+            text-align: center;
+        }
+
+        .result-name {
+            font-weight: 600;
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .result-score {
+            font-family: var(--font-serif);
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--gold-light);
+            flex-shrink: 0;
+        }
+
+        .result-bust-label {
+            font-size: 0.7rem;
+            color: #f0a0a0;
+            flex-shrink: 0;
+        }
+
+        /* 戰績看板 */
+        .stats-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 8px 4px;
+            border-radius: var(--radius-md);
+            background: rgba(10, 15, 28, 0.45);
+            border: 1px solid rgba(212, 175, 55, 0.18);
+        }
+
+        .stat-value {
+            font-family: var(--font-serif);
+            font-size: clamp(1rem, 2.5vw, 1.25rem);
+            font-weight: 700;
+            color: var(--gold-light);
+        }
+
+        .stat-label {
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            letter-spacing: 0.05em;
+            margin-top: 2px;
+        }
+
+        /* 規則說明彈窗 */
+        .rules-content {
+            font-size: 0.88rem;
+            line-height: 1.75;
+            color: var(--text-main);
+            letter-spacing: 0.02em;
+        }
+
+        .rules-content h4 {
+            color: var(--gold-light);
+            font-family: var(--font-serif);
+            margin: 12px 0 6px;
+            font-size: 0.95rem;
+            letter-spacing: 0.08em;
+        }
+
+        .rules-content h4:first-child {
+            margin-top: 0;
+        }
+
+        .rules-content ul {
+            padding-left: 20px;
+            margin: 4px 0;
+        }
+
+        .rules-content li {
+            margin-bottom: 4px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 16px;
+        }
+
+        /* 複製提示 */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: rgba(212, 175, 55, 0.95);
+            color: var(--midnight);
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 10px 24px;
+            border-radius: 30px;
+            letter-spacing: 0.08em;
+            box-shadow: 0 4px 20px rgba(212, 175, 55, 0.4);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s, transform 0.3s;
+            z-index: 200;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ===== 響應式 ===== */
+        @media (max-width: 640px) {
+            #app { padding: 8px; }
+            .glass-panel { padding: 18px 16px; }
+            #screen-login .glass-panel { padding: 28px 20px; }
+            .lobby-seats { grid-template-columns: 1fr; }
+            .table-grid.count-3 { grid-template-columns: 1fr; grid-template-rows: repeat(3, 1fr); }
+            .table-grid.count-4 { grid-template-columns: 1fr; grid-template-rows: repeat(4, 1fr); }
+            .table-grid.count-2 { grid-template-columns: 1fr; grid-template-rows: repeat(2, 1fr); }
+            .player-slot { padding: 8px 10px; }
+            .stats-board { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 380px) {
+            .player-cards { gap: 4px; }
+            .card { width: 82px; height: 112px; }
+        }
+
+        /* 隱藏滾動條但保留功能 */
+        .player-cards { scrollbar-width: thin; scrollbar-color: rgba(212,175,55,0.3) transparent; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- ===== 登入畫面 ===== -->
+        <section id="screen-login" class="screen active">
+            <div class="glass-panel">
+                <div>
+                    <h1 class="game-title">星夕烘焙屋</h1>
+                    <p class="game-subtitle">✦ 星光角色卡 · 21 點 ✦</p>
+                </div>
+                <hr class="gold-divider">
+                <div class="login-form-group">
+                    <label for="input-nickname">角色暱稱</label>
+                    <input type="text" id="input-nickname" placeholder="輸入你的角色暱稱…" maxlength="12" autocomplete="off">
+                </div>
+                <div class="login-actions">
+                    <button class="btn btn-primary" id="btn-create-room">🎴 建立牌桌</button>
+                    <div class="room-join-row">
+                        <input type="text" id="input-room-code" placeholder="房號" maxlength="4" inputmode="numeric" autocomplete="off">
+                        <button class="btn" id="btn-join-room">加入</button>
+                    </div>
+                </div>
+                <div class="login-error" id="login-error"></div>
+                <hr class="gold-divider" style="margin: 4px 0;">
+                <div style="text-align:center;">
+                    <button class="btn btn-small" id="btn-rules-login">📜 21 點規則說明</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== 大廳畫面 ===== -->
+        <section id="screen-lobby" class="screen">
+            <div class="glass-panel">
+                <div class="lobby-room-info">
+                    <span style="font-size:0.85rem;color:var(--text-dim);letter-spacing:0.1em;">牌桌房號</span>
+                    <span class="room-code-badge" id="lobby-room-code">----</span>
+                    <button class="btn btn-small" id="btn-copy-code" title="複製房號">📋 複製</button>
+                </div>
+                <hr class="gold-divider" style="margin: 4px 0;">
+                <div class="lobby-player-count" id="lobby-player-count">1 / 4 人</div>
+                <div class="lobby-seats" id="lobby-seats"></div>
+                <div class="lobby-hint" id="lobby-hint">等待其他玩家加入…</div>
+                <button class="btn btn-primary" id="btn-start-game" disabled style="margin-top:4px;">🎴 全員發牌開局</button>
+                <button class="btn btn-small" id="btn-leave-lobby" style="margin-top:4px;opacity:0.7;">離開牌桌</button>
+            </div>
+        </section>
+
+        <!-- ===== 遊戲桌面 ===== -->
+        <section id="screen-game" class="screen">
+            <div class="game-topbar">
+                <div class="game-topbar-left">
+                    <span class="room-mini">房號 <b id="game-room-code">----</b></span>
+                </div>
+                <button class="mute-btn" id="btn-mute" title="靜音切換">🔊</button>
+            </div>
+            <div class="table-grid count-2" id="table-grid"></div>
+            <div class="host-bar" id="host-bar"></div>
+        </section>
+    </div>
+
+    <!-- ===== 結算彈窗 ===== -->
+    <div class="modal-overlay" id="modal-result">
+        <div class="modal-box glass-panel">
+            <h2 class="game-title" style="font-size:1.4rem;">✦ 本局結算 ✦</h2>
+            <hr class="gold-divider">
+            <div class="result-list" id="result-list"></div>
+            <div class="stats-board" id="stats-board"></div>
+            <div class="modal-actions">
+                <button class="btn btn-primary" id="btn-next-round">🔄 開始下一局</button>
+                <button class="btn btn-small" id="btn-rules-game">📜 規則說明</button>
+                <button class="btn btn-small" id="btn-home">🏠 返回星夕烘焙屋</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 規則彈窗 ===== -->
+    <div class="modal-overlay" id="modal-rules">
+        <div class="modal-box glass-panel" style="max-width:560px;">
+            <h2 class="game-title" style="font-size:1.3rem;">✦ 21 點規則說明 ✦</h2>
+            <hr class="gold-divider">
+            <div class="rules-content">
+                <h4>🎴 基本規則</h4>
+                <ul>
+                    <li>每位玩家初始獲得 <b>2 張</b>角色卡，目標是讓手牌點數總和盡量接近 <b>21 點</b>，但不可超過。</li>
+                    <li>卡牌點數：編號 <b>No.01 / No.11 / No.21</b> 為 Ace，可算 <b>1 或 11 點</b>（自動取不爆牌的最大值）；其餘編號依循環對應 <b>2～10 點</b>。</li>
+                    <li>每回合可選擇「<b>🃏 再抽一張（Hit）</b>」或「<b>✋ 停牌（Stand）</b>」，手牌最多 5 張。</li>
+                    <li>超過 21 點即為<b>爆牌</b>，自動淘汰。</li>
+                    <li>當所有玩家都停牌或爆牌後，翻開所有暗牌結算，<b>未爆牌且點數最接近 21 點</b>者獲勝（同分並列冠軍）。</li>
+                </ul>
+                <h4>🎴 同桌連線</h4>
+                <ul>
+                    <li>支援 <b>2～4 人</b>同桌，房主負責發牌與結算。</li>
+                    <li>每位玩家可看到自己的完整手牌；其他玩家僅顯示第一張明牌與暗牌。</li>
+                    <li>即時狀態：🤔 思考中、✋ 已停牌、💥 爆牌。</li>
+                </ul>
+                <h4>🎴 戰績紀錄</h4>
+                <ul>
+                    <li>系統自動記錄你的總局數、奪冠次數、勝率與最高連勝。</li>
+                </ul>
+            </div>
+            <div class="modal-actions">
+                <button class="btn" id="btn-close-rules">關閉</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">已複製房號</div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ==================== 設定 ====================
+            const SUPABASE_URL = 'https://ctvktyjtzbcjhtlqayeb.supabase.co';
+            const SUPABASE_ANON_KEY = 'sb_publishable_uiEFxx12VF0pEwapVjU88A_0DfMeH1P';
+            const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+            const LS_UNLOCKED = 'starry_eve_unlocked_cards';
+            const LS_RECORD = 'starry_eve_blackjack_record';
+
+            const MAX_PLAYERS = 4;
+            const MAX_CARDS = 5;
+
+            // ==================== 狀態 ====================
+            let myNickname = '';
+            let mySeatId = '';
+            let myJoinedAt = 0;
+            let roomCode = '';
+            let isHost = false;
+            let players = [];
+            let tableState = null;
+            let channel = null;
+            let allCardData = [];
+            let muted = false;
+            let audioCtx = null;
+            let gameActive = false;
+            let currentScreen = 'login';
+
+            // 心跳計時器
+            let helloInterval = null;
+            let hostSyncInterval = null;
+
+            // 本機暫存
+            let myHand = [];
+            let myStatus = 'thinking';
+            let myTotal = 0;
+
+            // 用於偵測新局
+            let myRoundNumber = 0;
+
+            // ==================== DOM 快取 ====================
+            const $ = (id) => document.getElementById(id);
+            const screenLogin = $('screen-login');
+            const screenLobby = $('screen-lobby');
+            const screenGame = $('screen-game');
+            const inputNickname = $('input-nickname');
+            const inputRoomCode = $('input-room-code');
+            const loginError = $('login-error');
+            const lobbyRoomCode = $('lobby-room-code');
+            const lobbyPlayerCount = $('lobby-player-count');
+            const lobbySeats = $('lobby-seats');
+            const lobbyHint = $('lobby-hint');
+            const btnStartGame = $('btn-start-game');
+            const btnCopyCode = $('btn-copy-code');
+            const btnCreateRoom = $('btn-create-room');
+            const btnJoinRoom = $('btn-join-room');
+            const btnLeaveLobby = $('btn-leave-lobby');
+            const gameRoomCode = $('game-room-code');
+            const tableGrid = $('table-grid');
+            const hostBar = $('host-bar');
+            const modalResult = $('modal-result');
+            const resultList = $('result-list');
+            const statsBoard = $('stats-board');
+            const btnNextRound = $('btn-next-round');
+            const btnHome = $('btn-home');
+            const modalRules = $('modal-rules');
+            const btnRulesLogin = $('btn-rules-login');
+            const btnRulesGame = $('btn-rules-game');
+            const btnCloseRules = $('btn-close-rules');
+            const btnMute = $('btn-mute');
+            const toast = $('toast');
+
+            // ==================== 音效 ====================
+            function initAudio() {
+                if (!audioCtx) {
+                    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+                }
+                if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+            }
+
+            function playFlipSound() {
+                if (muted) return;
+                initAudio();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                [0, 0.06].forEach((delay, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(i === 0 ? 880 : 1320, now + delay);
+                    osc.frequency.exponentialRampToValueAtTime(i === 0 ? 1200 : 1600, now + delay + 0.04);
+                    gain.gain.setValueAtTime(0.12, now + delay);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.08);
+                    osc.connect(gain).connect(audioCtx.destination);
+                    osc.start(now + delay);
+                    osc.stop(now + delay + 0.1);
+                });
+            }
+
+            function playDealSound() {
+                if (muted) return;
+                initAudio();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                for (let i = 0; i < 4; i++) {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600 + i * 80, now + i * 0.07);
+                    gain.gain.setValueAtTime(0.08, now + i * 0.07);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.1);
+                    osc.connect(gain).connect(audioCtx.destination);
+                    osc.start(now + i * 0.07);
+                    osc.stop(now + i * 0.07 + 0.12);
+                }
+            }
+
+            // ==================== 工具函式 ====================
+            function uuid() {
+                return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                    const r = Math.random() * 16 | 0;
+                    const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                    return v.toString(16);
+                });
+            }
+
+            function showScreen(name) {
+                currentScreen = name;
+                [screenLogin, screenLobby, screenGame].forEach(s => s.classList.remove('active'));
+                if (name === 'login') screenLogin.classList.add('active');
+                else if (name === 'lobby') screenLobby.classList.add('active');
+                else if (name === 'game') screenGame.classList.add('active');
+            }
+
+            function showToast(msg) {
+                toast.textContent = msg;
+                toast.classList.add('show');
+                clearTimeout(toast._timeout);
+                toast._timeout = setTimeout(() => toast.classList.remove('show'), 1800);
+            }
+
+            function getUnlockedCards() {
+                try {
+                    const raw = localStorage.getItem(LS_UNLOCKED);
+                    if (!raw) return [];
+                    const arr = JSON.parse(raw);
+                    return Array.isArray(arr) ? arr : [];
+                } catch (e) { return []; }
+            }
+
+            function getRecord() {
+                try {
+                    const raw = localStorage.getItem(LS_RECORD);
+                    if (!raw) return { total: 0, wins: 0, losses: 0, streak: 0, maxStreak: 0 };
+                    const r = JSON.parse(raw);
+                    return {
+                        total: r.total || 0,
+                        wins: r.wins || 0,
+                        losses: r.losses || 0,
+                        streak: r.streak || 0,
+                        maxStreak: r.maxStreak || 0
+                    };
+                } catch (e) { return { total: 0, wins: 0, losses: 0, streak: 0, maxStreak: 0 }; }
+            }
+
+            function saveRecord(rec) {
+                try { localStorage.setItem(LS_RECORD, JSON.stringify(rec)); } catch (e) {}
+            }
+
+            // 計算點數（Ace 自動取不爆最大值）
+            function calcHandPoints(hand) {
+                let total = 0;
+                let aceCount = 0;
+                hand.forEach(c => {
+                    if (c.isAce) { aceCount++; total += 1; }
+                    else total += c.points;
+                });
+                for (let i = 0; i < aceCount; i++) {
+                    if (total + 10 <= 21) total += 10;
+                }
+                return total;
+            }
+
+            // ★★★ 點數分配：編號循環對應 1～10 點 ★★★
+            function getCardBasePoints(cardId) {
+                const num = parseInt(cardId, 10);
+                if (isNaN(num)) return { points: 0, isAce: false };
+                const val = ((num - 1) % 10) + 1;
+                if (val === 1) return { points: 1, isAce: true };
+                return { points: val, isAce: false };
+            }
+
+            function buildCardData(cardId) {
+                const base = getCardBasePoints(cardId);
+                const titleMap = {};
+                allCardData.forEach(c => { titleMap[c.id] = c.title; });
+                return {
+                    id: cardId,
+                    title: titleMap[cardId] || ('角色卡 ' + cardId),
+                    imageUrl: 'cards/card_' + cardId + '.webp',
+                    points: base.points,
+                    isAce: base.isAce
+                };
+            }
+
+            // ==================== 載入卡片資料 ====================
+            async function loadAllCardData() {
+                const unlocked = getUnlockedCards();
+                let titleMap = {};
+                try {
+                    const { data, error } = await sb.from('site_settings').select('card_stats').eq('id', 1).single();
+                    if (!error && data && data.card_stats) {
+                        const stats = data.card_stats;
+                        if (Array.isArray(stats)) {
+                            stats.forEach(s => { if (s && s.id) titleMap[String(s.id).padStart(2, '0')] = s.title || ''; });
+                        } else if (typeof stats === 'object') {
+                            Object.keys(stats).forEach(k => {
+                                const v = stats[k];
+                                if (v && typeof v === 'object') titleMap[String(k).padStart(2, '0')] = v.title || '';
+                                else if (typeof v === 'string') titleMap[String(k).padStart(2, '0')] = v;
+                            });
+                        }
+                    }
+                } catch (e) { /* 忽略 */ }
+
+                let pool = unlocked.map(id => {
+                    const num = parseInt(id, 10);
+                    if (isNaN(num)) return null;
+                    return String(num).padStart(2, '0');
+                }).filter(Boolean);
+
+                if (pool.length === 0) {
+                    pool = [];
+                    for (let i = 1; i <= 21; i++) pool.push(String(i).padStart(2, '0'));
+                }
+
+                allCardData = pool.map(id => {
+                    const base = getCardBasePoints(id);
+                    return {
+                        id: id,
+                        title: titleMap[id] || ('角色卡 ' + id),
+                        imageUrl: 'cards/card_' + id + '.webp',
+                        points: base.points,
+                        isAce: base.isAce
+                    };
+                });
+            }
+
+            // ==================== 牌桌邏輯（房主） ====================
+            function shuffle(arr) {
+                const a = arr.slice();
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [a[i], a[j]] = [a[j], a[i]];
+                }
+                return a;
+            }
+
+            function createNewRound(playersList) {
+                const deck = shuffle(allCardData);
+                let idx = 0;
+                const hands = {};
+                playersList.forEach(p => {
+                    const cards = [];
+                    for (let i = 0; i < 2; i++) {
+                        const card = deck[idx % deck.length];
+                        idx++;
+                        cards.push(buildCardData(card.id));
+                    }
+                    hands[p.seatId || p.id] = cards;
+                });
+
+                const prevRound = (tableState && tableState.roundNumber) ? tableState.roundNumber : 0;
+                const state = {
+                    roundNumber: prevRound + 1,          // ★ 遞增局數編號
+                    round: prevRound + 1,
+                    phase: 'playing',
+                    players: playersList.map(p => ({
+                        seatId: p.seatId || p.id,
+                        nickname: p.nickname || p.name,
+                        isHost: p.isHost,
+                        status: 'thinking',
+                        hand: hands[p.seatId || p.id],
+                        total: calcHandPoints(hands[p.seatId || p.id]),
+                        isWinner: false,
+                        rank: 0
+                    })),
+                    finishedAt: null
+                };
+                return state;
+            }
+
+            // 連續廣播 table_state（立即 + 300ms + 800ms）
+            function broadcastTableStateRepeated(state) {
+                if (!channel) return;
+                const payload = { tableState: state };
+                const send = () => {
+                    if (channel) {
+                        channel.send({ type: 'broadcast', event: 'table_state', payload: payload });
+                    }
+                };
+                send();
+                setTimeout(send, 300);
+                setTimeout(send, 800);
+                applyTableState(state);
+            }
+
+            function hostStartGame() {
+                if (!isHost) return;
+                const list = players.map(p => ({ seatId: p.id, nickname: p.name, isHost: p.isHost }));
+                if (list.length < 2) return;
+
+                const newState = createNewRound(list);
+                broadcastTableStateRepeated(newState);
+                playDealSound();
+            }
+
+            function hostHit(seatId) {
+                if (!isHost || !tableState || tableState.phase !== 'playing') return;
+                const player = tableState.players.find(p => p.seatId === seatId);
+                if (!player || player.status !== 'thinking') return;
+                if (player.hand.length >= MAX_CARDS) return;
+
+                const randomCard = allCardData[Math.floor(Math.random() * allCardData.length)];
+                const newCard = buildCardData(randomCard.id);
+                player.hand.push(newCard);
+                player.total = calcHandPoints(player.hand);
+
+                if (player.total > 21) {
+                    player.status = 'bust';
+                }
+
+                checkAllDone();
+                broadcastTableStateRepeated(tableState);
+                playFlipSound();
+            }
+
+            function hostStand(seatId) {
+                if (!isHost || !tableState || tableState.phase !== 'playing') return;
+                const player = tableState.players.find(p => p.seatId === seatId);
+                if (!player || player.status !== 'thinking') return;
+
+                player.status = 'stand';
+                checkAllDone();
+                broadcastTableStateRepeated(tableState);
+                playFlipSound();
+            }
+
+            function checkAllDone() {
+                if (!tableState || tableState.phase !== 'playing') return;
+                const allDone = tableState.players.every(p => p.status === 'stand' || p.status === 'bust');
+                if (allDone) {
+                    settleGame();
+                }
+            }
+
+            function settleGame() {
+                if (!tableState) return;
+                tableState.phase = 'finished';
+                tableState.finishedAt = Date.now();
+
+                const activePlayers = tableState.players.filter(p => p.status !== 'bust');
+                const maxScore = activePlayers.length > 0 ? Math.max(...activePlayers.map(p => p.total)) : 0;
+
+                tableState.players.forEach(p => {
+                    if (p.status !== 'bust' && p.total === maxScore && maxScore <= 21) {
+                        p.isWinner = true;
+                    } else {
+                        p.isWinner = false;
+                    }
+                });
+
+                const sorted = [...tableState.players].sort((a, b) => {
+                    if (a.isWinner && !b.isWinner) return -1;
+                    if (!a.isWinner && b.isWinner) return 1;
+                    if (a.status === 'bust' && b.status !== 'bust') return 1;
+                    if (a.status !== 'bust' && b.status === 'bust') return -1;
+                    return b.total - a.total;
+                });
+                sorted.forEach((p, i) => { p.rank = i + 1; });
+
+                updateMyRecord(tableState);
+                broadcastTableStateRepeated(tableState);
+                playFlipSound();
+
+                setTimeout(() => showResultModal(tableState), 400);
+            }
+
+            function updateMyRecord(state) {
+                const rec = getRecord();
+                const myPlayer = state.players.find(p => p.seatId === mySeatId);
+                if (!myPlayer) return;
+
+                rec.total += 1;
+                if (myPlayer.isWinner) {
+                    rec.wins += 1;
+                    rec.streak = (rec.streak || 0) + 1;
+                    if (rec.streak > (rec.maxStreak || 0)) rec.maxStreak = rec.streak;
+                } else {
+                    rec.losses += 1;
+                    rec.streak = 0;
+                }
+                saveRecord(rec);
+            }
+
+            // 處理收到的 tableState（包含新局偵測）
+            function applyTableState(state) {
+                if (!state) return;
+
+                const incomingRound = state.roundNumber || 0;
+                const isNewRound = incomingRound > myRoundNumber;
+                myRoundNumber = incomingRound;
+
+                tableState = state;
+
+                // 如果是新的一局（局數增加），強制關閉結算彈窗
+                if (isNewRound) {
+                    modalResult.classList.remove('show');
+                }
+
+                if (!state.players) return;
+
+                const myPlayer = state.players.find(p => p.seatId === mySeatId);
+                if (myPlayer) {
+                    myHand = myPlayer.hand || [];
+                    myStatus = myPlayer.status || 'thinking';
+                    myTotal = myPlayer.total || 0;
+                }
+
+                // 只要收到 table_state，如果還在大廳就強制切換到遊戲桌面
+                if (currentScreen === 'lobby') {
+                    showScreen('game');
+                    stopHeartbeat();
+                }
+
+                // 非新局時，若遊戲結束且彈窗未顯示才顯示
+                if (!isNewRound && state.phase === 'finished') {
+                    if (!modalResult.classList.contains('show')) {
+                        showResultModal(state);
+                    }
+                }
+
+                renderGameTable();
+            }
+
+            // ==================== 渲染遊戲桌面 ====================
+            function renderGameTable() {
+                if (!tableState) return;
+                const plist = tableState.players || [];
+                gameRoomCode.textContent = roomCode;
+
+                tableGrid.className = 'table-grid count-' + Math.min(plist.length, 4);
+
+                let html = '';
+                plist.forEach(p => {
+                    const isSelf = p.seatId === mySeatId;
+                    const isWinner = p.isWinner && tableState.phase === 'finished';
+                    const isBust = p.status === 'bust';
+                    const slotClass = 'player-slot' +
+                        (isSelf ? ' is-self' : '') +
+                        (isWinner ? ' is-winner' : '') +
+                        (isBust ? ' is-bust' : '');
+
+                    let cardsHtml = '';
+                    const hand = p.hand || [];
+                    hand.forEach((card, idx) => {
+                        const hide = !isSelf && tableState.phase !== 'finished' && idx > 0;
+                        if (hide) {
+                            // 暗牌
+                            cardsHtml += '<div class="card card-back"></div>';
+                        } else {
+                            // 明牌
+                            const base = getCardBasePoints(card.id);
+                            const pointLabel = card.isAce ? 'A' : String(base.points);
+                            const num = String(card.id).padStart(2, '0');
+                            cardsHtml +=
+                                '<div class="card">' +
+                                    '<div class="card-point-badge">' + pointLabel + '</div>' +
+                                    '<img src="cards/card_' + num + '.webp" alt="' + card.title + '" ' +
+                                        'style="width:100%;height:100%;object-fit:cover;display:block;" ' +
+                                        'onerror="this.style.display=\'none\';this.parentElement.style.background=\'linear-gradient(135deg,#1a2238,#2a3455)\';">' +
+                                '</div>';
+                        }
+                    });
+
+                    let statusTag = '';
+                    if (tableState.phase === 'finished') {
+                        if (isWinner) statusTag = '<span class="player-status-tag status-winner">👑 勝出</span>';
+                        else if (isBust) statusTag = '<span class="player-status-tag status-bust">💥 爆牌</span>';
+                        else statusTag = '<span class="player-status-tag status-stand">✋ 停牌</span>';
+                    } else {
+                        if (p.status === 'thinking') statusTag = '<span class="player-status-tag status-thinking">🤔 思考中</span>';
+                        else if (p.status === 'stand') statusTag = '<span class="player-status-tag status-stand">✋ 已停牌</span>';
+                        else if (p.status === 'bust') statusTag = '<span class="player-status-tag status-bust">💥 爆牌</span>';
+                    }
+
+                    let totalBadge = '';
+                    if (isSelf || tableState.phase === 'finished' || p.status === 'bust') {
+                        totalBadge = '<span class="player-total-badge">' + (p.status === 'bust' ? '💥' : '') + ' ' + (p.total || 0) + ' 點</span>';
+                    }
+
+                    let actionsHtml = '';
+                    if (isSelf && tableState.phase === 'playing' && p.status === 'thinking') {
+                        actionsHtml =
+                            '<div class="player-actions">' +
+                                '<button class="btn" onclick="window.__hit()" ' + (p.hand.length >= MAX_CARDS ? 'disabled' : '') + '>🃏 再抽一張</button>' +
+                                '<button class="btn" onclick="window.__stand()">✋ 停牌</button>' +
+                            '</div>';
+                    } else if (isSelf && tableState.phase === 'playing' && p.status !== 'thinking') {
+                        actionsHtml = '<div class="waiting-bubble">' + (p.status === 'bust' ? '💥 已爆牌' : '✋ 已停牌，等待其他玩家…') + '</div>';
+                    } else if (isSelf && tableState.phase === 'playing' && p.status === 'thinking' && p.hand.length >= MAX_CARDS) {
+                        actionsHtml = '<div class="waiting-bubble">已達最大張數</div>';
+                    }
+
+                    html +=
+                        '<div class="' + slotClass + '">' +
+                            '<div class="player-header">' +
+                                '<span class="player-name">' + (isSelf ? '⭐ ' : '') + escapeHtml(p.nickname) + '</span>' +
+                                totalBadge +
+                                statusTag +
+                            '</div>' +
+                            '<div class="player-cards">' + cardsHtml + '</div>' +
+                            actionsHtml +
+                        '</div>';
+                });
+                tableGrid.innerHTML = html;
+
+                if (tableState.phase === 'finished') {
+                    hostBar.innerHTML = '';
+                } else if (isHost) {
+                    hostBar.innerHTML = '<span style="font-size:0.78rem;color:var(--text-dim);letter-spacing:0.08em;">你是房主 · 負責發牌與結算</span>';
+                } else {
+                    hostBar.innerHTML = '<span style="font-size:0.78rem;color:var(--text-dim);letter-spacing:0.08em;">等待房主操作…</span>';
+                }
+            }
+
+            function escapeHtml(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            // 玩家操作
+            window.__hit = function() {
+                if (!tableState || tableState.phase !== 'playing') return;
+                if (isHost) {
+                    hostHit(mySeatId);
+                } else {
+                    channel.send({
+                        type: 'broadcast',
+                        event: 'player_action',
+                        payload: { action: 'hit', seatId: mySeatId }
+                    });
+                }
+            };
+
+            window.__stand = function() {
+                if (!tableState || tableState.phase !== 'playing') return;
+                if (isHost) {
+                    hostStand(mySeatId);
+                } else {
+                    channel.send({
+                        type: 'broadcast',
+                        event: 'player_action',
+                        payload: { action: 'stand', seatId: mySeatId }
+                    });
+                }
+            };
+
+            // ==================== 結算彈窗 ====================
+            function showResultModal(state) {
+                if (!state) return;
+                const plist = state.players || [];
+                const rec = getRecord();
+
+                let html = '';
+                const sorted = [...plist].sort((a, b) => a.rank - b.rank);
+                sorted.forEach(p => {
+                    const rankIcon = p.rank === 1 ? '👑' : (p.rank === 2 ? '🥈' : (p.rank === 3 ? '🥉' : '🎴'));
+                    const isBust = p.status === 'bust';
+                    html +=
+                        '<div class="result-row' + (p.isWinner ? ' is-winner-row' : '') + '">' +
+                            '<span class="result-rank">' + rankIcon + '</span>' +
+                            '<span class="result-name">' + escapeHtml(p.nickname) + (p.seatId === mySeatId ? ' ⭐' : '') + '</span>' +
+                            '<span class="result-score">' + (isBust ? '💥' : p.total + ' 點') + '</span>' +
+                            (isBust ? '<span class="result-bust-label">爆牌</span>' : '') +
+                        '</div>';
+                });
+                resultList.innerHTML = html;
+
+                const winRate = rec.total > 0 ? Math.round((rec.wins / rec.total) * 100) : 0;
+                statsBoard.innerHTML =
+                    '<div class="stat-item"><div class="stat-value">' + rec.total + '</div><div class="stat-label">總局數</div></div>' +
+                    '<div class="stat-item"><div class="stat-value">' + rec.wins + '</div><div class="stat-label">奪冠次數</div></div>' +
+                    '<div class="stat-item"><div class="stat-value">' + rec.losses + '</div><div class="stat-label">未奪冠</div></div>' +
+                    '<div class="stat-item"><div class="stat-value">' + winRate + '%</div><div class="stat-label">勝率</div></div>' +
+                    '<div class="stat-item"><div class="stat-value">' + (rec.maxStreak || 0) + '</div><div class="stat-label">最高連勝</div></div>' +
+                    '<div class="stat-item"><div class="stat-value">' + (rec.streak || 0) + '</div><div class="stat-label">當前連勝</div></div>';
+
+                btnNextRound.style.display = isHost ? '' : 'none';
+                modalResult.classList.add('show');
+            }
+
+            btnNextRound.addEventListener('click', () => {
+                if (!isHost) return;
+                modalResult.classList.remove('show');
+                if (!tableState || !tableState.players) return;
+                const list = players.map(p => ({ seatId: p.id, nickname: p.name, isHost: p.isHost }));
+                const newState = createNewRound(list);
+                broadcastTableStateRepeated(newState);
+                playDealSound();
+            });
+
+            // ==================== 大廳渲染 ====================
+            function renderLobby() {
+                lobbyRoomCode.textContent = roomCode;
+                const count = players.length;
+                lobbyPlayerCount.textContent = count + ' / ' + MAX_PLAYERS + ' 人';
+
+                let seatsHtml = '';
+                const sorted = [...players].sort((a, b) => {
+                    if (a.isHost) return -1;
+                    if (b.isHost) return 1;
+                    return 0;
+                });
+                for (let i = 0; i < MAX_PLAYERS; i++) {
+                    const p = sorted[i];
+                    if (p) {
+                        seatsHtml +=
+                            '<div class="seat-card occupied' + (p.isHost ? ' is-host' : '') + '">' +
+                                '<span class="seat-icon">' + (p.isHost ? '👑' : '🎴') + '</span>' +
+                                '<span class="seat-name">' + escapeHtml(p.name) + (p.id === mySeatId ? ' ⭐' : '') + '</span>' +
+                                (p.isHost ? '<span class="seat-tag">房主</span>' : '') +
+                            '</div>';
+                    } else {
+                        seatsHtml +=
+                            '<div class="seat-card empty">' +
+                                '<span class="seat-icon">✦</span>' +
+                                '<span class="seat-name" style="opacity:0.5;">等待加入…</span>' +
+                            '</div>';
+                    }
+                }
+                lobbySeats.innerHTML = seatsHtml;
+
+                if (count < 2) {
+                    lobbyHint.textContent = '至少需要 2 位玩家才能開始';
+                    btnStartGame.disabled = true;
+                } else if (isHost) {
+                    lobbyHint.textContent = '全員到齊！點擊下方按鈕開始遊戲';
+                    btnStartGame.disabled = false;
+                } else {
+                    lobbyHint.textContent = '等待房主發牌開局…';
+                    btnStartGame.disabled = true;
+                }
+                btnStartGame.style.display = isHost ? '' : 'none';
+            }
+
+            // ==================== Broadcast 心跳同步 ====================
+            function startHeartbeat() {
+                stopHeartbeat();
+
+                if (!isHost) {
+                    helloInterval = setInterval(() => {
+                        if (channel && currentScreen === 'lobby') {
+                            channel.send({
+                                type: 'broadcast',
+                                event: 'player_hello',
+                                payload: { id: mySeatId, name: myNickname, joinedAt: myJoinedAt }
+                            });
+                        }
+                    }, 1000);
+                }
+
+                if (isHost) {
+                    hostSyncInterval = setInterval(() => {
+                        if (channel && currentScreen === 'lobby') {
+                            channel.send({
+                                type: 'broadcast',
+                                event: 'room_players',
+                                payload: { players: players }
+                            });
+                        }
+                        if (channel && tableState && (tableState.phase === 'playing' || tableState.phase === 'finished')) {
+                            channel.send({
+                                type: 'broadcast',
+                                event: 'table_state',
+                                payload: { tableState: tableState }
+                            });
+                        }
+                    }, 2000);
+                }
+            }
+
+            function stopHeartbeat() {
+                if (helloInterval) { clearInterval(helloInterval); helloInterval = null; }
+                if (hostSyncInterval) { clearInterval(hostSyncInterval); hostSyncInterval = null; }
+            }
+
+            function connectChannel(code) {
+                if (channel) {
+                    channel.unsubscribe();
+                    channel = null;
+                }
+
+                channel = sb.channel('duel-' + code, {
+                    config: {
+                        broadcast: { self: false }
+                    }
+                });
+
+                // ---- 收到完整名單 ----
+                channel.on('broadcast', { event: 'room_players' }, (payload) => {
+                    if (payload.payload && Array.isArray(payload.payload.players)) {
+                        players = payload.payload.players;
+                        if (players.length > 0) {
+                            const hostPlayer = [...players].sort((a, b) => a.joinedAt - b.joinedAt)[0];
+                            isHost = hostPlayer.id === mySeatId;
+                        }
+                        if (currentScreen === 'lobby') {
+                            renderLobby();
+                        }
+                    }
+                });
+
+                // ---- 房主收到加入請求 ----
+                channel.on('broadcast', { event: 'player_hello' }, (payload) => {
+                    if (!isHost) return;
+                    if (!payload.payload) return;
+                    const p = payload.payload;
+                    if (!p.id || !p.name) return;
+                    if (players.find(x => x.id === p.id)) return;
+                    if (players.length >= MAX_PLAYERS) return;
+
+                    players.push({
+                        id: p.id,
+                        name: p.name,
+                        isHost: false,
+                        joinedAt: p.joinedAt || Date.now()
+                    });
+                    players.sort((a, b) => {
+                        if (a.isHost) return -1;
+                        if (b.isHost) return 1;
+                        return (a.joinedAt || 0) - (b.joinedAt || 0);
+                    });
+                    channel.send({
+                        type: 'broadcast',
+                        event: 'room_players',
+                        payload: { players: players }
+                    });
+                    if (currentScreen === 'lobby') {
+                        renderLobby();
+                    }
+                });
+
+                // ---- 玩家離開 ----
+                channel.on('broadcast', { event: 'player_leave' }, (payload) => {
+                    if (!isHost) return;
+                    if (!payload.payload || !payload.payload.id) return;
+                    const leaveId = payload.payload.id;
+                    players = players.filter(x => x.id !== leaveId);
+                    channel.send({
+                        type: 'broadcast',
+                        event: 'room_players',
+                        payload: { players: players }
+                    });
+                    if (currentScreen === 'lobby') {
+                        renderLobby();
+                    }
+                });
+
+                // ---- 整桌狀態 ----
+                channel.on('broadcast', { event: 'table_state' }, (payload) => {
+                    applyTableState(payload.payload.tableState);
+                });
+
+                // ---- 玩家行動請求 ----
+                channel.on('broadcast', { event: 'player_action' }, (payload) => {
+                    if (!isHost) return;
+                    const { action, seatId } = payload.payload || {};
+                    if (action === 'hit') hostHit(seatId);
+                    else if (action === 'stand') hostStand(seatId);
+                });
+
+                // ---- 訂閱 ----
+                channel.subscribe((status) => {
+                    if (status === 'SUBSCRIBED') {
+                        if (isHost) {
+                            channel.send({
+                                type: 'broadcast',
+                                event: 'room_players',
+                                payload: { players: players }
+                            });
+                        }
+                    }
+                });
+            }
+
+            // 離開房間
+            function leaveRoom() {
+                if (channel && roomCode) {
+                    try {
+                        channel.send({
+                            type: 'broadcast',
+                            event: 'player_leave',
+                            payload: { id: mySeatId }
+                        });
+                    } catch (e) {}
+                }
+                stopHeartbeat();
+                if (channel) {
+                    channel.unsubscribe();
+                    channel = null;
+                }
+                players = [];
+                tableState = null;
+                myHand = [];
+                myStatus = 'thinking';
+                myTotal = 0;
+                gameActive = false;
+                roomCode = '';
+                isHost = false;
+                myRoundNumber = 0;
+            }
+
+            // ==================== 建立 / 加入房間 ====================
+            function generateRoomCode() {
+                return String(Math.floor(1000 + Math.random() * 9000));
+            }
+
+            btnCreateRoom.addEventListener('click', async () => {
+                const nick = inputNickname.value.trim();
+                if (!nick) { loginError.textContent = '請輸入角色暱稱'; return; }
+                loginError.textContent = '';
+                myNickname = nick;
+                mySeatId = uuid();
+                myJoinedAt = Date.now();
+                roomCode = generateRoomCode();
+                isHost = true;
+                myRoundNumber = 0;
+
+                players = [{ id: mySeatId, name: myNickname, isHost: true, joinedAt: myJoinedAt }];
+
+                await loadAllCardData();
+                showScreen('lobby');
+                renderLobby();
+                connectChannel(roomCode);
+                startHeartbeat();
+                initAudio();
+            });
+
+            btnJoinRoom.addEventListener('click', async () => {
+                const nick = inputNickname.value.trim();
+                const code = inputRoomCode.value.trim();
+                if (!nick) { loginError.textContent = '請輸入角色暱稱'; return; }
+                if (!code || code.length !== 4) { loginError.textContent = '請輸入 4 碼房號'; return; }
+                loginError.textContent = '';
+                myNickname = nick;
+                mySeatId = uuid();
+                myJoinedAt = Date.now();
+                roomCode = code;
+                isHost = false;
+                myRoundNumber = 0;
+
+                players = [{ id: mySeatId, name: myNickname, isHost: false, joinedAt: myJoinedAt }];
+
+                await loadAllCardData();
+                showScreen('lobby');
+                renderLobby();
+                connectChannel(roomCode);
+                startHeartbeat();
+                initAudio();
+            });
+
+            // 房主開局
+            btnStartGame.addEventListener('click', () => {
+                if (!isHost) return;
+                if (players.length < 2) return;
+                hostStartGame();
+                showScreen('game');
+                stopHeartbeat();
+            });
+
+            // 離開大廳
+            btnLeaveLobby.addEventListener('click', () => {
+                leaveRoom();
+                showScreen('login');
+                loginError.textContent = '';
+            });
+
+            // 複製房號
+            btnCopyCode.addEventListener('click', () => {
+                navigator.clipboard.writeText(roomCode).then(() => {
+                    showToast('已複製房號：' + roomCode);
+                }).catch(() => {
+                    showToast('房號：' + roomCode);
+                });
+            });
+
+            // ==================== 音效開關 ====================
+            btnMute.addEventListener('click', () => {
+                muted = !muted;
+                btnMute.textContent = muted ? '🔇' : '🔊';
+                if (!muted) initAudio();
+            });
+
+            // ==================== 規則彈窗 ====================
+            function openRules() { modalRules.classList.add('show'); }
+            function closeRules() { modalRules.classList.remove('show'); }
+
+            btnRulesLogin.addEventListener('click', openRules);
+            btnRulesGame.addEventListener('click', openRules);
+            btnCloseRules.addEventListener('click', closeRules);
+            modalRules.addEventListener('click', (e) => {
+                if (e.target === modalRules) closeRules();
+            });
+
+            // 返回主網站
+            btnHome.addEventListener('click', () => {
+                leaveRoom();
+                window.location.href = 'index.html';
+            });
+
+            // ==================== 初始化 ====================
+            loadAllCardData().catch(() => {});
+
+            inputNickname.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    inputRoomCode.focus();
+                }
+            });
+            inputRoomCode.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    btnJoinRoom.click();
+                }
+            });
+
+            window.addEventListener('beforeunload', () => {
+                if (channel && roomCode) {
+                    try {
+                        channel.send({
+                            type: 'broadcast',
+                            event: 'player_leave',
+                            payload: { id: mySeatId }
+                        });
+                    } catch (e) {}
+                }
+                stopHeartbeat();
+                if (channel) {
+                    channel.unsubscribe();
+                }
+            });
+
+            window.__hit = window.__hit || function() {};
+            window.__stand = window.__stand || function() {};
+
+        })();
+    </script>
+</body>
+</html>
