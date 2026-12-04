@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>星夕烘焙屋 · 星光卡牌對決</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        /* ===== 全局星空午夜藍 & 暖金雕花 ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0f1424;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(255, 215, 120, 0.08) 0%, transparent 25%),
+                radial-gradient(circle at 80% 70%, rgba(180, 200, 255, 0.08) 0%, transparent 30%),
+                repeating-linear-gradient(45deg, rgba(255, 220, 150, 0.02) 0px, rgba(255, 220, 150, 0.02) 2px, transparent 2px, transparent 6px);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Zen Maru Gothic', 'Noto Serif TC', sans-serif;
+            color: #f2e9d0;
+            padding: 1rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* 暖金色雕花邊框（外層） */
+        .gold-frame {
+            position: relative;
+            background: rgba(20, 28, 48, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid #d4af37;
+            box-shadow: 0 0 25px rgba(212, 175, 55, 0.4), inset 0 0 25px rgba(212, 175, 55, 0.15);
+            border-radius: 32px;
+            padding: 1.8rem 1.5rem;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            transition: all 0.3s ease;
+        }
+
+        /* 雕花細節（用偽元素裝飾角落） */
+        .gold-frame::before,
+        .gold-frame::after {
+            content: "✦";
+            position: absolute;
+            font-size: 1.6rem;
+            color: #d4af37;
+            text-shadow: 0 0 8px #ffd966;
+            opacity: 0.9;
+        }
+        .gold-frame::before {
+            top: 6px;
+            left: 14px;
+        }
+        .gold-frame::after {
+            bottom: 6px;
+            right: 14px;
+        }
+
+        /* 磨砂玻璃卡片面板 */
+        .glass-panel {
+            background: rgba(25, 35, 60, 0.55);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            border-radius: 24px;
+            padding: 1.5rem 1.2rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5), inset 0 0 15px rgba(255, 215, 120, 0.1);
+        }
+
+        /* 標題風格 */
+        h1, h2, h3 {
+            font-family: 'Noto Serif TC', 'Zen Maru Gothic', serif;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            color: #f5e6b0;
+            text-shadow: 0 0 12px rgba(255, 215, 0, 0.5);
+        }
+
+        h1 {
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .subhead {
+            font-family: 'Zen Maru Gothic', sans-serif;
+            font-weight: 500;
+            font-size: 1rem;
+            color: #c9b88a;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.1em;
+        }
+
+        /* 按鈕基礎 */
+        button {
+            background: rgba(35, 45, 70, 0.8);
+            backdrop-filter: blur(4px);
+            border: 1.5px solid #d4af37;
+            color: #f5e6b0;
+            font-family: 'Zen Maru Gothic', 'Noto Serif TC', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.25), inset 0 0 8px rgba(212, 175, 55, 0.1);
+            letter-spacing: 0.05em;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+
+        button:hover:not(:disabled) {
+            background: rgba(70, 80, 110, 0.9);
+            box-shadow: 0 0 25px rgba(212, 175, 55, 0.6), inset 0 0 12px rgba(255, 220, 100, 0.3);
+            transform: scale(1.02);
+            color: #ffffff;
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            filter: grayscale(0.5);
+        }
+
+        .btn-gold {
+            background: linear-gradient(145deg, #b8860b, #d4af37);
+            color: #0f1424;
+            border: 1px solid #ffd966;
+            text-shadow: none;
+            box-shadow: 0 0 20px #d4af37;
+        }
+
+        .btn-gold:hover:not(:disabled) {
+            background: linear-gradient(145deg, #d4af37, #ffd966);
+            color: #0a0e1a;
+            box-shadow: 0 0 35px #ffd966;
+        }
+
+        /* 輸入框 */
+        input {
+            background: rgba(15, 22, 40, 0.8);
+            border: 1.5px solid rgba(212, 175, 55, 0.6);
+            border-radius: 40px;
+            padding: 0.8rem 1.2rem;
+            color: #f2e9d0;
+            font-family: 'Zen Maru Gothic', sans-serif;
+            font-size: 1rem;
+            width: 100%;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        input:focus {
+            border-color: #ffd966;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+        }
+
+        /* 卡片預覽容器 */
+        .card-preview-grid {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+        }
+
+        .preview-card {
+            width: 140px;
+            min-height: 190px;
+            background: rgba(25, 35, 60, 0.75);
+            backdrop-filter: blur(4px);
+            border: 1.5px solid #d4af37;
+            border-radius: 16px;
+            padding: 0.6rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: all 0.2s;
+            box-shadow: 0 0 15px rgba(0,0,0,0.6);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .preview-card:hover {
+            border-color: #ffd966;
+            box-shadow: 0 0 25px #d4af37;
+            transform: translateY(-5px);
+        }
+
+        .preview-card.selected {
+            border: 2px solid #ffd966;
+            box-shadow: 0 0 30px #ffd966, inset 0 0 20px rgba(255, 220, 100, 0.3);
+        }
+
+        .preview-card img {
+            width: 100%;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 0.3rem;
+            background: #1a1f2e;
+        }
+
+        .card-stars {
+            color: #ffd966;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+        }
+
+        .card-info {
+            font-size: 0.85rem;
+            color: #c9b88a;
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 0.2rem;
+        }
+
+        .card-name {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #f5e6b0;
+            text-align: center;
+            margin: 0.2rem 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        /* 對戰區域 */
+        .battlefield {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+        }
+
+        .player-area {
+            flex: 1 1 300px;
+            background: rgba(20, 30, 50, 0.5);
+            border-radius: 20px;
+            padding: 1rem;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .player-area h3 {
+            text-align: center;
+            margin-bottom: 0.8rem;
+            font-size: 1.2rem;
+        }
+
+        .battle-cards-row {
+            display: flex;
+            gap: 0.8rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .battle-card-mini {
+            width: 110px;
+            background: rgba(15, 22, 40, 0.8);
+            border-radius: 12px;
+            padding: 0.4rem;
+            border: 1px solid #d4af37;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .battle-card-mini img {
+            width: 100%;
+            height: 90px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .battle-card-mini .power {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #ffd966;
+            margin-top: 0.2rem;
+        }
+
+        /* 金色提示條 */
+        .gold-badge {
+            background: linear-gradient(135deg, #b8860b, #ffd966);
+            color: #0f1424;
+            font-weight: 700;
+            padding: 0.4rem 1rem;
+            border-radius: 30px;
+            display: inline-block;
+            font-size: 0.9rem;
+            letter-spacing: 0.05em;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+            animation: pulse-gold 1.8s infinite;
+        }
+
+        @keyframes pulse-gold {
+            0% { box-shadow: 0 0 15px #ffd966; }
+            50% { box-shadow: 0 0 30px #ffd966, 0 0 50px #ffd966; }
+            100% { box-shadow: 0 0 15px #ffd966; }
+        }
+
+        /* 房間號顯示 */
+        .room-code-display {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #ffd966;
+            text-shadow: 0 0 20px #ffd966;
+            letter-spacing: 8px;
+            background: rgba(0,0,0,0.4);
+            padding: 0.4rem 1.2rem;
+            border-radius: 20px;
+            border: 1px dashed #d4af37;
+            display: inline-block;
+        }
+
+        /* 彈窗 */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+
+        .modal-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: rgba(20, 30, 55, 0.95);
+            backdrop-filter: blur(16px);
+            border: 2px solid #d4af37;
+            border-radius: 28px;
+            padding: 2rem;
+            max-width: 550px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 0 50px rgba(212, 175, 55, 0.5);
+        }
+
+        .modal-content h2 {
+            text-align: center;
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+        }
+
+        .modal-content p {
+            font-family: 'Zen Maru Gothic', sans-serif;
+            line-height: 1.7;
+            margin-bottom: 0.8rem;
+            color: #d9cfb0;
+        }
+
+        .modal-content .highlight {
+            color: #ffd966;
+            font-weight: 700;
+        }
+
+        /* 戰報訊息 */
+        .battle-log {
+            background: rgba(0,0,0,0.35);
+            border-radius: 12px;
+            padding: 0.8rem;
+            margin: 0.8rem 0;
+            max-height: 120px;
+            overflow-y: auto;
+            font-size: 0.85rem;
+            color: #c9b88a;
+            border-left: 3px solid #d4af37;
+        }
+
+        /* 提示小字 */
+        .hint {
+            font-size: 0.8rem;
+            color: #a89f80;
+            text-align: center;
+            margin-top: 0.5rem;
+        }
+
+        /* 加載中 */
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            font-size: 1.2rem;
+            color: #ffd966;
+        }
+
+        /* 統整戰力數字 */
+        .power-number {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #ffd966;
+            text-shadow: 0 0 12px #ffd966;
+        }
+
+        /* 響應式 */
+        @media (max-width: 600px) {
+            .gold-frame { padding: 1rem 0.8rem; }
+            .preview-card { width: 110px; min-height: 160px; }
+            .preview-card img { height: 80px; }
+            .battle-card-mini { width: 90px; }
+            .battle-card-mini img { height: 70px; }
+            h1 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 主遊戲容器，使用雕花邊框 -->
+    <div class="gold-frame" id="appContainer">
+        <!-- 標題區 -->
+        <h1>✦ 星夕烘焙屋 ✦</h1>
+        <div class="subhead">星光卡牌對決 · 三戰兩勝</div>
+
+        <!-- 主畫面切換區 -->
+        <div id="screenLoading" class="loading">載入星空中... ✨</div>
+
+        <!-- 大廳 (暱稱/房間) -->
+        <div id="screenLobby" style="display: none;">
+            <div class="glass-panel">
+                <h2 style="text-align: center; margin-bottom: 1rem;">🌙 進入對戰大廳</h2>
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; color: #d4af37;">你的角色暱稱</label>
+                    <input type="text" id="inputNickname" placeholder="請輸入暱稱（最多8字）" maxlength="8">
+                </div>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;">
+                    <button id="btnCreateRoom" class="btn-gold">🏠 建立對戰房</button>
+                    <button id="btnJoinRoom">🚪 加入對戰</button>
+                </div>
+                <div id="joinRoomSection" style="display: none; margin-top: 1.5rem;">
+                    <input type="text" id="inputRoomCode" placeholder="輸入 4 碼房號" maxlength="4" style="text-transform: uppercase; text-align: center; font-size: 1.3rem; letter-spacing: 4px;">
+                    <button id="btnConfirmJoin" class="btn-gold" style="margin-top: 0.8rem; width: 100%;">確認加入</button>
+                </div>
+                <div class="hint" style="margin-top: 1rem;">
+                    <button id="btnRuleModalLobby" style="background: transparent; border: 1px solid #d4af37; font-size: 0.8rem; padding: 0.4rem 1rem;">📜 對戰規則說明</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 房間等待/選牌區 -->
+        <div id="screenRoom" style="display: none;">
+            <div class="glass-panel">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem;">
+                    <div>
+                        <span style="color: #c9b88a;">房號：</span>
+                        <span class="room-code-display" id="displayRoomCode">----</span>
+                        <button id="btnCopyRoom" style="margin-left: 0.5rem; font-size: 0.8rem; padding: 0.3rem 0.8rem;">📋 複製</button>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button id="btnRuleModalRoom" style="font-size: 0.8rem; padding: 0.4rem 1rem;">📜 規則</button>
+                        <button id="btnLeaveRoom" style="font-size: 0.8rem; padding: 0.4rem 1rem;">🚪 離開</button>
+                    </div>
+                </div>
+                <div style="margin-top: 1rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+                    <div>對手：<span id="opponentNickname" style="color: #ffd966;">等待中...</span></div>
+                    <div>我方：<span id="myNicknameDisplay" style="color: #ffd966;"></span></div>
+                </div>
+                <!-- 狀態提示 -->
+                <div id="roomStatusMsg" style="text-align: center; margin: 0.8rem 0; font-size: 0.95rem; color: #d4af37;"></div>
+
+                <!-- 選牌區域 -->
+                <div id="deckSelectionArea">
+                    <h3 style="text-align: center; margin-bottom: 0.5rem;">✨ 挑選 3 張出戰卡牌（依序出戰）</h3>
+                    <div style="text-align: center; margin-bottom: 0.5rem;">
+                        當前總 Cost：<span id="totalCostDisplay" style="font-size: 1.4rem; color: #ffd966; font-weight: 700;">0 / 9</span>
+                    </div>
+                    <div id="goldenSynergyMsg" style="text-align: center; min-height: 2rem; margin-bottom: 0.5rem;"></div>
+                    <div id="deckGrid" class="card-preview-grid"></div>
+                    <div id="selectedOrderDisplay" style="display: flex; gap: 1rem; justify-content: center; margin: 1rem 0; min-height: 60px; flex-wrap: wrap;"></div>
+                    <div style="text-align: center; margin-top: 1rem;">
+                        <button id="btnReady" class="btn-gold" disabled>⚔️ 準備就緒</button>
+                    </div>
+                </div>
+
+                <!-- 對戰進行區 -->
+                <div id="battleArea" style="display: none;">
+                    <h3 style="text-align: center;">⚡ 對戰進行中</h3>
+                    <div class="battlefield">
+                        <div class="player-area">
+                            <h3>🌟 我方</h3>
+                            <div id="myBattleCards" class="battle-cards-row"></div>
+                            <div style="margin-top: 0.5rem; text-align: center;">本回合戰力：<span id="myRoundPower" class="power-number">0</span></div>
+                        </div>
+                        <div class="player-area">
+                            <h3>🌙 對手</h3>
+                            <div id="oppBattleCards" class="battle-cards-row"></div>
+                            <div style="margin-top: 0.5rem; text-align: center;">本回合戰力：<span id="oppRoundPower" class="power-number">0</span></div>
+                        </div>
+                    </div>
+                    <div id="battleLog" class="battle-log"></div>
+                    <div style="text-align: center; margin-top: 1rem;">
+                        <button id="btnNextRound" class="btn-gold" style="display: none;">下一回合 ⏩</button>
+                    </div>
+                </div>
+
+                <!-- 結算畫面 -->
+                <div id="resultArea" style="display: none; text-align: center; padding: 1rem;">
+                    <h2 id="resultTitle" style="font-size: 2.5rem; margin-bottom: 1rem;">✨ 勝利 ✨</h2>
+                    <div id="resultDetail" style="margin-bottom: 1.5rem; font-size: 1.1rem;"></div>
+                    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                        <button id="btnRematch" class="btn-gold">🔄 再來一局</button>
+                        <button id="btnLeaveAfterResult">🚪 離開房間</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 規則彈窗 -->
+    <div id="ruleModal" class="modal-overlay">
+        <div class="modal-content">
+            <h2>📜 星光卡牌對決 · 規則</h2>
+            <p><span class="highlight">✦ 基本規則：</span> 三戰兩勝，雙方挑選 3 張卡片依序出戰。每張卡有星級、Cost、屬性與職業。</p>
+            <p><span class="highlight">✦ Cost 上限 9：</span> 出戰 3 張卡總 Cost 不得超過 9。若總 Cost 未滿 9，每剩餘 1 點能量，該玩家所有出戰卡基礎戰力 +100（星光默契）。</p>
+            <p><span class="highlight">✦ 屬性相剋：</span> ☀️太陽 剋 🌙月亮，🌙月亮 剋 ⭐星辰，⭐星辰 剋 ☀️太陽。剋制方最終戰力額外 ×1.4。</p>
+            <p><span class="highlight">✦ 烘焙屋職業：</span><br>
+            🍰 甜點師：第 1 回合出戰時，戰力 +300。<br>
+            ☕ 沖泡師：若上一回合我方落敗，本回合戰力 +450。<br>
+            ✨ 看板娘：免疫對手的屬性相剋優勢（不會被對手剋制）。</p>
+            <p><span class="highlight">✦ 星級基礎戰力：</span> ★★★ 1300 / ★★★★ 1700 / ★★★★★ 2100。</p>
+            <p style="text-align: center; margin-top: 1.5rem;"><button id="btnCloseRule" class="btn-gold">關閉</button></p>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ==================== Supabase 設定 ====================
+            const SUPABASE_URL = 'https://ctvktyjtzbcjhtlqayeb.supabase.co';
+            const SUPABASE_ANON_KEY = 'sb_publishable_uiEFxx12VF0pEwapVjU88A_0DfMeH1P';
+            const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+            // ==================== 全局變數 ====================
+            let myNickname = '';
+            let opponentNickname = '';
+            let roomCode = '';
+            let isHost = false;
+            let channel = null;
+            let myCardsData = [];
+            let selectedCards = [];
+            let myBattleDeck = [];
+            let opponentBattleDeck = [];
+            let currentRound = 1;
+            let myWins = 0;
+            let oppWins = 0;
+            let battlePhase = 'selection';
+            let roundResults = [];
+            let iAmReady = false;
+            let opponentReady = false;
+            let myRoundPower = 0;
+            let oppRoundPower = 0;
+            let myLastRoundLost = false;
+            let oppLastRoundLost = false;
+            let pendingOpponentRoundData = null;
+            let roundCardsRevealed = false;
+            let opponentDeckIds = []; // 對手出戰卡牌編號陣列
+            let myDeckIds = [];       // 我方出戰卡牌編號陣列
+            let battleStarted = false;
+            let roundTimeout = null;
+
+            // 握手與重發機制
+            let joinRetryTimer = null;
+            let joinAcked = false;
+            let myRoundSent = false;
+            let roundRetryTimer = null;
+            let roundAcked = false;
+            let pendingRoundPayload = null;
+
+            // DOM 元素
+            const screenLoading = document.getElementById('screenLoading');
+            const screenLobby = document.getElementById('screenLobby');
+            const screenRoom = document.getElementById('screenRoom');
+            const displayRoomCode = document.getElementById('displayRoomCode');
+            const myNicknameDisplay = document.getElementById('myNicknameDisplay');
+            const opponentNicknameSpan = document.getElementById('opponentNickname');
+            const roomStatusMsg = document.getElementById('roomStatusMsg');
+            const deckGrid = document.getElementById('deckGrid');
+            const selectedOrderDisplay = document.getElementById('selectedOrderDisplay');
+            const totalCostDisplay = document.getElementById('totalCostDisplay');
+            const goldenSynergyMsg = document.getElementById('goldenSynergyMsg');
+            const btnReady = document.getElementById('btnReady');
+            const battleArea = document.getElementById('battleArea');
+            const resultArea = document.getElementById('resultArea');
+            const myBattleCardsDiv = document.getElementById('myBattleCards');
+            const oppBattleCardsDiv = document.getElementById('oppBattleCards');
+            const myRoundPowerSpan = document.getElementById('myRoundPower');
+            const oppRoundPowerSpan = document.getElementById('oppRoundPower');
+            const battleLogDiv = document.getElementById('battleLog');
+            const btnNextRound = document.getElementById('btnNextRound');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultDetail = document.getElementById('resultDetail');
+
+            let cardSeries = [];
+            let cardStatsMap = {};
+
+            function getDefaultStats(cardId) {
+                const idNum = parseInt(cardId, 10) || 1;
+                const stars = 3 + (idNum % 3);
+                const attrs = ['☀️', '🌙', '⭐'];
+                const attr = attrs[idNum % 3];
+                const jobs = ['🍰', '☕', '✨'];
+                const job = jobs[idNum % 3];
+                let basePower, cost;
+                if (stars === 3) { basePower = 1300; cost = 2; }
+                else if (stars === 4) { basePower = 1700; cost = 3; }
+                else { basePower = 2100; cost = 4; }
+                return { stars, attr, job, basePower, cost };
+            }
+
+            // ==================== 初始化 ====================
+            async function init() {
+                const unlockedJson = localStorage.getItem('starry_eve_unlocked_cards');
+                let unlockedIds = [];
+                if (unlockedJson) {
+                    try {
+                        const parsed = JSON.parse(unlockedJson);
+                        if (Array.isArray(parsed)) unlockedIds = parsed.map(String);
+                    } catch (e) { console.warn('解析卡簿失敗', e); }
+                }
+
+                if (unlockedIds.length < 3) {
+                    screenLoading.style.display = 'none';
+                    screenLobby.style.display = 'none';
+                    const container = document.getElementById('appContainer');
+                    container.innerHTML = `
+                        <div style="text-align: center; padding: 2rem;">
+                            <h2 style="color: #ffd966; margin-bottom: 1.5rem;">✦ 卡片不足 ✦</h2>
+                            <p style="font-size: 1.2rem; margin-bottom: 2rem; line-height: 1.8;">至少需收集 3 張店員角色卡才可參戰喔！<br>快回主網站點餐或兌換卡包吧 ✦</p>
+                            <a href="index.html" style="text-decoration: none;">
+                                <button class="btn-gold" style="font-size: 1.2rem; padding: 1rem 2rem;">🏠 返回星夕烘焙屋</button>
+                            </a>
+                        </div>
+                    `;
+                    return;
+                }
+
+                try {
+                    const { data, error } = await sb.from('site_settings').select('card_series, card_stats').eq('id', 1).single();
+                    if (error) throw error;
+                    if (data) {
+                        cardSeries = data.card_series || [];
+                        const stats = data.card_stats || {};
+                        for (const [id, s] of Object.entries(stats)) {
+                            const defaultStats = getDefaultStats(id);
+                            cardStatsMap[id] = {
+                                stars: s.stars ?? defaultStats.stars,
+                                attr: s.attr ?? defaultStats.attr,
+                                job: s.job ?? defaultStats.job,
+                            };
+                        }
+                    }
+                } catch (e) {
+                    console.warn('讀取 Supabase 設定失敗，使用預設值', e);
+                }
+
+                myCardsData = unlockedIds.map(id => {
+                    const stats = cardStatsMap[id] || getDefaultStats(id);
+                    const defaultStats = getDefaultStats(id);
+                    const stars = stats.stars ?? defaultStats.stars;
+                    const attr = stats.attr ?? defaultStats.attr;
+                    const job = stats.job ?? defaultStats.job;
+                    let basePower, cost;
+                    if (stars === 3) { basePower = 1300; cost = 2; }
+                    else if (stars === 4) { basePower = 1700; cost = 3; }
+                    else { basePower = 2100; cost = 4; }
+                    return {
+                        id: id,
+                        stars: stars,
+                        attr: attr,
+                        job: job,
+                        basePower: basePower,
+                        cost: cost,
+                        img: `cards/card_${id}.webp`,
+                    };
+                });
+
+                screenLoading.style.display = 'none';
+                screenLobby.style.display = 'block';
+            }
+
+            // ==================== UI 更新 ====================
+            function showRuleModal() {
+                document.getElementById('ruleModal').classList.add('active');
+            }
+            function hideRuleModal() {
+                document.getElementById('ruleModal').classList.remove('active');
+            }
+
+            function copyRoomCode() {
+                if (!roomCode) return;
+                navigator.clipboard.writeText(roomCode).then(() => {
+                    roomStatusMsg.textContent = '✅ 房號已複製！';
+                    setTimeout(() => { if (roomStatusMsg) roomStatusMsg.textContent = ''; }, 2000);
+                }).catch(() => {
+                    const el = document.createElement('textarea');
+                    el.value = roomCode;
+                    document.body.appendChild(el);
+                    el.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(el);
+                    roomStatusMsg.textContent = '✅ 房號已複製！';
+                    setTimeout(() => { if (roomStatusMsg) roomStatusMsg.textContent = ''; }, 2000);
+                });
+            }
+
+            function renderDeckGrid() {
+                deckGrid.innerHTML = '';
+                myCardsData.forEach(card => {
+                    const div = document.createElement('div');
+                    div.className = 'preview-card';
+                    if (selectedCards.includes(card.id)) {
+                        div.classList.add('selected');
+                    }
+                    div.dataset.cardId = card.id;
+                    div.innerHTML = `
+                        <img src="${card.img}" alt="card" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22%3E%3Crect fill=%22%231a1f2e%22 width=%22100%22 height=%22100%22/%3E%3Ctext x=%2250%22 y=%2255%22 fill=%22%23d4af37%22 font-size=%2224%22 text-anchor=%22middle%22%3E✦%3C/text%3E%3C/svg%3E'">
+                        <div class="card-name">${card.id}</div>
+                        <div class="card-stars">${'★'.repeat(card.stars)}</div>
+                        <div class="card-info">
+                            <span>${card.attr}</span>
+                            <span>${card.job}</span>
+                            <span>Cost ${card.cost}</span>
+                        </div>
+                    `;
+                    div.addEventListener('click', () => toggleCardSelection(card));
+                    deckGrid.appendChild(div);
+                });
+                updateSelectedOrderDisplay();
+            }
+
+            function toggleCardSelection(card) {
+                if (battlePhase !== 'selection' || iAmReady) return;
+
+                const idx = selectedCards.indexOf(card.id);
+                if (idx !== -1) {
+                    selectedCards.splice(idx, 1);
+                } else {
+                    if (selectedCards.length >= 3) {
+                        roomStatusMsg.textContent = '⚠️ 最多只能選擇 3 張卡片！';
+                        setTimeout(() => { if (roomStatusMsg) roomStatusMsg.textContent = ''; }, 1500);
+                        return;
+                    }
+                    selectedCards.push(card.id);
+                }
+                updateSelectedOrderDisplay();
+                renderDeckGrid();
+                updateReadyButtonState();
+                updateCostAndSynergy();
+                broadcastSelectionStatus();
+            }
+
+            function updateSelectedOrderDisplay() {
+                selectedOrderDisplay.innerHTML = '';
+                if (selectedCards.length === 0) {
+                    selectedOrderDisplay.innerHTML = '<span style="color: #a89f80;">尚未選擇卡片</span>';
+                    return;
+                }
+                selectedCards.forEach((id, index) => {
+                    const card = myCardsData.find(c => c.id === id);
+                    if (!card) return;
+                    const div = document.createElement('div');
+                    div.style.cssText = 'background: rgba(25,35,60,0.9); border: 1px solid #d4af37; border-radius: 12px; padding: 0.3rem 0.8rem; display: flex; align-items: center; gap: 0.5rem;';
+                    div.innerHTML = `
+                        <span style="color: #ffd966; font-weight: 700;">第${index+1}回合</span>
+                        <span>${card.attr}</span>
+                        <span style="color: #f5e6b0;">${card.id}</span>
+                        <span style="font-size: 0.8rem; color: #c9b88a;">Cost ${card.cost}</span>
+                    `;
+                    selectedOrderDisplay.appendChild(div);
+                });
+            }
+
+            function updateCostAndSynergy() {
+                let totalCost = 0;
+                selectedCards.forEach(id => {
+                    const card = myCardsData.find(c => c.id === id);
+                    if (card) totalCost += card.cost;
+                });
+                totalCostDisplay.textContent = `${totalCost} / 9`;
+                totalCostDisplay.style.color = totalCost > 9 ? '#ff6b6b' : '#ffd966';
+
+                const remaining = Math.max(0, 9 - totalCost);
+                const bonus = remaining * 100;
+                if (selectedCards.length === 3 && remaining > 0) {
+                    goldenSynergyMsg.innerHTML = `<span class="gold-badge">✨ 觸發星光默契：剩餘 ${remaining} 點能量，全隊基礎戰力 +${bonus}！</span>`;
+                } else if (selectedCards.length === 3 && remaining === 0) {
+                    goldenSynergyMsg.innerHTML = `<span style="color: #a89f80;">能量已滿載（Cost 9），無默契加成</span>`;
+                } else {
+                    goldenSynergyMsg.innerHTML = '';
+                }
+            }
+
+            function updateReadyButtonState() {
+                let totalCost = 0;
+                selectedCards.forEach(id => {
+                    const card = myCardsData.find(c => c.id === id);
+                    if (card) totalCost += card.cost;
+                });
+                const canReady = selectedCards.length === 3 && totalCost <= 9;
+                btnReady.disabled = !canReady || iAmReady;
+                if (iAmReady) {
+                    btnReady.textContent = '✅ 已準備';
+                } else {
+                    btnReady.textContent = '⚔️ 準備就緒';
+                }
+            }
+
+            function broadcastSelectionStatus() {
+                if (!channel) return;
+                channel.send({
+                    type: 'broadcast',
+                    event: 'selection_status',
+                    payload: {
+                        nickname: myNickname,
+                        count: selectedCards.length,
+                        ready: iAmReady
+                    }
+                });
+            }
+
+            function updateOpponentStatus() {
+                if (opponentNickname) {
+                    opponentNicknameSpan.textContent = opponentNickname + (opponentReady ? ' ✅已準備' : ' ⏳選牌中');
+                }
+            }
+
+            // ==================== 握手機制 ====================
+            function startJoinHandshake() {
+                if (joinRetryTimer) clearInterval(joinRetryTimer);
+                joinAcked = false;
+                sendJoinBroadcast();
+                joinRetryTimer = setInterval(() => {
+                    if (joinAcked) {
+                        clearInterval(joinRetryTimer);
+                        joinRetryTimer = null;
+                        return;
+                    }
+                    sendJoinBroadcast();
+                }, 1000);
+            }
+
+            function sendJoinBroadcast() {
+                if (!channel || !myNickname) return;
+                channel.send({
+                    type: 'broadcast',
+                    event: 'join',
+                    payload: { nickname: myNickname }
+                });
+            }
+
+            function stopJoinHandshake() {
+                if (joinRetryTimer) {
+                    clearInterval(joinRetryTimer);
+                    joinRetryTimer = null;
+                }
+                joinAcked = true;
+            }
+
+            // ==================== 建立/加入房間 ====================
+            function generateRoomCode() {
+                return Math.floor(1000 + Math.random() * 9000).toString();
+            }
+
+            async function createRoom() {
+                const nickname = document.getElementById('inputNickname').value.trim();
+                if (!nickname) {
+                    alert('請輸入暱稱！');
+                    return;
+                }
+                myNickname = nickname;
+                isHost = true;
+                roomCode = generateRoomCode();
+                displayRoomCode.textContent = roomCode;
+                myNicknameDisplay.textContent = myNickname;
+                opponentNickname = '';
+                opponentNicknameSpan.textContent = '等待中...';
+
+                subscribeToChannel(roomCode);
+
+                screenLobby.style.display = 'none';
+                screenRoom.style.display = 'block';
+                resetRoomState();
+                roomStatusMsg.textContent = '✨ 等待對手加入...';
+                renderDeckGrid();
+            }
+
+            function joinRoom() {
+                document.getElementById('joinRoomSection').style.display = 'block';
+            }
+
+            async function confirmJoin() {
+                const nickname = document.getElementById('inputNickname').value.trim();
+                if (!nickname) {
+                    alert('請輸入暱稱！');
+                    return;
+                }
+                const code = document.getElementById('inputRoomCode').value.trim();
+                if (!code || code.length !== 4) {
+                    alert('請輸入 4 碼房號！');
+                    return;
+                }
+                myNickname = nickname;
+                isHost = false;
+                roomCode = code;
+                displayRoomCode.textContent = roomCode;
+                myNicknameDisplay.textContent = myNickname;
+                opponentNickname = '';
+                opponentNicknameSpan.textContent = '等待中...';
+
+                subscribeToChannel(roomCode);
+
+                screenLobby.style.display = 'none';
+                screenRoom.style.display = 'block';
+                resetRoomState();
+                roomStatusMsg.textContent = '📡 正在連線至房主...';
+                renderDeckGrid();
+            }
+
+            function subscribeToChannel(code) {
+                if (channel) {
+                    sb.removeChannel(channel);
+                }
+                channel = sb.channel(`duel-${code}`, {
+                    config: { broadcast: { self: false } }
+                });
+
+                channel.on('broadcast', { event: 'join' }, (payload) => {
+                    const data = payload.payload;
+                    if (data.nickname !== myNickname) {
+                        opponentNickname = data.nickname;
+                        opponentNicknameSpan.textContent = opponentNickname;
+                        roomStatusMsg.textContent = '🎉 對手已加入！請雙方選擇卡片';
+                        updateOpponentStatus();
+                        channel.send({
+                            type: 'broadcast',
+                            event: 'welcome',
+                            payload: {
+                                nickname: myNickname,
+                                roomState: 'ready',
+                                opponentNickname: data.nickname
+                            }
+                        });
+                    }
+                });
+
+                channel.on('broadcast', { event: 'welcome' }, (payload) => {
+                    const data = payload.payload;
+                    if (data.nickname !== myNickname) {
+                        opponentNickname = data.nickname;
+                        opponentNicknameSpan.textContent = opponentNickname;
+                        roomStatusMsg.textContent = '✅ 已連線！請挑選 3 張出戰卡牌';
+                        updateOpponentStatus();
+                        stopJoinHandshake();
+                    }
+                });
+
+                channel.on('broadcast', { event: 'room_state' }, (payload) => {
+                    const data = payload.payload;
+                    if (data.nickname !== myNickname && !opponentNickname) {
+                        opponentNickname = data.nickname;
+                        opponentNicknameSpan.textContent = opponentNickname;
+                        roomStatusMsg.textContent = '✅ 已連線！請挑選 3 張出戰卡牌';
+                        updateOpponentStatus();
+                        stopJoinHandshake();
+                    }
+                });
+
+                // 收到 ready 廣播（含牌組）
+                channel.on('broadcast', { event: 'ready' }, (payload) => {
+                    const data = payload.payload;
+                    if (data.nickname !== myNickname) {
+                        opponentReady = true;
+                        if (data.deck && Array.isArray(data.deck) && data.deck.length === 3) {
+                            opponentDeckIds = data.deck;
+                            // 將卡號轉為完整卡片資料
+                            opponentBattleDeck = data.deck.map(id => {
+                                const card = myCardsData.find(c => c.id === id) || {
+                                    id: id,
+                                    stars: 3,
+                                    attr: '☀️',
+                                    job: '🍰',
+                                    basePower: 1300,
+                                    cost: 2,
+                                    img: `cards/card_${id}.webp`
+                                };
+                                return {
+                                    id: card.id,
+                                    stars: card.stars,
+                                    attr: card.attr,
+                                    job: card.job,
+                                    basePower: card.basePower,
+                                    cost: card.cost,
+                                    img: card.img,
+                                };
+                            });
+                        }
+                        updateOpponentStatus();
+                        checkBothReady();
+                    }
+                });
+
+                channel.on('broadcast', { event: 'unready' }, (payload) => {
+                    const data = payload.payload;
+                    if (data.nickname !== myNickname) {
+                        opponentReady = false;
+                        updateOpponentStatus();
+                    }
+                });
+
+                channel.on('broadcast', { event: 'round_data' }, (payload) => {
+                    const data = payload.payload;
+                    if (data.nickname !== myNickname) {
+                        opponentBattleDeck = data.cards;
+                        pendingOpponentRoundData = data;
+                        channel.send({
+                            type: 'broadcast',
+                            event: 'round_ack',
+                            payload: {
+                                nickname: myNickname,
+                                round: data.round
+                            }
+                        });
+                        if (roundCardsRevealed) {
+                            resolveRoundWithData();
+                        }
+                    }
+                });
+
+                channel.on('broadcast', { event: 'round_ack' }, (payload) => {
+                    const data = payload.payload;
+                    if (data.nickname !== myNickname) {
+                        if (data.round === currentRound) {
+                            roundAcked = true;
+                            if (roundRetryTimer) {
+                                clearInterval(roundRetryTimer);
+                                roundRetryTimer = null;
+                            }
+                        }
+                    }
+                });
+
+                channel.on('broadcast', { event: 'rematch_request' }, (payload) => {
+                    const data = payload.payload;
+                    if (data.nickname !== myNickname) {
+                        if (confirm('對手希望再來一局，是否同意？')) {
+                            resetForRematch();
+                            channel.send({
+                                type: 'broadcast',
+                                event: 'rematch_accept',
+                                payload: { nickname: myNickname }
+                            });
+                        }
+                    }
+                });
+
+                channel.on('broadcast', { event: 'rematch_accept' }, (payload) => {
+                    const data = payload.payload;
+                    if (data.nickname !== myNickname) {
+                        resetForRematch();
+                    }
+                });
+
+                channel.subscribe((status) => {
+                    if (status === 'SUBSCRIBED') {
+                        if (!isHost) {
+                            startJoinHandshake();
+                        }
+                    }
+                });
+            }
+
+            function resetRoomState() {
+                selectedCards = [];
+                myBattleDeck = [];
+                opponentBattleDeck = [];
+                opponentDeckIds = [];
+                myDeckIds = [];
+                currentRound = 1;
+                myWins = 0;
+                oppWins = 0;
+                battlePhase = 'selection';
+                iAmReady = false;
+                opponentReady = false;
+                myRoundPower = 0;
+                oppRoundPower = 0;
+                myLastRoundLost = false;
+                oppLastRoundLost = false;
+                roundResults = [];
+                pendingOpponentRoundData = null;
+                roundCardsRevealed = false;
+                battleStarted = false;
+                if (roundTimeout) { clearTimeout(roundTimeout); roundTimeout = null; }
+
+                joinAcked = false;
+                myRoundSent = false;
+                roundAcked = false;
+                if (joinRetryTimer) { clearInterval(joinRetryTimer); joinRetryTimer = null; }
+                if (roundRetryTimer) { clearInterval(roundRetryTimer); roundRetryTimer = null; }
+
+                btnReady.disabled = true;
+                btnReady.textContent = '⚔️ 準備就緒';
+                battleArea.style.display = 'none';
+                resultArea.style.display = 'none';
+                document.getElementById('deckSelectionArea').style.display = 'block';
+                document.getElementById('battleLog').innerHTML = '';
+                myBattleCardsDiv.innerHTML = '';
+                oppBattleCardsDiv.innerHTML = '';
+                myRoundPowerSpan.textContent = '0';
+                oppRoundPowerSpan.textContent = '0';
+                btnNextRound.style.display = 'none';
+                updateCostAndSynergy();
+                updateSelectedOrderDisplay();
+                updateReadyButtonState();
+            }
+
+            // ==================== 準備就緒流程 ====================
+            async function onReady() {
+                let totalCost = 0;
+                selectedCards.forEach(id => {
+                    const card = myCardsData.find(c => c.id === id);
+                    if (card) totalCost += card.cost;
+                });
+                if (selectedCards.length !== 3 || totalCost > 9) return;
+
+                iAmReady = true;
+                updateReadyButtonState();
+                updateOpponentStatus();
+
+                const remaining = Math.max(0, 9 - totalCost);
+                const bonus = remaining * 100;
+                myDeckIds = [...selectedCards];
+                myBattleDeck = selectedCards.map(id => {
+                    const card = myCardsData.find(c => c.id === id);
+                    return {
+                        id: card.id,
+                        stars: card.stars,
+                        attr: card.attr,
+                        job: card.job,
+                        basePower: card.basePower,
+                        cost: card.cost,
+                        bonusPower: bonus,
+                        finalBasePower: card.basePower + bonus,
+                        img: card.img,
+                    };
+                });
+
+                if (channel) {
+                    channel.send({
+                        type: 'broadcast',
+                        event: 'ready',
+                        payload: {
+                            nickname: myNickname,
+                            deck: myDeckIds
+                        }
+                    });
+                }
+
+                checkBothReady();
+            }
+
+            async function checkBothReady() {
+                // 必須雙方都準備且牌組資料齊全
+                if (iAmReady && opponentReady && myBattleDeck.length === 3 && opponentBattleDeck.length === 3) {
+                    if (battleStarted) return; // 避免重複啟動
+                    battleStarted = true;
+                    roomStatusMsg.textContent = '⚡ 雙方就緒！對戰開始！';
+                    startBattle();
+                }
+            }
+
+            // ==================== 對戰邏輯 ====================
+            function startBattle() {
+                battlePhase = 'battling';
+                document.getElementById('deckSelectionArea').style.display = 'none';
+                battleArea.style.display = 'block';
+                currentRound = 1;
+                myWins = 0;
+                oppWins = 0;
+                myLastRoundLost = false;
+                oppLastRoundLost = false;
+                roundResults = [];
+                roundCardsRevealed = false;
+                pendingOpponentRoundData = null;
+                myRoundSent = false;
+                roundAcked = false;
+
+                renderBattleCards();
+                // 自動依序執行 3 回合
+                runRoundSequence();
+            }
+
+            function renderBattleCards() {
+                myBattleCardsDiv.innerHTML = '';
+                myBattleDeck.forEach((card, idx) => {
+                    const div = document.createElement('div');
+                    div.className = 'battle-card-mini';
+                    div.id = `my-battle-card-${idx}`;
+                    div.innerHTML = `
+                        <img src="${card.img}" alt="card" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2290%22 height=%2290%22%3E%3Crect fill=%22%231a1f2e%22 width=%2290%22 height=%2290%22/%3E%3Ctext x=%2245%22 y=%2255%22 fill=%22%23d4af37%22 font-size=%2224%22 text-anchor=%22middle%22%3E✦%3C/text%3E%3C/svg%3E'">
+                        <div style="font-size:0.7rem; color:#c9b88a;">第${idx+1}回合</div>
+                    `;
+                    myBattleCardsDiv.appendChild(div);
+                });
+                oppBattleCardsDiv.innerHTML = '';
+                for (let i = 0; i < 3; i++) {
+                    const div = document.createElement('div');
+                    div.className = 'battle-card-mini';
+                    div.id = `opp-battle-card-${i}`;
+                    div.innerHTML = `
+                        <div style="width:100%; height:90px; background: rgba(30,40,60,0.8); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #d4af37; font-size: 1.5rem;">?</div>
+                        <div style="font-size:0.7rem; color:#c9b88a;">第${i+1}回合</div>
+                    `;
+                    oppBattleCardsDiv.appendChild(div);
+                }
+            }
+
+            // 自動回合序列
+            async function runRoundSequence() {
+                for (let round = 1; round <= 3; round++) {
+                    if (myWins >= 2 || oppWins >= 2) break; // 提前結束
+                    currentRound = round;
+                    await executeRound(round);
+                    if (round < 3 && myWins < 2 && oppWins < 2) {
+                        // 等待 2.5 秒再進入下一回合
+                        await new Promise(resolve => { roundTimeout = setTimeout(resolve, 2500); });
+                    }
+                }
+                // 所有回合結束，顯示結算
+                endBattle();
+            }
+
+            function executeRound(round) {
+                return new Promise((resolve) => {
+                    // 更新高亮
+                    updateBattleCardHighlight(round);
+                    // 顯示雙方本回合戰力為 0
+                    myRoundPowerSpan.textContent = '0';
+                    oppRoundPowerSpan.textContent = '0';
+
+                    // 準備本回合資料
+                    const myCard = myBattleDeck[round - 1];
+                    const oppCard = opponentBattleDeck[round - 1];
+
+                    if (!myCard || !oppCard) {
+                        console.error('卡片資料缺失', { myCard, oppCard, round });
+                        resolve();
+                        return;
+                    }
+
+                    // 翻開雙方卡片（顯示圖片）
+                    revealBattleCard('my', round - 1, myCard);
+                    revealBattleCard('opp', round - 1, oppCard);
+
+                    // 計算戰力
+                    const { myPower, oppPower, winner } = calculatePowers(myCard, oppCard, round);
+
+                    // 更新戰力顯示
+                    myRoundPowerSpan.textContent = myPower;
+                    oppRoundPowerSpan.textContent = oppPower;
+
+                    // 更新勝負
+                    if (winner === 'my') {
+                        myWins++;
+                        myLastRoundLost = false;
+                        oppLastRoundLost = true;
+                    } else if (winner === 'opp') {
+                        oppWins++;
+                        myLastRoundLost = true;
+                        oppLastRoundLost = false;
+                    } else {
+                        myLastRoundLost = false;
+                        oppLastRoundLost = false;
+                    }
+
+                    // 戰報
+                    const logMsg = `第${round}回合：我方 ${myCard.id} (${myPower}) vs 對手 ${oppCard.id} (${oppPower}) → ${winner === 'my' ? '我方勝' : winner === 'opp' ? '對手勝' : '平手'}`;
+                    battleLogDiv.innerHTML += `<div>${logMsg}</div>`;
+                    battleLogDiv.scrollTop = battleLogDiv.scrollHeight;
+
+                    resolve();
+                });
+            }
+
+            function revealBattleCard(side, index, card) {
+                const el = document.getElementById(`${side}-battle-card-${index}`);
+                if (el) {
+                    el.innerHTML = `
+                        <img src="${card.img}" alt="card" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2290%22 height=%2290%22%3E%3Crect fill=%22%231a1f2e%22 width=%2290%22 height=%2290%22/%3E%3Ctext x=%2245%22 y=%2255%22 fill=%22%23d4af37%22 font-size=%2224%22 text-anchor=%22middle%22%3E✦%3C/text%3E%3C/svg%3E'">
+                        <div style="font-size:0.7rem; color:#c9b88a;">第${index+1}回合</div>
+                    `;
+                }
+            }
+
+            function updateBattleCardHighlight(round) {
+                for (let i = 0; i < 3; i++) {
+                    const myEl = document.getElementById(`my-battle-card-${i}`);
+                    const oppEl = document.getElementById(`opp-battle-card-${i}`);
+                    if (myEl) {
+                        myEl.style.border = (i === round - 1) ? '2px solid #ffd966' : '1px solid #d4af37';
+                        myEl.style.boxShadow = (i === round - 1) ? '0 0 20px #ffd966' : 'none';
+                    }
+                    if (oppEl) {
+                        oppEl.style.border = (i === round - 1) ? '2px solid #ffd966' : '1px solid #d4af37';
+                        oppEl.style.boxShadow = (i === round - 1) ? '0 0 20px #ffd966' : 'none';
+                    }
+                }
+            }
+
+            function calculatePowers(myCard, oppCard, round) {
+                // 安全防呆
+                if (!myCard || !oppCard) {
+                    console.error('calculatePowers 缺少卡片', { myCard, oppCard });
+                    return { myPower: 0, oppPower: 0, winner: 'draw' };
+                }
+
+                let myPower = myCard.finalBasePower || myCard.basePower || 0;
+                let oppPower = oppCard.finalBasePower || oppCard.basePower || 0;
+
+                let myJobBonus = 0;
+                let oppJobBonus = 0;
+
+                // 甜點師：第 1 回合
+                if (myCard.job === '🍰' && round === 1) myJobBonus += 300;
+                if (oppCard.job === '🍰' && round === 1) oppJobBonus += 300;
+
+                // 沖泡師：若上一回合我方落敗
+                if (myCard.job === '☕' && myLastRoundLost) myJobBonus += 450;
+                if (oppCard.job === '☕' && oppLastRoundLost) oppJobBonus += 450;
+
+                myPower += myJobBonus;
+                oppPower += oppJobBonus;
+
+                // 屬性相剋（看板娘免疫）
+                let myAttrMultiplier = 1;
+                let oppAttrMultiplier = 1;
+
+                const myAttr = myCard.attr;
+                const oppAttr = oppCard.attr;
+
+                const attrBeats = { '☀️': '🌙', '🌙': '⭐', '⭐': '☀️' };
+
+                if (attrBeats[myAttr] === oppAttr && oppCard.job !== '✨') {
+                    myAttrMultiplier = 1.4;
+                }
+                if (attrBeats[oppAttr] === myAttr && myCard.job !== '✨') {
+                    oppAttrMultiplier = 1.4;
+                }
+
+                myPower = Math.floor(myPower * myAttrMultiplier);
+                oppPower = Math.floor(oppPower * oppAttrMultiplier);
+
+                let winner = 'draw';
+                if (myPower > oppPower) winner = 'my';
+                else if (oppPower > myPower) winner = 'opp';
+
+                return { myPower, oppPower, winner };
+            }
+
+            function endBattle() {
+                battlePhase = 'result';
+                btnNextRound.style.display = 'none';
+                resultArea.style.display = 'block';
+
+                let resultText = '';
+                let detailText = '';
+                if (myWins > oppWins) {
+                    resultText = '✨ 勝利 ✨';
+                    detailText = `恭喜 ${myNickname} 獲得勝利！<br>我方 ${myWins} : ${oppWins} 對手`;
+                } else if (oppWins > myWins) {
+                    resultText = '💫 惜敗 💫';
+                    detailText = `對手 ${opponentNickname} 獲勝<br>我方 ${myWins} : ${oppWins} 對手`;
+                } else {
+                    resultText = '🌌 平手 🌌';
+                    detailText = `雙方勢均力敵！<br>${myWins} : ${oppWins}`;
+                }
+                resultTitle.textContent = resultText;
+                resultDetail.innerHTML = detailText;
+            }
+
+            // ==================== 再來一局 ====================
+            function requestRematch() {
+                if (channel) {
+                    channel.send({
+                        type: 'broadcast',
+                        event: 'rematch_request',
+                        payload: { nickname: myNickname }
+                    });
+                }
+                alert('已送出再來一局邀請，等待對手同意...');
+            }
+
+            function resetForRematch() {
+                resetRoomState();
+                battlePhase = 'selection';
+                iAmReady = false;
+                opponentReady = false;
+                battleStarted = false;
+                roomStatusMsg.textContent = '🔄 重新開始！請雙方選擇卡片';
+                renderDeckGrid();
+                updateReadyButtonState();
+                if (channel) {
+                    channel.send({
+                        type: 'broadcast',
+                        event: 'unready',
+                        payload: { nickname: myNickname }
+                    });
+                }
+            }
+
+            // ==================== 事件綁定 ====================
+            function bindEvents() {
+                document.getElementById('btnCreateRoom').addEventListener('click', createRoom);
+                document.getElementById('btnJoinRoom').addEventListener('click', joinRoom);
+                document.getElementById('btnConfirmJoin').addEventListener('click', confirmJoin);
+                document.getElementById('btnCopyRoom').addEventListener('click', copyRoomCode);
+                btnReady.addEventListener('click', onReady);
+                document.getElementById('btnRematch').addEventListener('click', requestRematch);
+                document.getElementById('btnLeaveRoom').addEventListener('click', leaveRoom);
+                document.getElementById('btnLeaveAfterResult').addEventListener('click', leaveRoom);
+                document.getElementById('btnRuleModalLobby').addEventListener('click', showRuleModal);
+                document.getElementById('btnRuleModalRoom').addEventListener('click', showRuleModal);
+                document.getElementById('btnCloseRule').addEventListener('click', hideRuleModal);
+
+                document.getElementById('ruleModal').addEventListener('click', (e) => {
+                    if (e.target === document.getElementById('ruleModal')) hideRuleModal();
+                });
+            }
+
+            function leaveRoom() {
+                if (channel) {
+                    sb.removeChannel(channel);
+                    channel = null;
+                }
+                if (joinRetryTimer) { clearInterval(joinRetryTimer); joinRetryTimer = null; }
+                if (roundRetryTimer) { clearInterval(roundRetryTimer); roundRetryTimer = null; }
+                if (roundTimeout) { clearTimeout(roundTimeout); roundTimeout = null; }
+
+                screenRoom.style.display = 'none';
+                screenLobby.style.display = 'block';
+                resetRoomState();
+                opponentNickname = '';
+                opponentNicknameSpan.textContent = '等待中...';
+                roomStatusMsg.textContent = '';
+                document.getElementById('joinRoomSection').style.display = 'none';
+            }
+
+            // ==================== 啟動 ====================
+            window.addEventListener('load', () => {
+                init();
+                bindEvents();
+            });
+
+        })();
+    </script>
+</body>
+</html>
