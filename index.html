@@ -3498,7 +3498,7 @@ document.getElementById("redeemConfirmBtn").onclick = async ()=>{
     const giftMatch = code.match(/^GIFT-(\d+)-[A-Z0-9]+$/);
     if(giftMatch){
       const giftNum = Number(giftMatch[1]);
-      if(giftNum >= 1
+      if(giftNum >= 1){
         currentRedeemGiftCardNum = giftNum;
         closeModal("redeemModal");
         // 直接顯示神祕卡包封套，不經系列選擇
