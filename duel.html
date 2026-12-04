@@ -1755,7 +1755,7 @@
                 endBattle();
             }
 
-            // 從房主計算結果播放單一回合（雙方共用，含平手處理）
+                        // 從房主計算結果播放單一回合（雙方共用，含平手處理）
             function executeRoundFromResult(roundData) {
                 return new Promise((resolve) => {
                     const round = roundData.round;
@@ -1770,7 +1770,15 @@
                     const oppPower = myIsHost ? roundData.joinPower : roundData.hostPower;
                     const myTags = myIsHost ? roundData.hostTags : roundData.joinTags;
                     const oppTags = myIsHost ? roundData.joinTags : roundData.hostTags;
-                    const winner = roundData.winner === 'host' ? (myIsHost ? 'my' : 'opp') : (myIsHost ? 'opp' : 'my');
+                    
+                    // ===== 修正：正確處理平手 =====
+                    let winner = 'draw';
+                    if (roundData.winner === 'host') {
+                        winner = myIsHost ? 'my' : 'opp';
+                    } else if (roundData.winner === 'join') {
+                        winner = myIsHost ? 'opp' : 'my';
+                    }
+                    // 若 roundData.winner === 'draw'，winner 保持為 'draw'
 
                     // 顯示大圖（下方職業中文）
                     stageMyImg.src = myCard.img;
