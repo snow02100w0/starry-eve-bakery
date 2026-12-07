@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>星夕烘焙屋 · 艾歐澤亞甜點大富翁</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- Supabase JS -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    /* 全域變數與重置 */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    :root {
+      --midnight: #0f1424;
+      --gold-light: #e6c87a;
+      --gold: #c9a84c;
+      --gold-dark: #8b6f2e;
+      --glass-bg: rgba(255, 255, 255, 0.06);
+      --glass-border: rgba(230, 200, 122, 0.35);
+      --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+      --text-glow: 0 0 12px rgba(230, 200, 122, 0.3);
+    }
+
+    body {
+      background: var(--midnight);
+      background-image:
+        radial-gradient(1px 1px at 20% 30%, rgba(255, 245, 200, 0.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 80% 10%, rgba(255, 245, 200, 0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 40% 70%, rgba(255, 245, 200, 0.4) 0%, transparent 100%),
+        radial-gradient(1px 1px at 65% 85%, rgba(255, 245, 200, 0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 10% 90%, rgba(255, 245, 200, 0.4) 0%, transparent 100%),
+        radial-gradient(2px 2px at 90% 50%, rgba(230, 200, 122, 0.3) 0%, transparent 100%),
+        radial-gradient(1px 1px at 50% 20%, rgba(200, 220, 255, 0.4) 0%, transparent 100%);
+      background-size: 100% 100%;
+      font-family: 'Zen Maru Gothic', 'Noto Serif TC', sans-serif;
+      color: #e8e0d0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* 裝飾性雕花邊框 */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 8px;
+      border: 1px solid var(--gold-dark);
+      border-radius: 24px;
+      pointer-events: none;
+      z-index: 0;
+      box-shadow: inset 0 0 40px rgba(201, 168, 76, 0.1), 0 0 40px rgba(201, 168, 76, 0.1);
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 14px;
+      border: 1px solid rgba(230, 200, 122, 0.25);
+      border-radius: 20px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* 主容器 */
+    .game-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1100px;
+      height: 100%;
+      max-height: 95vh;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+    }
+
+    /* 頂部玩家資訊列 */
+    .players-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      min-height: 48px;
+    }
+
+    .player-chip {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 40px;
+      padding: 4px 14px 4px 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      transition: all 0.3s ease;
+      box-shadow: var(--glass-shadow);
+      white-space: nowrap;
+      position: relative;
+    }
+
+    .player-chip.active {
+      border-color: var(--gold-light);
+      box-shadow: 0 0 16px rgba(230, 200, 122, 0.35), var(--glass-shadow);
+      background: rgba(230, 200, 122, 0.1);
+    }
+
+    .player-chip.bankrupt {
+      opacity: 0.45;
+      filter: grayscale(0.8);
+    }
+
+    .player-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      background: rgba(230, 200, 122, 0.2);
+      border: 1px solid var(--gold);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .player-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .player-name {
+      font-weight: 700;
+      color: var(--gold-light);
+      font-size: 0.75rem;
+    }
+
+    .player-gil {
+      font-size: 0.75rem;
+      color: #f0e6c8;
+      font-weight: 500;
+    }
+
+    .player-gil .gold-icon {
+      font-size: 0.7rem;
+    }
+
+    /* 主棋盤區域 */
+    .board-section {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      position: relative;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-template-rows: repeat(7, 1fr);
+      gap: 2px;
+      width: min(78vh, 100%);
+      height: min(78vh, 100%);
+      aspect-ratio: 1;
+      max-width: 100%;
+      max-height: 100%;
+      position: relative;
+      padding: 4px;
+      background: rgba(15, 20, 36, 0.6);
+      border-radius: 16px;
+      border: 1px solid rgba(201, 168, 76, 0.25);
+      box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .tile {
+      background: var(--glass-bg);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: 1px solid rgba(230, 200, 122, 0.18);
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.5rem;
+      text-align: center;
+      padding: 1px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.2s ease;
+      cursor: default;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    /* 地產顏色邊框 */
+    .tile[data-property="true"] {
+      border-width: 2px;
+      border-style: solid;
+    }
+
+    .tile .tile-label {
+      font-size: 0.45rem;
+      line-height: 1.1;
+      font-weight: 500;
+      color: #d8d0c0;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      max-width: 100%;
+      padding: 0 1px;
+    }
+
+    .tile .tile-icon {
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+
+    .tile .tile-price {
+      font-size: 0.4rem;
+      color: var(--gold-light);
+      font-weight: 700;
+    }
+
+    .tile .tile-stars {
+      font-size: 0.4rem;
+      color: #ffd966;
+      letter-spacing: 1px;
+      line-height: 1;
+    }
+
+    /* 棋子容器 */
+    .tile .tokens {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 1px;
+      padding: 0 1px;
+      pointer-events: none;
+      min-height: 0;
+    }
+
+    .token {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    /* 中央舞台 */
+    .center-stage {
+      grid-column: 2 / 7;
+      grid-row: 2 / 7;
+      background: rgba(15, 20, 36, 0.7);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(230, 200, 122, 0.3);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      gap: 4px;
+      box-shadow: inset 0 0 40px rgba(201, 168, 76, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .center-stage .stage-title {
+      font-family: 'Noto Serif TC', serif;
+      font-size: clamp(0.7rem, 1.5vw, 1rem);
+      font-weight: 700;
+      color: var(--gold-light);
+      text-shadow: var(--text-glow);
+      letter-spacing: 2px;
+      text-align: center;
+    }
+
+    .dice-display {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1;
+      filter: drop-shadow(0 0 12px rgba(230, 200, 122, 0.4));
+      transition: transform 0.15s ease;
+      cursor: pointer;
+    }
+
+    .dice-display.rolling {
+      animation: diceShake 0.4s ease-in-out;
+    }
+
+    @keyframes diceShake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-15deg) scale(1.15); }
+      50% { transform: rotate(10deg) scale(0.95); }
+      75% { transform: rotate(-8deg) scale(1.1); }
+    }
+
+    .roll-btn {
+      background: linear-gradient(135deg, var(--gold-dark), var(--gold), var(--gold-light));
+      border: none;
+      border-radius: 30px;
+      padding: 6px 18px;
+      font-family: 'Noto Serif TC', serif;
+      font-size: clamp(0.6rem, 1.2vw, 0.85rem);
+      font-weight: 700;
+      color: #1a1208;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(201, 168, 76, 0.35);
+      transition: all 0.2s ease;
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+
+    .roll-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px rgba(230, 200, 122, 0.5);
+    }
+
+    .roll-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .log-area {
+      width: 100%;
+      flex: 1;
+      overflow-y: auto;
+      font-size: clamp(0.45rem, 0.9vw, 0.65rem);
+      color: #c8c0b0;
+      text-align: center;
+      padding: 2px 4px;
+      line-height: 1.35;
+      max-height: 60px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--gold-dark) transparent;
+    }
+
+    .log-area::-webkit-scrollbar {
+      width: 3px;
+    }
+    .log-area::-webkit-scrollbar-thumb {
+      background: var(--gold-dark);
+      border-radius: 3px;
+    }
+
+    .log-entry {
+      padding: 1px 0;
+      border-bottom: 1px solid rgba(230, 200, 122, 0.06);
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 互動彈窗 */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      padding: 16px;
+    }
+
+    .modal-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      background: rgba(20, 26, 46, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--gold);
+      border-radius: 20px;
+      padding: 20px 24px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6), inset 0 0 30px rgba(201, 168, 76, 0.06);
+      text-align: center;
+      transform: scale(0.9);
+      transition: transform 0.3s ease;
+    }
+
+    .modal-overlay.show .modal-card {
+      transform: scale(1);
+    }
+
+    .modal-card h3 {
+      font-family: 'Noto Serif TC', serif;
+      color: var(--gold-light);
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+      text-shadow: var(--text-glow);
+    }
+
+    .modal-card p {
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: #d8d0c0;
+      margin-bottom: 16px;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .modal-btn {
+      background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+      border: none;
+      border-radius: 30px;
+      padding: 8px 20px;
+      font-family: 'Noto Serif TC', serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #1a1208;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 12px rgba(201, 168, 76, 0.3);
+    }
+
+    .modal-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 20px rgba(230, 200, 122, 0.5);
+    }
+
+    .modal-btn.secondary {
+      background: transparent;
+      border: 1px solid var(--gold-dark);
+      color: var(--gold-light);
+    }
+
+    .modal-btn.secondary:hover {
+      background: rgba(201, 168, 76, 0.1);
+    }
+
+    /* 命運卡圖片 */
+    .card-image {
+      width: 120px;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 2px solid var(--gold);
+      margin: 0 auto 12px;
+      display: block;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+      background: #1a1f30;
+    }
+
+    /* 底部控制列 */
+    .bottom-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      align-items: center;
+      padding: 4px 0;
+    }
+
+    .ai-btn, .leave-btn {
+      background: var(--glass-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--glass-border);
+      border-radius: 30px;
+      padding: 4px 14px;
+      font-family: 'Zen Maru Gothic', sans-serif;
+      font-size: 0.7rem;
+      color: var(--gold-light);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: var(--glass-shadow);
+    }
+
+    .ai-btn:hover, .leave-btn:hover {
+      background: rgba(230, 200, 122, 0.12);
+      border-color: var(--gold);
+    }
+
+    /* 連線狀態 */
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #e05555;
+      display: inline-block;
+      margin-right: 4px;
+    }
+    .status-dot.online {
+      background: #55e088;
+      box-shadow: 0 0 6px #55e088;
+    }
+
+    /* 響應式調整 */
+    @media (max-width: 600px) {
+      .game-wrapper { padding: 6px; gap: 4px; }
+      .board { gap: 1px; padding: 2px; border-radius: 10px; }
+      .tile .tile-label { font-size: 0.38rem; }
+      .tile .tile-icon { font-size: 0.7rem; }
+      .tile .tile-price { font-size: 0.32rem; }
+      .tile .tile-stars { font-size: 0.32rem; }
+      .token { width: 11px; height: 11px; font-size: 0.4rem; }
+      .player-chip { padding: 2px 8px 2px 4px; font-size: 0.65rem; gap: 4px; }
+      .player-avatar { width: 22px; height: 22px; font-size: 0.75rem; }
+      .center-stage { padding: 4px; gap: 2px; }
+      .roll-btn { padding: 4px 12px; font-size: 0.55rem; }
+      .log-area { max-height: 40px; font-size: 0.4rem; }
+      .modal-card { padding: 16px; }
+    }
+
+    @media (min-width: 900px) {
+      .tile .tile-label { font-size: 0.6rem; }
+      .tile .tile-icon { font-size: 1.1rem; }
+      .tile .tile-price { font-size: 0.5rem; }
+      .tile .tile-stars { font-size: 0.5rem; }
+      .token { width: 18px; height: 18px; font-size: 0.65rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-wrapper">
+    <!-- 頂部玩家資金列 -->
+    <div class="players-bar" id="playersBar"></div>
+
+    <!-- 棋盤 -->
+    <div class="board-section">
+      <div class="board" id="board"></div>
+    </div>
+
+    <!-- 底部控制 -->
+    <div class="bottom-bar">
+      <button class="ai-btn" id="addAiBtn">🤖 補充 AI 店員</button>
+      <button class="ai-btn" id="rulesBtn">📜 規則說明</button>
+      <button class="leave-btn" id="leaveBtn">🏠 返回星夕烘焙屋</button>
+      <span style="font-size:0.6rem;color:#8a8070;margin-left:4px;">
+        <span class="status-dot" id="statusDot"></span>連線中
+      </span>
+    </div>
+  </div>
+
+  <!-- 通用彈窗 -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+
+  <script>
+    // ============================================================
+    // 1. Supabase 連線設定
+    // ============================================================
+    const SUPABASE_URL = 'https://ctvktyjtzbcjhtlqayeb.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_uiEFxx12VF0pEwapVjU88A_0DfMeH1P';
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // ============================================================
+    // 2. 遊戲常數與狀態
+    // ============================================================
+    const ROOM_ID = new URLSearchParams(window.location.search).get('room') || 
+                   Math.floor(1000 + Math.random() * 9000).toString();
+    const CHANNEL_NAME = `monopoly-${ROOM_ID}`;
+
+    // 棋盤格定義 (24格)
+    // type: start, property, fate, rest, tax, sleep
+    // colorGroup: 用於地產顏色
+    const TILES = [
+      // 0
+      { type: 'start', name: '星夕烘焙屋總店', icon: '🏠', desc: '經過或停留領取 +2,000 Gil' },
+      // 1
+      { type: 'property', name: '海霧村海灘', icon: '🏖️', color: '#4a9eff', price: 1200, rentBase: 200, group: '海霧' },
+      // 2
+      { type: 'fate', name: '星夕命運卡', icon: '🎴', desc: '抽取命運卡' },
+      // 3
+      { type: 'property', name: '利姆薩碼頭', icon: '⚓', color: '#4a9eff', price: 1400, rentBase: 250, group: '海霧' },
+      // 4
+      { type: 'rest', name: '午茶小憩', icon: '☕', desc: '免費休息' },
+      // 5
+      { type: 'property', name: '格里達尼亞茶屋', icon: '🌿', color: '#55cc88', price: 1600, rentBase: 300, group: '森都' },
+      // 6
+      { type: 'property', name: '烏爾達哈金庫街', icon: '💰', color: '#ffcc44', price: 1800, rentBase: 350, group: '沙都' },
+      // 7
+      { type: 'fate', name: '星夕命運卡', icon: '🎴', desc: '抽取命運卡' },
+      // 8
+      { type: 'property', name: '伊修加德雪景館', icon: '❄️', color: '#aaddff', price: 2000, rentBase: 400, group: '雪都' },
+      // 9
+      { type: 'property', name: '薩雷安甜點學院', icon: '📚', color: '#cc88ff', price: 2200, rentBase: 450, group: '魔法' },
+      // 10
+      { type: 'rest', name: '午茶小憩', icon: '☕', desc: '免費休息' },
+      // 11
+      { type: 'property', name: '海霧村燈塔', icon: '🗼', color: '#4a9eff', price: 1500, rentBase: 280, group: '海霧' },
+      // 12
+      { type: 'fate', name: '星夕命運卡', icon: '🎴', desc: '抽取命運卡' },
+      // 13
+      { type: 'property', name: '格里達尼亞花園', icon: '🌸', color: '#55cc88', price: 1700, rentBase: 320, group: '森都' },
+      // 14
+      { type: 'tax', name: '甜點稅務局', icon: '🍰', desc: '繳納 800 Gil' },
+      // 15
+      { type: 'property', name: '烏爾達哈市集', icon: '🏺', color: '#ffcc44', price: 1900, rentBase: 380, group: '沙都' },
+      // 16
+      { type: 'fate', name: '星夕命運卡', icon: '🎴', desc: '抽取命運卡' },
+      // 17
+      { type: 'property', name: '伊修加德教堂', icon: '⛪', color: '#aaddff', price: 2100, rentBase: 420, group: '雪都' },
+      // 18
+      { type: 'sleep', name: '偷懶打瞌睡區', icon: '💤', desc: '暫停 1 回合或付 500 Gil 買咖啡' },
+      // 19
+      { type: 'property', name: '薩雷安圖書館', icon: '📖', color: '#cc88ff', price: 2300, rentBase: 480, group: '魔法' },
+      // 20
+      { type: 'fate', name: '星夕命運卡', icon: '🎴', desc: '抽取命運卡' },
+      // 21
+      { type: 'property', name: '海霧村燈塔', icon: '🗼', color: '#4a9eff', price: 1500, rentBase: 280, group: '海霧' },
+      // 22
+      { type: 'property', name: '格里達尼亞茶屋', icon: '🌿', color: '#55cc88', price: 1600, rentBase: 300, group: '森都' },
+      // 23
+      { type: 'property', name: '烏爾達哈金庫街', icon: '💰', color: '#ffcc44', price: 1800, rentBase: 350, group: '沙都' },
+    ];
+
+    // 命運卡事件
+    const FATE_CARDS = [
+      { text: '🍰 甜點試吃大會！獲得 500 Gil', effect: 'gain', amount: 500 },
+      { text: '🎂 蛋糕烤焦了，賠償 300 Gil', effect: 'lose', amount: 300 },
+      { text: '🌟 幸運星降臨！獲得 1,000 Gil', effect: 'gain', amount: 1000 },
+      { text: '☕ 請全桌喝咖啡，支付 200 Gil/人', effect: 'payAll', amount: 200 },
+      { text: '📦 發現倉庫存貨，獲得 800 Gil', effect: 'gain', amount: 800 },
+      { text: '🐱 店貓打翻奶油，損失 400 Gil', effect: 'lose', amount: 400 },
+      { text: '🎁 收到客人小費，獲得 600 Gil', effect: 'gain', amount: 600 },
+      { text: '🔥 烤箱故障，維修費 700 Gil', effect: 'lose', amount: 700 },
+      { text: '✨ 星光加持！直接前進 3 格', effect: 'move', amount: 3 },
+      { text: '💫 時空扭曲！後退 2 格', effect: 'move', amount: -2 },
+      { text: '🏆 獲得甜點大賽獎金 1,500 Gil', effect: 'gain', amount: 1500 },
+      { text: '💸 繳交公會會費 500 Gil', effect: 'lose', amount: 500 },
+    ];
+
+    // 玩家顏色
+    const PLAYER_COLORS = ['#ff6b6b', '#4ecdc4', '#ffe66d', '#a06bff'];
+    const PLAYER_EMOJIS = ['🍓', '🍵', '🍋', '🍇'];
+
+    // 遊戲狀態
+    let gameState = {
+      players: [],       // { id, name, color, emoji, position, gil, properties: [], bankrupt: false, skipTurn: false, isAI: false }
+      currentTurnIndex: 0,
+      round: 0,
+      maxRounds: 20,
+      started: false,
+      rolling: false,
+      pendingAction: null, // { type, tileIndex, playerId }
+      log: [],
+    };
+
+    // 本地玩家 ID
+    let myId = null;
+    let isHost = false;
+    let channel = null;
+    let aiCounter = 0;
+
+    // ============================================================
+    // 3. 音效（Web Audio API）
+    // ============================================================
+    let audioCtx = null;
+    function initAudio() {
+      if (!audioCtx) {
+        try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playTone(freq, duration, type = 'sine', volume = 0.15) {
+      if (!audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch(e) {}
+    }
+
+    function playDiceSound() {
+      initAudio();
+      for (let i = 0; i < 4; i++) {
+        setTimeout(() => {
+          playTone(400 + Math.random() * 300, 0.06, 'square', 0.08);
+        }, i * 60);
+      }
+    }
+
+    function playStepSound() {
+      initAudio();
+      playTone(600 + Math.random() * 200, 0.05, 'triangle', 0.1);
+    }
+
+    function playCoinSound() {
+      initAudio();
+      playTone(1200, 0.08, 'sine', 0.12);
+      setTimeout(() => playTone(1600, 0.1, 'sine', 0.1), 80);
+    }
+
+    function playCardSound() {
+      initAudio();
+      playTone(800, 0.1, 'sine', 0.1);
+      setTimeout(() => playTone(1000, 0.12, 'sine', 0.1), 100);
+    }
+
+    function playBankruptSound() {
+      initAudio();
+      playTone(300, 0.3, 'sawtooth', 0.15);
+      setTimeout(() => playTone(200, 0.4, 'sawtooth', 0.12), 200);
+    }
+
+    // ============================================================
+    // 4. 初始化連線
+    // ============================================================
+    function initConnection() {
+      myId = crypto.randomUUID ? crypto.randomUUID() : 'player-' + Date.now();
+      
+      channel = sb.channel(CHANNEL_NAME, {
+        config: { broadcast: { self: false } }
+      });
+
+      channel
+        .on('broadcast', { event: 'game-sync' }, (payload) => {
+          // 收到同步狀態
+          if (payload.payload && payload.payload.state) {
+            applyGameState(payload.payload.state);
+          }
+        })
+        .on('broadcast', { event: 'player-join' }, (payload) => {
+          addLog(`🌟 ${payload.payload.name} 加入了遊戲`);
+        })
+        .on('broadcast', { event: 'action' }, (payload) => {
+          handleRemoteAction(payload.payload);
+        })
+        .on('broadcast', { event: 'heartbeat' }, (payload) => {
+          // 心跳同步
+        })
+        .subscribe((status) => {
+          const dot = document.getElementById('statusDot');
+          if (status === 'SUBSCRIBED') {
+            dot.classList.add('online');
+            dot.nextSibling.textContent = '已連線';
+            // 延遲後請求同步
+            setTimeout(() => {
+              channel.send({
+                type: 'broadcast',
+                event: 'player-join',
+                payload: { id: myId, name: '玩家' + myId.slice(0, 4) }
+              });
+            }, 500);
+          } else {
+            dot.classList.remove('online');
+            dot.nextSibling.textContent = '重連中...';
+          }
+        });
+
+      // 心跳
+      setInterval(() => {
+        if (channel) {
+          channel.send({
+            type: 'broadcast',
+            event: 'heartbeat',
+            payload: { id: myId, time: Date.now() }
+          });
+        }
+      }, 5000);
+    }
+
+    // ============================================================
+    // 5. 遊戲狀態管理
+    // ============================================================
+    function applyGameState(state) {
+      // 合併狀態，保留本地 AI
+      const localPlayers = gameState.players.filter(p => p.isAI);
+      const remotePlayers = state.players || [];
+      // 合併去重（以 id 為準）
+      const mergedMap = new Map();
+      remotePlayers.forEach(p => mergedMap.set(p.id, p));
+      localPlayers.forEach(p => {
+        if (!mergedMap.has(p.id)) mergedMap.set(p.id, p);
+      });
+      gameState.players = Array.from(mergedMap.values());
+      gameState.currentTurnIndex = state.currentTurnIndex;
+      gameState.round = state.round;
+      gameState.maxRounds = state.maxRounds;
+      gameState.started = state.started;
+      gameState.log = state.log || [];
+      renderAll();
+    }
+
+    function broadcastState() {
+      if (!channel) return;
+      const stateToSend = JSON.parse(JSON.stringify(gameState));
+      // 不廣播 AI 的詳細資料（可簡化）
+      channel.send({
+        type: 'broadcast',
+        event: 'game-sync',
+        payload: { state: stateToSend }
+      });
+    }
+
+    function addLog(text) {
+      gameState.log.unshift(text);
+      if (gameState.log.length > 30) gameState.log = gameState.log.slice(0, 30);
+      renderLog();
+      broadcastState();
+    }
+
+    // ============================================================
+    // 6. 玩家操作
+    // ============================================================
+    function getCurrentPlayer() {
+      return gameState.players[gameState.currentTurnIndex];
+    }
+
+    function isMyTurn() {
+      const p = getCurrentPlayer();
+      return p && p.id === myId && !p.isAI;
+    }
+
+    function rollDice() {
+      if (gameState.rolling) return;
+      const player = getCurrentPlayer();
+      if (!player || player.bankrupt) return;
+      if (!isMyTurn() && !player.isAI) return;
+      if (player.skipTurn) {
+        addLog(`💤 ${player.name} 正在打瞌睡，跳過這回合`);
+        player.skipTurn = false;
+        nextTurn();
+        return;
+      }
+
+      gameState.rolling = true;
+      renderAll();
+      playDiceSound();
+
+      const diceEl = document.querySelector('.dice-display');
+      if (diceEl) diceEl.classList.add('rolling');
+
+      setTimeout(() => {
+        const roll = Math.floor(Math.random() * 6) + 1;
+        if (diceEl) {
+          diceEl.classList.remove('rolling');
+          diceEl.textContent = ['⚀','⚁','⚂','⚃','⚄','⚅'][roll-1];
+        }
+        movePlayer(player, roll);
+        gameState.rolling = false;
+      }, 600);
+    }
+
+    function movePlayer(player, steps) {
+      let newPos = (player.position + steps) % 24;
+      
+      // 逐格動畫
+      let current = player.position;
+      let count = 0;
+      const interval = setInterval(() => {
+        current = (current + 1) % 24;
+        player.position = current;
+        playStepSound();
+        renderBoard();
+        renderPlayersBar();
+        count++;
+        if (count >= steps) {
+          clearInterval(interval);
+          setTimeout(() => handleLanding(player), 200);
+        }
+      }, 200);
+    }
+
+    function handleLanding(player) {
+      const tile = TILES[player.position];
+      
+      // 起點獎勵
+      if (tile.type === 'start') {
+        player.gil += 2000;
+        playCoinSound();
+        addLog(`🏠 ${player.name} 回到總店，領取 2,000 Gil！`);
+        broadcastState();
+        setTimeout(() => nextTurn(), 800);
+        return;
+      }
+
+      // 地產
+      if (tile.type === 'property') {
+        const owner = gameState.players.find(p => p.properties.some(pr => pr.tileIndex === player.position));
+        if (!owner) {
+          // 無主地產 - 購買
+          if (player.isAI) {
+            // AI 自動購買
+            if (player.gil >= tile.price) {
+              buyProperty(player, player.position);
+            } else {
+              addLog(`💰 ${player.name} 想買 ${tile.name} 但資金不足`);
+            }
+            setTimeout(() => nextTurn(), 800);
+          } else if (isMyTurn()) {
+            showBuyModal(player, player.position);
+          } else {
+            addLog(`💰 ${player.name} 考慮購買 ${tile.name}...`);
+            setTimeout(() => nextTurn(), 1000);
+          }
+        } else if (owner.id === player.id) {
+          // 自己的地產 - 升級
+          const prop = player.properties.find(pr => pr.tileIndex === player.position);
+          if (prop && prop.level < 3 && player.isAI) {
+            if (player.gil >= tile.price * prop.level * 0.6) {
+              upgradeProperty(player, player.position);
+            }
+            setTimeout(() => nextTurn(), 800);
+          } else if (isMyTurn()) {
+            showUpgradeModal(player, player.position, prop);
+          } else {
+            setTimeout(() => nextTurn(), 800);
+          }
+        } else {
+          // 對手地產 - 付過路費
+          const prop = owner.properties.find(pr => pr.tileIndex === player.position);
+          const rent = Math.floor(tile.rentBase * (1 + (prop?.level || 0) * 0.8));
+          player.gil -= rent;
+          owner.gil += rent;
+          playCoinSound();
+          addLog(`💸 ${player.name} 支付 ${rent} Gil 過路費給 ${owner.name}（${tile.name}）`);
+          if (player.gil <= 0) {
+            player.gil = 0;
+            player.bankrupt = true;
+            playBankruptSound();
+            addLog(`💔 ${player.name} 破產了！`);
+          }
+          broadcastState();
+          setTimeout(() => nextTurn(), 1000);
+        }
+        return;
+      }
+
+      // 命運卡
+      if (tile.type === 'fate') {
+        playCardSound();
+        if (isMyTurn()) {
+          showFateModal(player);
+        } else if (player.isAI) {
+          applyRandomFate(player);
+          setTimeout(() => nextTurn(), 800);
+        } else {
+          addLog(`🎴 ${player.name} 正在抽命運卡...`);
+          setTimeout(() => nextTurn(), 1000);
+        }
+        return;
+      }
+
+      // 稅務局
+      if (tile.type === 'tax') {
+        player.gil -= 800;
+        playCoinSound();
+        addLog(`🍰 ${player.name} 繳納甜點稅 800 Gil`);
+        if (player.gil <= 0) {
+          player.gil = 0;
+          player.bankrupt = true;
+          playBankruptSound();
+          addLog(`💔 ${player.name} 破產了！`);
+        }
+        broadcastState();
+        setTimeout(() => nextTurn(), 800);
+        return;
+      }
+
+      // 午茶小憩
+      if (tile.type === 'rest') {
+        addLog(`☕ ${player.name} 在午茶小憩休息，免費！`);
+        broadcastState();
+        setTimeout(() => nextTurn(), 800);
+        return;
+      }
+
+      // 偷懶打瞌睡
+      if (tile.type === 'sleep') {
+        if (player.isAI) {
+          if (player.gil >= 500) {
+            player.gil -= 500;
+            addLog(`☕ ${player.name} 花 500 Gil 買咖啡醒腦`);
+          } else {
+            player.skipTurn = true;
+            addLog(`💤 ${player.name} 沒錢買咖啡，打瞌睡暫停一回合`);
+          }
+          setTimeout(() => nextTurn(), 800);
+        } else if (isMyTurn()) {
+          showSleepModal(player);
+        } else {
+          addLog(`💤 ${player.name} 打瞌睡中...`);
+          setTimeout(() => nextTurn(), 1000);
+        }
+        return;
+      }
+
+      setTimeout(() => nextTurn(), 500);
+    }
+
+    function buyProperty(player, tileIndex) {
+      const tile = TILES[tileIndex];
+      if (player.gil >= tile.price) {
+        player.gil -= tile.price;
+        player.properties.push({ tileIndex, level: 1 });
+        playCoinSound();
+        addLog(`💰 ${player.name} 購買了 ${tile.name}（Lv.1）`);
+        broadcastState();
+      }
+    }
+
+    function upgradeProperty(player, tileIndex) {
+      const tile = TILES[tileIndex];
+      const prop = player.properties.find(pr => pr.tileIndex === tileIndex);
+      if (prop && prop.level < 3) {
+        const cost = Math.floor(tile.price * prop.level * 0.6);
+        if (player.gil >= cost) {
+          player.gil -= cost;
+          prop.level += 1;
+          playCoinSound();
+          addLog(`⬆️ ${player.name} 升級 ${tile.name} 至 Lv.${prop.level}！`);
+          broadcastState();
+        }
+      }
+    }
+
+    function applyRandomFate(player) {
+      const card = FATE_CARDS[Math.floor(Math.random() * FATE_CARDS.length)];
+      if (card.effect === 'gain') {
+        player.gil += card.amount;
+        addLog(`🎴 ${player.name}：${card.text}`);
+      } else if (card.effect === 'lose') {
+        player.gil -= card.amount;
+        if (player.gil <= 0) { player.gil = 0; player.bankrupt = true; playBankruptSound(); addLog(`💔 ${player.name} 破產了！`); }
+        addLog(`🎴 ${player.name}：${card.text}`);
+      } else if (card.effect === 'payAll') {
+        gameState.players.forEach(p => {
+          if (p.id !== player.id && !p.bankrupt) {
+            player.gil -= card.amount;
+            p.gil += card.amount;
+          }
+        });
+        if (player.gil <= 0) { player.gil = 0; player.bankrupt = true; playBankruptSound(); addLog(`💔 ${player.name} 破產了！`); }
+        addLog(`🎴 ${player.name}：${card.text}`);
+      } else if (card.effect === 'move') {
+        player.position = (player.position + card.amount + 24) % 24;
+        addLog(`🎴 ${player.name}：${card.text}`);
+      }
+      broadcastState();
+    }
+
+    function nextTurn() {
+      // 檢查遊戲結束
+      const activePlayers = gameState.players.filter(p => !p.bankrupt);
+      if (activePlayers.length <= 1 || gameState.round >= gameState.maxRounds) {
+        endGame();
+        return;
+      }
+
+      // 找下一位
+      let nextIndex = (gameState.currentTurnIndex + 1) % gameState.players.length;
+      let attempts = 0;
+      while (gameState.players[nextIndex]?.bankrupt && attempts < gameState.players.length) {
+        nextIndex = (nextIndex + 1) % gameState.players.length;
+        attempts++;
+      }
+
+      // 回合計數
+      if (nextIndex <= gameState.currentTurnIndex) {
+        gameState.round++;
+      }
+
+      gameState.currentTurnIndex = nextIndex;
+      gameState.pendingAction = null;
+      broadcastState();
+      renderAll();
+
+      // AI 自動擲骰
+      const currentP = getCurrentPlayer();
+      if (currentP && currentP.isAI && !currentP.bankrupt) {
+        setTimeout(() => {
+          if (getCurrentPlayer()?.isAI) rollDice();
+        }, 1200);
+      }
+    }
+
+    function endGame() {
+      gameState.started = false;
+      // 計算總資產
+      const rankings = gameState.players.map(p => {
+        let total = p.gil;
+        p.properties.forEach(pr => {
+          const tile = TILES[pr.tileIndex];
+          total += tile.price * (1 + (pr.level - 1) * 0.5);
+        });
+        return { ...p, total };
+      }).sort((a, b) => b.total - a.total);
+
+      const winner = rankings[0];
+      addLog(`👑 遊戲結束！冠軍是 ${winner.name}，總資產 ${winner.total} Gil！`);
+      
+      showModal(`
+        <h3>👑 星夕大富翁冠軍</h3>
+        <p style="font-size:1.5rem;margin:8px 0;">${winner.emoji} ${winner.name}</p>
+        <p>總資產：<strong style="color:var(--gold-light);">${winner.total.toLocaleString()} Gil</strong></p>
+        <p style="font-size:0.7rem;color:#8a8070;margin-top:8px;">經過 ${gameState.round} 回合的激戰</p>
+        <div class="modal-buttons" style="margin-top:16px;">
+          <button class="modal-btn" onclick="resetGame()">🔄 再來一局</button>
+          <button class="modal-btn secondary" onclick="closeModal()">📜 規則說明</button>
+          <button class="modal-btn secondary" onclick="window.location.href='index.html'">🏠 返回</button>
+        </div>
+      `);
+    }
+
+    // ============================================================
+    // 7. 彈窗
+    // ============================================================
+    function showModal(html) {
+      const overlay = document.getElementById('modalOverlay');
+      const card = document.getElementById('modalCard');
+      card.innerHTML = html;
+      overlay.classList.add('show');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('show');
+    }
+
+    function showBuyModal(player, tileIndex) {
+      const tile = TILES[tileIndex];
+      showModal(`
+        <h3>💰 購買店面</h3>
+        <p style="font-size:1.8rem;margin:8px 0;">${tile.icon}</p>
+        <p><strong>${tile.name}</strong></p>
+        <p>價格：<span style="color:var(--gold-light);">${tile.price.toLocaleString()} Gil</span></p>
+        <p style="font-size:0.75rem;color:#8a8070;">你的資金：${player.gil.toLocaleString()} Gil</p>
+        <div class="modal-buttons">
+          <button class="modal-btn" onclick="confirmBuy(${tileIndex})" ${player.gil < tile.price ? 'disabled style="opacity:0.4"' : ''}>💰 購買</button>
+          <button class="modal-btn secondary" onclick="cancelBuy()">✖️ 跳過</button>
+        </div>
+      `);
+    }
+
+    window.confirmBuy = function(tileIndex) {
+      const player = getCurrentPlayer();
+      buyProperty(player, tileIndex);
+      closeModal();
+      nextTurn();
+    };
+
+    window.cancelBuy = function() {
+      addLog(`💰 ${getCurrentPlayer().name} 放棄購買`);
+      closeModal();
+      nextTurn();
+    };
+
+    function showUpgradeModal(player, tileIndex, prop) {
+      const tile = TILES[tileIndex];
+      const cost = Math.floor(tile.price * prop.level * 0.6);
+      showModal(`
+        <h3>⬆️ 升級店鋪</h3>
+        <p style="font-size:1.8rem;margin:8px 0;">${tile.icon}</p>
+        <p><strong>${tile.name}</strong> Lv.${prop.level} → Lv.${prop.level + 1}</p>
+        <p>升級費用：<span style="color:var(--gold-light);">${cost.toLocaleString()} Gil</span></p>
+        <div class="modal-buttons">
+          <button class="modal-btn" onclick="confirmUpgrade(${tileIndex})" ${player.gil < cost ? 'disabled style="opacity:0.4"' : ''}>⬆️ 升級</button>
+          <button class="modal-btn secondary" onclick="cancelUpgrade()">✖️ 跳過</button>
+        </div>
+      `);
+    }
+
+    window.confirmUpgrade = function(tileIndex) {
+      upgradeProperty(getCurrentPlayer(), tileIndex);
+      closeModal();
+      nextTurn();
+    };
+
+    window.cancelUpgrade = function() {
+      addLog(`⬆️ ${getCurrentPlayer().name} 放棄升級`);
+      closeModal();
+      nextTurn();
+    };
+
+    function showFateModal(player) {
+      const cardIndex = Math.floor(Math.random() * FATE_CARDS.length);
+      const card = FATE_CARDS[cardIndex];
+      const imgNum = String(Math.floor(Math.random() * 22) + 1).padStart(2, '0');
+      
+      let imgHtml = `<img class="card-image" src="cards/card_${imgNum}.webp" 
+        onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+        alt="命運卡">
+        <div style="display:none;font-size:3rem;margin:10px 0;">🎴</div>`;
+      
+      showModal(`
+        <h3>🎴 星夕命運卡</h3>
+        ${imgHtml}
+        <p style="font-size:0.95rem;">${card.text}</p>
+        <div class="modal-buttons">
+          <button class="modal-btn" onclick="confirmFate(${cardIndex})">✨ 接受命運</button>
+        </div>
+      `);
+    }
+
+    window.confirmFate = function(cardIndex) {
+      const player = getCurrentPlayer();
+      const card = FATE_CARDS[cardIndex];
+      if (card.effect === 'gain') {
+        player.gil += card.amount;
+        addLog(`🎴 ${player.name}：${card.text}`);
+      } else if (card.effect === 'lose') {
+        player.gil -= card.amount;
+        if (player.gil <= 0) { player.gil = 0; player.bankrupt = true; playBankruptSound(); addLog(`💔 ${player.name} 破產了！`); }
+        addLog(`🎴 ${player.name}：${card.text}`);
+      } else if (card.effect === 'payAll') {
+        gameState.players.forEach(p => {
+          if (p.id !== player.id && !p.bankrupt) {
+            player.gil -= card.amount;
+            p.gil += card.amount;
+          }
+        });
+        if (player.gil <= 0) { player.gil = 0; player.bankrupt = true; playBankruptSound(); addLog(`💔 ${player.name} 破產了！`); }
+        addLog(`🎴 ${player.name}：${card.text}`);
+      } else if (card.effect === 'move') {
+        player.position = (player.position + card.amount + 24) % 24;
+        addLog(`🎴 ${player.name}：${card.text}`);
+      }
+      closeModal();
+      broadcastState();
+      setTimeout(() => nextTurn(), 500);
+    };
+
+    function showSleepModal(player) {
+      showModal(`
+        <h3>💤 偷懶打瞌睡區</h3>
+        <p style="font-size:1.8rem;margin:8px 0;">💤</p>
+        <p>要打瞌睡暫停一回合，還是花 500 Gil 買咖啡醒腦？</p>
+        <p style="font-size:0.75rem;color:#8a8070;">資金：${player.gil.toLocaleString()} Gil</p>
+        <div class="modal-buttons">
+          <button class="modal-btn" onclick="confirmSleep(true)">☕ 買咖啡（500 Gil）</button>
+          <button class="modal-btn secondary" onclick="confirmSleep(false)">💤 打瞌睡</button>
+        </div>
+      `);
+    }
+
+    window.confirmSleep = function(buyCoffee) {
+      const player = getCurrentPlayer();
+      if (buyCoffee && player.gil >= 500) {
+        player.gil -= 500;
+        addLog(`☕ ${player.name} 花 500 Gil 買咖啡醒腦`);
+      } else {
+        player.skipTurn = true;
+        addLog(`💤 ${player.name} 打瞌睡，暫停一回合`);
+      }
+      closeModal();
+      broadcastState();
+      setTimeout(() => nextTurn(), 500);
+    };
+
+    // ============================================================
+    // 8. 渲染
+    // ============================================================
+    function renderAll() {
+      renderPlayersBar();
+      renderBoard();
+      renderLog();
+      renderDiceButton();
+    }
+
+    function renderPlayersBar() {
+      const bar = document.getElementById('playersBar');
+      if (!gameState.players.length) {
+        bar.innerHTML = '<div style="color:#8a8070;font-size:0.75rem;padding:8px;">等待玩家加入... 點擊下方按鈕開始遊戲</div>';
+        return;
+      }
+      const current = getCurrentPlayer();
+      bar.innerHTML = gameState.players.map(p => `
+        <div class="player-chip ${current?.id === p.id ? 'active' : ''} ${p.bankrupt ? 'bankrupt' : ''}">
+          <div class="player-avatar">${p.emoji}</div>
+          <div>
+            <div class="player-name">${p.name}</div>
+            <div class="player-gil"><span class="gold-icon">💰</span>${p.gil.toLocaleString()}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderBoard() {
+      const board = document.getElementById('board');
+      // 棋盤格渲染位置（順時針從左下角開始）
+      const positions = [
+        [7, 1], [7, 2], [7, 3], [7, 4], [7, 5], [7, 6], [7, 7],
+        [6, 7], [5, 7], [4, 7], [3, 7], [2, 7], [1, 7],
+        [1, 6], [1, 5], [1, 4], [1, 3], [1, 2], [1, 1],
+        [2, 1], [3, 1], [4, 1], [5, 1], [6, 1]
+      ];
+
+      let html = '';
+      // 中央舞台
+      const current = getCurrentPlayer();
+      html += `
+        <div class="center-stage">
+          <div class="stage-title">✨ 星夕烘焙屋 ✨</div>
+          <div class="stage-title" style="font-size:0.6rem;color:#8a8070;">艾歐澤亞甜點大富翁</div>
+          <div class="dice-display" id="diceDisplay">🎲</div>
+          <button class="roll-btn" id="rollBtn" ${gameState.rolling ? 'disabled' : ''} onclick="rollDice()">
+            🎲 擲骰子
+          </button>
+          <div class="stage-title" style="font-size:0.55rem;color:#8a8070;">
+            第 ${gameState.round} / ${gameState.maxRounds} 回合
+          </div>
+          <div class="log-area" id="logArea"></div>
+        </div>
+      `;
+
+      // 24 格
+      TILES.forEach((tile, i) => {
+        const [row, col] = positions[i];
+        let style = `grid-row:${row};grid-column:${col};`;
+        
+        if (tile.type === 'property') {
+          style += `border-color:${tile.color};border-width:2px;border-style:solid;`;
+        }
+
+        // 地產歸屬
+        const owner = gameState.players.find(p => p.properties.some(pr => pr.tileIndex === i));
+        if (owner) {
+          style += `box-shadow: inset 0 0 12px ${owner.color}44, 0 0 6px ${owner.color}33;`;
+        }
+
+        // 棋子
+        const playersHere = gameState.players.filter(p => p.position === i && !p.bankrupt);
+        let tokensHtml = '';
+        if (playersHere.length) {
+          tokensHtml = `<div class="tokens">${playersHere.map(p => 
+            `<div class="token" style="background:${p.color};">${p.emoji}</div>`
+          ).join('')}</div>`;
+        }
+
+        // 店鋪等級星星
+        const prop = owner?.properties.find(pr => pr.tileIndex === i);
+        let starsHtml = '';
+        if (prop) {
+          starsHtml = `<div class="tile-stars">${'★'.repeat(prop.level)}</div>`;
+        }
+
+        html += `
+          <div class="tile" style="${style}" data-property="${tile.type === 'property'}">
+            <div class="tile-icon">${tile.icon}</div>
+            <div class="tile-label">${tile.name}</div>
+            ${tile.price ? `<div class="tile-price">${tile.price}</div>` : ''}
+            ${starsHtml}
+            ${tokensHtml}
+          </div>
+        `;
+      });
+
+      // 需要將中央舞台放到 grid 中
+      board.innerHTML = html;
+      
+      // 重新獲取 logArea 引用（因為被重新渲染了）
+      const logArea = document.getElementById('logArea');
+      if (logArea) {
+        logArea.innerHTML = gameState.log.map(text => `<div class="log-entry">${text}</div>`).join('');
+      }
+
+      // 更新骰子按鈕
+      renderDiceButton();
+    }
+
+    function renderDiceButton() {
+      const btn = document.getElementById('rollBtn');
+      if (!btn) return;
+      if (gameState.rolling) {
+        btn.disabled = true;
+        btn.textContent = '🎲 擲骰中...';
+        return;
+      }
+      const current = getCurrentPlayer();
+      if (!current) {
+        btn.disabled = true;
+        btn.textContent = '🎲 等待開始';
+        return;
+      }
+      if (current.bankrupt) {
+        btn.disabled = true;
+        btn.textContent = '💔 已破產';
+        return;
+      }
+      if (current.isAI) {
+        btn.disabled = true;
+        btn.textContent = '🤖 AI 思考中...';
+        return;
+      }
+      if (!isMyTurn()) {
+        btn.disabled = true;
+        btn.textContent = '⏳ 等待其他玩家';
+        return;
+      }
+      btn.disabled = false;
+      btn.textContent = '🎲 擲出星光骰子（1～6）';
+    }
+
+    function renderLog() {
+      const logArea = document.getElementById('logArea');
+      if (logArea) {
+        logArea.innerHTML = gameState.log.map(text => `<div class="log-entry">${text}</div>`).join('');
+      }
+    }
+
+    // ============================================================
+    // 9. AI 玩家
+    // ============================================================
+    function addAIPlayer() {
+      if (gameState.players.length >= 4) {
+        addLog('🤖 已經有 4 位玩家了，無法再補充 AI');
+        return;
+      }
+      aiCounter++;
+      const aiNames = ['甜點精靈', '奶油小幫手', '糖霜學徒', '烤箱守護者'];
+      const colorIdx = gameState.players.length % 4;
+      const ai = {
+        id: 'ai-' + Date.now() + '-' + aiCounter,
+        name: aiNames[aiCounter % 4] + '🤖',
+        color: PLAYER_COLORS[colorIdx],
+        emoji: PLAYER_EMOJIS[colorIdx],
+        position: 0,
+        gil: 5000,
+        properties: [],
+        bankrupt: false,
+        skipTurn: false,
+        isAI: true,
+      };
+      gameState.players.push(ai);
+      addLog(`🤖 ${ai.name} 加入遊戲！`);
+      broadcastState();
+      renderAll();
+
+      // 如果遊戲未開始且有 2 位以上玩家，自動開始
+      if (!gameState.started && gameState.players.length >= 2) {
+        gameState.started = true;
+        gameState.currentTurnIndex = 0;
+        gameState.round = 1;
+        addLog(`🎮 遊戲開始！共 ${gameState.players.length} 位玩家`);
+        broadcastState();
+        renderAll();
+      }
+    }
+
+    // ============================================================
+    // 10. 開始與重置
+    // ============================================================
+    function startGame() {
+      if (gameState.players.length < 2) {
+        addLog('⚠️ 至少需要 2 位玩家才能開始');
+        return;
+      }
+      gameState.started = true;
+      gameState.currentTurnIndex = 0;
+      gameState.round = 1;
+      addLog(`🎮 遊戲開始！共 ${gameState.players.length} 位玩家`);
+      broadcastState();
+      renderAll();
+    }
+
+    window.resetGame = function() {
+      closeModal();
+      gameState = {
+        players: gameState.players.map(p => ({
+          ...p,
+          position: 0,
+          gil: 5000,
+          properties: [],
+          bankrupt: false,
+          skipTurn: false,
+        })),
+        currentTurnIndex: 0,
+        round: 1,
+        maxRounds: 20,
+        started: true,
+        rolling: false,
+        pendingAction: null,
+        log: ['🔄 遊戲重新開始！'],
+      };
+      broadcastState();
+      renderAll();
+      addLog('🎲 新的一局開始！');
+    };
+
+    // ============================================================
+    // 11. 事件監聽
+    // ============================================================
+    document.getElementById('addAiBtn').addEventListener('click', addAIPlayer);
+
+    document.getElementById('rulesBtn').addEventListener('click', () => {
+      showModal(`
+        <h3>📜 規則說明</h3>
+        <p style="text-align:left;font-size:0.8rem;line-height:1.6;">
+          • 2～4 人輪流擲骰，移動棋子。<br>
+          • 經過或停留起點：+2,000 Gil。<br>
+          • 踩到無主地產：可購買。<br>
+          • 踩到自己地產：可升級（Lv.1→Lv.2→Lv.3）。<br>
+          • 踩到對手地產：付過路費。<br>
+          • 命運卡：隨機事件。<br>
+          • 甜點稅務局：繳 800 Gil。<br>
+          • 打瞌睡區：暫停一回合或付 500 Gil。<br>
+          • 破產或 20 回合結束，總資產最高者獲勝。
+        </p>
+        <div class="modal-buttons">
+          <button class="modal-btn" onclick="closeModal()">關閉</button>
+        </div>
+      `);
+    });
+
+    document.getElementById('leaveBtn').addEventListener('click', () => {
+      window.location.href = 'index.html';
+    });
+
+    // 點擊遮罩關閉
+    document.getElementById('modalOverlay').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeModal();
+    });
+
+    // 初始化
+    initConnection();
+    // 先加入本地玩家
+    myId = crypto.randomUUID ? crypto.randomUUID() : 'player-' + Date.now();
+    gameState.players.push({
+      id: myId,
+      name: '玩家' + myId.slice(0, 4),
+      color: PLAYER_COLORS[0],
+      emoji: PLAYER_EMOJIS[0],
+      position: 0,
+      gil: 5000,
+      properties: [],
+      bankrupt: false,
+      skipTurn: false,
+      isAI: false,
+    });
+    
+    // 如果 URL 有 room 參數，顯示
+    if (!window.location.search.includes('room')) {
+      // 可選：自動加入房間編號到 URL
+    }
+
+    renderAll();
+    
+    // 延遲廣播初始狀態
+    setTimeout(() => {
+      broadcastState();
+      // 若只有自己一人，提示可以加 AI
+      if (gameState.players.filter(p => !p.isAI).length === 1) {
+        addLog('💡 點擊下方「🤖 補充 AI 店員」來湊人數吧！');
+      }
+    }, 1000);
+
+    // 監聽視窗大小變化，重新渲染（棋盤是 grid 自適應）
+    window.addEventListener('resize', () => {
+      // 棋盤是 CSS grid 自適應，不需額外操作
+    });
+  </script>
+</body>
+</html>
