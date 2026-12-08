@@ -3196,28 +3196,43 @@
 
             const PLAYER_COLORS = ['#ff6b6b', '#4ecdc4', '#ffe66d', '#a29bfe'];
 
-                                    const BOARD = [
+                                                const BOARD = [
                 { type: 'start', name: '🏠 星夕烘焙屋總店', color: '#d4af37' },
+                // 海霧村 (2間)
                 { type: 'property', name: '海霧村海灘', group: '海霧村', groupColor: '#5dade2', price: 1200, rent: [200, 400, 800] },
                 { type: 'property', name: '海霧村燈塔', group: '海霧村', groupColor: '#5dade2', price: 1400, rent: [220, 440, 880] },
                 { type: 'fate', name: '✨ 星夕命運格', color: '#b48cff' },
+                
+                // 利姆薩 (2間)
                 { type: 'property', name: '利姆薩碼頭', group: '利姆薩', groupColor: '#48c9b0', price: 1600, rent: [260, 520, 1040] },
                 { type: 'property', name: '利姆薩海鮮市集', group: '利姆薩', groupColor: '#48c9b0', price: 1800, rent: [300, 600, 1200] },
                 { type: 'rest', name: '☕ 午茶小憩', color: '#a8e0b8' },
+                
+                // 森都 (2間)
                 { type: 'property', name: '森都茶屋', group: '森都', groupColor: '#58d68d', price: 2000, rent: [340, 680, 1360] },
                 { type: 'property', name: '森都藥草園', group: '森都', groupColor: '#58d68d', price: 2200, rent: [380, 760, 1520] },
                 { type: 'fate', name: '✨ 星夕命運格', color: '#b48cff' },
+                
+                // 沙都 (2間)
                 { type: 'property', name: '沙都黃金街', group: '沙都', groupColor: '#f5b041', price: 2400, rent: [420, 840, 1680] },
                 { type: 'property', name: '沙都寶石商行', group: '沙都', groupColor: '#f5b041', price: 2600, rent: [460, 920, 1840] },
                 { type: 'tax', name: '🍰 甜點稅務局', color: '#ff8a65' },
+                
+                // 伊修加德 (2間)
                 { type: 'property', name: '伊修加德雪景館', group: '伊修加德', groupColor: '#85c1e9', price: 2800, rent: [500, 1000, 2000] },
                 { type: 'property', name: '伊修加德教堂', group: '伊修加德', groupColor: '#85c1e9', price: 3000, rent: [540, 1080, 2160] },
                 { type: 'forbidden', name: '🚨 誤闖禁區', color: '#ff4d4d' },
+                
+                // 薩雷安 (2間)
                 { type: 'property', name: '薩雷安甜點學院', group: '薩雷安', groupColor: '#af7ac5', price: 3200, rent: [580, 1160, 2320] },
                 { type: 'property', name: '薩雷安圖書館', group: '薩雷安', groupColor: '#af7ac5', price: 3400, rent: [620, 1240, 2480] },
+                
+                // 第 19、20、21 格：改為特殊格，不再放地產
                 { type: 'rest', name: '☕ 午茶小憩', color: '#a8e0b8' },
-                { type: 'property', name: '海霧村溫泉', group: '海霧村', groupColor: '#5dade2', price: 1500, rent: [240, 480, 960] },
-                { type: 'property', name: '利姆薩燈塔', group: '利姆薩', groupColor: '#48c9b0', price: 1700, rent: [280, 560, 1120] },
+                { type: 'fate', name: '✨ 星夕命運格', color: '#b48cff' },
+                { type: 'fate', name: '✨ 星夕命運格', color: '#b48cff' },
+                
+                // 其他特殊格
                 { type: 'wheel', name: '🎰 鯊鯊輪盤', color: '#ffb347' },
                 { type: 'sleep', name: '💤 偷懶打瞌睡區', color: '#b0b0b0' },
                 { type: 'portal', name: '🌀 乙太傳送門', color: '#a29bfe' }
