@@ -1664,7 +1664,7 @@
 
             // 【修改】真人莊家補牌改從白名單牌庫
             window.handleDealerHit = function() {
-                if (!tableState || !isHost || dealerMode !== 'human' || !tableState.dealer.revealed) return;
+                        if (!tableState || !isHost || dealerMode !== 'human') return;
                 const dealer = tableState.dealer;
                 if (dealer.total >= 21 || dealer.hand.length >= MAX_CARDS) return;
                 const fullDeck = buildBjDeck();
@@ -1681,7 +1681,7 @@
             };
 
             window.handleDealerStand = function() {
-                if (!tableState || !isHost || dealerMode !== 'human' || !tableState.dealer.revealed) return;
+                if (!tableState || !isHost || dealerMode !== 'human') return;
                 tableState.dealer.status = 'stand';
                 broadcastTableStateRepeated(tableState);
                 settleGame();
