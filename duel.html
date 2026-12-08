@@ -3577,13 +3577,72 @@
                 return randomPublicCardId();
             }
 
-            function makeAbilityCard(def) {
-                return { key: def.key, name: def.name, type: def.type, desc: def.desc };
+                        function makeAbilityCard(def) {
+                // 【修復①】抽卡當下就固定角色立繪卡號，渲染時不再隨機換圖
+                return {
+                    key: def.key,
+                    name: def.name,
+                    type: def.type,
+                    desc: def.desc,
+                    cardId: randomPublicCardId()
+                };
             }
 
-            function randomAbilityCard() {
+                      function randomAbilityCard() {
                 const def = ABILITY_DEFS[Math.floor(Math.random() * ABILITY_DEFS.length)];
                 return makeAbilityCard(def);
+            }
+
+            // 【修復③】抽卡統一入口：寫戰報、顯示金色提示、播放音效
+            function grantCardToPlayer(player, reasonText) {
+                if (!player) return null;
+                if (!player.hand) player.hand = [];
+                if (player.hand.length >= MAX_HAND) {
+                    gameState.log.push('⚠️ ' + escapeHtml(player.name) + ' 手牌已滿（3/3），無法再領取新卡片');
+                    return null;
+                }
+                const newCard = randomAbilityCard();
+                player.hand.push(newCard);
+                gameState.log.push('🎴 ' + escapeHtml(player.name) + ' 獲得了' + (newCard.type === 'trap' ? '陷阱卡' : '能力卡') + '：【' + newCard.name + '】！' + (reasonText ? '（' + reasonText + '）' : ''));
+                showCardGetBanner(player.name, newCard);
+                playCardGetSound();
+                return newCard;
+            }
+
+            function showCardGetBanner(playerName, card) {
+                let banner = document.getElementById('mono-card-banner');
+                if (!banner) {
+                    banner = document.createElement('div');
+                    banner.id = 'mono-card-banner';
+                    banner.style.cssText = 'position:fixed;top:18%;left:50%;transform:translateX(-50%) translateY(-10px);z-index:3000;background:linear-gradient(135deg,#b8860b,#ffd966);color:#0f1424;font-weight:700;font-size:0.95rem;padding:10px 22px;border-radius:30px;box-shadow:0 0 30px rgba(255,215,0,0.8);letter-spacing:0.05em;opacity:0;transition:opacity 0.25s, transform 0.25s;pointer-events:none;text-align:center;max-width:90vw;';
+                    document.body.appendChild(banner);
+                }
+                banner.innerHTML = '🎴 ' + escapeHtml(playerName) + ' 獲得：<span style="font-size:1.05rem;">【' + card.name + '】</span>';
+                banner.style.opacity = '1';
+                banner.style.transform = 'translateX(-50%) translateY(0)';
+                clearTimeout(banner._t);
+                banner._t = setTimeout(() => {
+                    banner.style.opacity = '0';
+                    banner.style.transform = 'translateX(-50%) translateY(-10px)';
+                }, 2000);
+            }
+
+            function playCardGetSound() {
+                if (muted) return;
+                initAudio();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                [659.25, 880, 1174.66].forEach((f, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(f, now + i * 0.08);
+                    gain.gain.setValueAtTime(0.12, now + i * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.25);
+                    osc.connect(gain).connect(audioCtx.destination);
+                    osc.start(now + i * 0.08);
+                    osc.stop(now + i * 0.08 + 0.3);
+                });
             }
 
             function createInitialGameState(playerList) {
@@ -3592,8 +3651,8 @@
                     currentTurnIndex: 0,
                     phase: 'playing',
                     players: playerList.map((p, i) => {
-                        const hand = [];
-                        // 開局每人 1 張隨機能力/陷阱卡
+                                const hand = [];
+                        // 開局每人 1 張隨機能力/陷阱卡（makeAbilityCard 已固定 cardId）
                         for (let k = 0; k < 1; k++) hand.push(randomAbilityCard());
                         return {
                             seatId: p.id,
@@ -3750,18 +3809,8 @@
 
                 // 正中央舞台（含手牌與地下室按鈕）
                 const me = gameState.players.find(p => p.seatId === mySeatId);
-                let handHtml = '';
-                if (me && me.hand && me.hand.length > 0) {
-                    me.hand.forEach((card, idx) => {
-                        const canUse = (gameState.currentTurnIndex === gameState.players.findIndex(p => p.seatId === mySeatId)) && !isRolling && !isAnimatingMovement;
-                        handHtml += `<div class="mono-hand-card${canUse ? '' : ' disabled'}" data-hand-index="${idx}" title="${card.desc}">
-                            <img src="cards/card_${randomPublicCardForFate()}.webp" alt="card" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2260%22 height=%2242%22%3E%3Crect fill=%22%231a1f2e%22 width=%2260%22 height=%2242%22/%3E%3Ctext x=%2230%22 y=%2226%22 fill=%22%23d4af37%22 font-size=%2218%22 text-anchor=%22middle%22%3E✦%3C/text%3E%3C/svg%3E'">
-                            <div class="mono-hand-name">${card.name}</div>
-                        </div>`;
-                    });
-                } else {
-                    handHtml = '<div class="mono-hand-empty">尚無手牌</div>';
-                }
+                                // 【修復②】手牌改用 renderHandCards 產生，並以 Cache 比對避免廣播重繪閃爍
+                const handHtml = renderHandCards(me);
 
                 html += `<div class="mono-center-stage" id="mono-center-stage">
                     <div class="mono-stage-title">✦ 星夕烘焙屋 ✦</div>
@@ -3785,19 +3834,54 @@
 
                 monoBoard.innerHTML = html;
                 // 綁定手牌點擊
-                const handWrap = document.getElementById('mono-hand-wrap');
+                                const handWrap = document.getElementById('mono-hand-wrap');
                 if (handWrap) {
-                    handWrap.querySelectorAll('.mono-hand-card').forEach(el => {
-                        el.addEventListener('click', () => {
+                    handWrap.dataset.signature = _lastHandSignature;
+                    if (!handWrap.dataset.bound) {
+                        handWrap.dataset.bound = '1';
+                        handWrap.addEventListener('click', (e) => {
+                            const el = e.target.closest('.mono-hand-card');
+                            if (!el || el.classList.contains('disabled')) return;
                             const idx = parseInt(el.dataset.handIndex, 10);
                             window._monoUseHand(idx);
                         });
-                    });
+                    }
                 }
                 renderMonoActionBar();
                 renderMonoLog();
             }
+            // 【修復②】手牌 Cache 比對：內容沒變就不重繪
+            let _lastHandSignature = '';
+            let _lastHandCanUse = null;
 
+            function renderHandCards(me) {
+                if (!me || !me.hand || me.hand.length === 0) {
+                    _lastHandSignature = '';
+                    _lastHandCanUse = null;
+                    return '<div class="mono-hand-empty">尚無手牌</div>';
+                }
+                const canUse = (gameState.currentTurnIndex === gameState.players.findIndex(p => p.seatId === mySeatId)) && !isRolling && !isAnimatingMovement;
+                const signature = JSON.stringify(me.hand.map(c => ({ key: c.key, cardId: c.cardId }))) + '|' + canUse;
+                if (signature === _lastHandSignature && canUse === _lastHandCanUse) {
+                    // 內容與可用狀態皆未變 → 直接回傳快取，不重繪 DOM，消除閃爍
+                    const cachedWrap = document.getElementById('mono-hand-wrap');
+                    if (cachedWrap && cachedWrap.dataset.signature === signature) {
+                        return cachedWrap.innerHTML;
+                    }
+                }
+                _lastHandSignature = signature;
+                _lastHandCanUse = canUse;
+                let html = '';
+                me.hand.forEach((card, idx) => {
+                    // 【修復①】固定讀取 card.cardId，絕不在此處隨機
+                    const cid = card.cardId || randomPublicCardId();
+                    html += `<div class="mono-hand-card${canUse ? '' : ' disabled'}" data-hand-index="${idx}" title="${card.desc}">
+                        <img src="cards/card_${cid}.webp" alt="card" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2260%22 height=%2242%22%3E%3Crect fill=%22%231a1f2e%22 width=%2260%22 height=%2242%22/%3E%3Ctext x=%2230%22 y=%2226%22 fill=%22%23d4af37%22 font-size=%2218%22 text-anchor=%22middle%22%3E✦%3C/text%3E%3C/svg%3E'">
+                        <div class="mono-hand-name">${card.name}</div>
+                    </div>`;
+                });
+                return html;
+            }
             function renderMonoSidebar() {
                 if (!gameState) return;
                 let html = '';
@@ -4053,11 +4137,8 @@
                             passedStart = true;
                             player.money += PASS_START_BONUS;
                             gameState.log.push('🏠 ' + escapeHtml(player.name) + ' 經過起點，+' + PASS_START_BONUS + ' Gil');
-                            // 經過起點抽 1 張手牌
-                            if (player.hand.length < MAX_HAND) {
-                                player.hand.push(randomAbilityCard());
-                                gameState.log.push('🃏 ' + escapeHtml(player.name) + ' 經過起點，抽了 1 張能力卡（手牌 ' + player.hand.length + '/3）');
-                            }
+                                                        // 【修復③】經過起點抽 1 張手牌（統一入口，含戰報＋橫幅＋音效）
+                            grantCardToPlayer(player, '經過起點');
                         }
 
                         // 經過陷阱（非終點格才檢查；終點格另外處理）
@@ -4207,10 +4288,10 @@
 
             function handleLandingMono(player, pos) {
                 const cell = BOARD[pos];
-                if (cell.type === 'start') {
+                                if (cell.type === 'start') {
                     player.money += PASS_START_BONUS;
-                    if (player.hand.length < MAX_HAND) player.hand.push(randomAbilityCard());
-                    gameState.log.push('🏠 ' + escapeHtml(player.name) + ' 停留在起點，+' + PASS_START_BONUS + ' Gil，抽 1 張能力卡');
+                    grantCardToPlayer(player, '停留在起點');
+                    gameState.log.push('🏠 ' + escapeHtml(player.name) + ' 停留在起點，+' + PASS_START_BONUS + ' Gil');
                     nextTurnMono(gameState);
                     return true;
                 } else if (cell.type === 'property') {
@@ -4237,12 +4318,9 @@
                         gameState.log.push('🏪 回到自己的「' + cell.name + '」，可升級...');
                         return false;
                     }
-                } else if (cell.type === 'fate') {
-                    // 命運格：抽能力卡 + 隨機事件
-                    if (player.hand.length < MAX_HAND) {
-                        player.hand.push(randomAbilityCard());
-                        gameState.log.push('🃏 ' + escapeHtml(player.name) + ' 在命運格抽了 1 張能力卡（手牌 ' + player.hand.length + '/3）');
-                    }
+                                } else if (cell.type === 'fate') {
+                    // 【修復③】命運格：抽能力卡（統一入口）＋ 隨機事件
+                    grantCardToPlayer(player, '星夕命運格');
                     const evt = FATE_EVENTS[Math.floor(Math.random() * FATE_EVENTS.length)];
                     player.money += evt.effect.money;
                     gameState.pendingEvent = { id: evt.id, title: evt.title, text: evt.text, cardId: randomPublicCardForFate() };
