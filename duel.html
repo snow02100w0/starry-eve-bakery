@@ -4636,11 +4636,20 @@
                 }
             }
 
-            function hostHandleSkip(seatId) {
+                        function hostHandleSkip(seatId) {
                 if (!isHost || !gameState) return;
                 const player = gameState.players[gameState.currentTurnIndex];
+                // 確保是當前玩家在要求跳過
                 if (!player || player.seatId !== seatId) return;
-                gameState.log.push('⏭️ ' + escapeHtml(player.name) + ' 結束了回合');
+                
+                // 如果該玩家確實處於暫停狀態，清除狀態並推進回合
+                if (player.skipTurns > 0) {
+                    player.skipTurns = 0;
+                    gameState.log.push('⏭️ ' + escapeHtml(player.name) + ' 跳過休息，結束了回合');
+                } else {
+                    gameState.log.push('⏭️ ' + escapeHtml(player.name) + ' 結束了回合');
+                }
+                
                 broadcastGameStateMono(gameState);
                 nextTurnMono(gameState);
             }
@@ -4685,11 +4694,23 @@
                 }
             };
 
-            window._monoSkip = function() {
+                        window._monoSkip = function() {
                 if (!gameState || gameState.finished) return;
+                const me = gameState.players.find(p => p.seatId === mySeatId);
+                if (!me || me.skipTurns <= 0) return;
+
                 if (isHost) {
+                    // 房主端直接處理
                     const player = gameState.players[gameState.currentTurnIndex];
-                    if (player) { player.skipTurns = 0; nextTurnMono(gameState); }
+                    if (player && player.seatId === mySeatId) {
+                        player.skipTurns = 0;
+                        gameState.log.push('⏭️ ' + escapeHtml(player.name) + ' 選擇跳過回合');
+                        broadcastGameStateMono(gameState);
+                        nextTurnMono(gameState);
+                    }
+                } else {
+                    // 閒家端發送廣播給房主
+                    channel.send({ type: 'broadcast', event: 'mono_action', payload: { action: 'skip', seatId: mySeatId } });
                 }
             };
 
