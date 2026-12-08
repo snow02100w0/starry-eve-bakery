@@ -1,0 +1,804 @@
+        // ==================== 甜點大富翁邏輯 ====================
+        (function() {
+            'use strict';
+            const LS_MONO_RECORD = 'starry_eve_monopoly_record';
+            const MAX_PLAYERS = 4;
+            const START_MONEY = 12000;
+            const PASS_START_BONUS = 2000;
+            const MAX_ROUNDS = 20;
+
+            let muted = false;
+            let myNickname = '', mySeatId = '', myJoinedAt = 0;
+            let roomCode = '', isHost = false;
+            let channel = null, players = [], gameState = null;
+            let helloInterval = null, hostSyncInterval = null;
+            let currentScreen = 'login';
+            let monoRecord = { played: 0, wins: 0, maxStreak: 0, streak: 0 };
+
+            const monoInputNickname = $('mono-input-nickname');
+            const monoInputRoomCode = $('mono-input-room-code');
+            const monoLoginError = $('mono-login-error');
+            const monoLobbyRoomCode = $('mono-lobby-room-code');
+            const monoLobbyPlayerCount = $('mono-lobby-player-count');
+            const monoLobbySeats = $('mono-lobby-seats');
+            const monoLobbyHint = $('mono-lobby-hint');
+            const monoBtnStartGame = $('mono-btn-start-game');
+            const monoBtnAddAI = $('mono-btn-add-ai');
+            const monoBtnCopyCode = $('mono-btn-copy-code');
+            const monoBtnCreateRoom = $('mono-btn-create-room');
+            const monoBtnJoinRoom = $('mono-btn-join-room');
+            const monoBtnLeaveLobby = $('mono-btn-leave-lobby');
+            const monoGameRoomCode = $('mono-game-room-code');
+            const monoRoundBadge = $('mono-round-badge');
+            const monoBoard = $('mono-board');
+            const monoSidebar = $('mono-sidebar');
+            const monoActionBar = $('mono-action-bar');
+            const monoLog = $('mono-log');
+            const monoBtnMute = $('mono-btn-mute');
+            const monoModalEvent = $('mono-modal-event');
+            const monoEventTitle = $('mono-event-title');
+            const monoEventBody = $('mono-event-body');
+            const monoBtnEventOk = $('mono-btn-event-ok');
+            const monoModalResult = $('mono-modal-result');
+            const monoResultList = $('mono-result-list');
+            const monoModalRules = $('mono-modal-rules');
+            const monoBtnRulesLogin = $('mono-btn-rules-login');
+            const monoBtnRulesGame = $('mono-btn-rules-game');
+            const monoBtnCloseRules = $('mono-btn-close-rules');
+
+            function uuid() {
+                return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                    const r = Math.random() * 16 | 0;
+                    const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                    return v.toString(16);
+                });
+            }
+
+            function escapeHtml(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            function loadRecord() {
+                try {
+                    const raw = localStorage.getItem(LS_MONO_RECORD);
+                    if (raw) {
+                        const r = JSON.parse(raw);
+                        monoRecord = {
+                            played: r.played || 0, wins: r.wins || 0,
+                            streak: r.streak || 0, maxStreak: r.maxStreak || 0
+                        };
+                    }
+                } catch (e) {}
+            }
+            function saveRecord() { try { localStorage.setItem(LS_MONO_RECORD, JSON.stringify(monoRecord)); } catch (e) {} }
+            function updateRecord() {
+                monoRecord.played += 1;
+                if (monoRecord.isChampion) {
+                    monoRecord.wins += 1;
+                    monoRecord.streak = (monoRecord.streak || 0) + 1;
+                    if (monoRecord.streak > (monoRecord.maxStreak || 0)) monoRecord.maxStreak = monoRecord.streak;
+                } else {
+                    monoRecord.streak = 0;
+                }
+                delete monoRecord.isChampion;
+                saveRecord();
+            }
+
+            // 24 格棋盤定義
+            const BOARD = [
+                { type: 'start', name: '🏠 星夕烘焙屋總店', color: '#d4af37' },
+                { type: 'property', name: '海霧村海灘', group: '海霧村', groupColor: '#5dade2', price: 1200, rent: [200, 400, 800] },
+                { type: 'property', name: '海霧村燈塔', group: '海霧村', groupColor: '#5dade2', price: 1400, rent: [220, 440, 880] },
+                { type: 'fate', name: '🎴 星夕命運卡', color: '#b48cff' },
+                { type: 'property', name: '利姆薩碼頭', group: '利姆薩', groupColor: '#48c9b0', price: 1600, rent: [260, 520, 1040] },
+                { type: 'property', name: '利姆薩海鮮市集', group: '利姆薩', groupColor: '#48c9b0', price: 1800, rent: [300, 600, 1200] },
+                { type: 'rest', name: '☕ 午茶小憩', color: '#a8e0b8' },
+                { type: 'property', name: '森都茶屋', group: '森都', groupColor: '#58d68d', price: 2000, rent: [340, 680, 1360] },
+                { type: 'property', name: '森都藥草園', group: '森都', groupColor: '#58d68d', price: 2200, rent: [380, 760, 1520] },
+                { type: 'fate', name: '🎴 星夕命運卡', color: '#b48cff' },
+                { type: 'property', name: '沙都黃金街', group: '沙都', groupColor: '#f5b041', price: 2400, rent: [420, 840, 1680] },
+                { type: 'property', name: '沙都寶石商行', group: '沙都', groupColor: '#f5b041', price: 2600, rent: [460, 920, 1840] },
+                { type: 'tax', name: '🍰 甜點稅務局', color: '#ff8a65' },
+                { type: 'property', name: '伊修加德雪景館', group: '伊修加德', groupColor: '#85c1e9', price: 2800, rent: [500, 1000, 2000] },
+                { type: 'property', name: '伊修加德教堂', group: '伊修加德', groupColor: '#85c1e9', price: 3000, rent: [540, 1080, 2160] },
+                { type: 'fate', name: '🎴 星夕命運卡', color: '#b48cff' },
+                { type: 'property', name: '薩雷安甜點學院', group: '薩雷安', groupColor: '#af7ac5', price: 3200, rent: [580, 1160, 2320] },
+                { type: 'property', name: '薩雷安圖書館', group: '薩雷安', groupColor: '#af7ac5', price: 3400, rent: [620, 1240, 2480] },
+                { type: 'rest', name: '☕ 午茶小憩', color: '#a8e0b8' },
+                { type: 'property', name: '海霧村溫泉', group: '海霧村', groupColor: '#5dade2', price: 1500, rent: [240, 480, 960] },
+                { type: 'property', name: '利姆薩燈塔', group: '利姆薩', groupColor: '#48c9b0', price: 1700, rent: [280, 560, 1120] },
+                { type: 'fate', name: '🎴 星夕命運卡', color: '#b48cff' },
+                { type: 'sleep', name: '💤 偷懶打瞌睡區', color: '#b0b0b0' },
+                { type: 'property', name: '森都溫室', group: '森都', groupColor: '#58d68d', price: 2100, rent: [360, 720, 1440] }
+            ];
+
+            const FATE_EVENTS = [
+                { id: '01', title: '幸運星降臨', text: '獲得星夕點心兌換券，+1,500 Gil！', effect: { money: 1500 } },
+                { id: '02', title: '甜點大胃王', text: '參加甜點大胃王比賽獲得獎金，+1,000 Gil！', effect: { money: 1000 } },
+                { id: '03', title: '烤箱壞了', text: '烤箱維修費，-800 Gil。', effect: { money: -800 } },
+                { id: '04', title: '店員加班', text: '慰勞加班店員，-500 Gil。', effect: { money: -500 } },
+                { id: '05', title: '網紅推薦', text: '你的店鋪被網紅推薦，+2,000 Gil！', effect: { money: 2000 } },
+                { id: '06', title: '食材漲價', text: '進貨成本上升，-1,000 Gil。', effect: { money: -1000 } },
+                { id: '07', title: '星夕市集', text: '參加市集擺攤，+1,200 Gil！', effect: { money: 1200 } },
+                { id: '08', title: '誤觸稅務', text: '稅務局抽查，-600 Gil。', effect: { money: -600 } },
+                { id: '09', title: '甜點比賽冠軍', text: '獲得甜點比賽冠軍，+2,500 Gil！', effect: { money: 2500 } },
+                { id: '10', title: '裝潢追加', text: '裝潢費用超支，-1,200 Gil。', effect: { money: -1200 } }
+            ];
+
+            function initMono() {
+                loadRecord();
+                showScreen('screen-mono-login');
+                currentScreen = 'login';
+                monoLoginError.textContent = '';
+            }
+
+            function renderLobbyMono() {
+                monoLobbyRoomCode.textContent = roomCode || '----';
+                const count = players.length;
+                monoLobbyPlayerCount.textContent = count + ' / ' + MAX_PLAYERS + ' 人';
+                let seatsHtml = '';
+                const sorted = [...players].sort((a, b) => {
+                    if (a.isHost) return -1;
+                    if (b.isHost) return 1;
+                    if (a.isAI) return 1;
+                    if (b.isAI) return -1;
+                    return (a.joinedAt || 0) - (b.joinedAt || 0);
+                });
+                for (let i = 0; i < MAX_PLAYERS; i++) {
+                    const p = sorted[i];
+                    if (p) {
+                        seatsHtml += '<div class="mono-seat occupied">' +
+                            '<span class="mono-seat-icon">' + (p.isHost ? '👑' : (p.isAI ? '🤖' : '🎲')) + '</span>' +
+                            '<span class="mono-seat-name">' + escapeHtml(p.name) + (p.id === mySeatId ? ' ⭐' : '') + '</span>' +
+                            '<span class="mono-seat-tag">' + (p.isHost ? '房主' : (p.isAI ? 'AI 店員' : '玩家')) + '</span>' +
+                            '</div>';
+                    } else {
+                        seatsHtml += '<div class="mono-seat">' +
+                            '<span class="mono-seat-icon">✦</span>' +
+                            '<span class="mono-seat-name" style="opacity:0.5;">等待加入…</span>' +
+                            '</div>';
+                    }
+                }
+                monoLobbySeats.innerHTML = seatsHtml;
+
+                if (isHost) {
+                    monoBtnAddAI.style.display = '';
+                    monoBtnStartGame.style.display = '';
+                } else {
+                    monoBtnAddAI.style.display = 'none';
+                    monoBtnStartGame.style.display = 'none';
+                }
+
+                if (count < 2) {
+                    monoLobbyHint.textContent = '至少需要 2 位玩家（或 1 位玩家 + AI 店員）才能開始';
+                    monoBtnStartGame.disabled = true;
+                } else if (isHost) {
+                    monoLobbyHint.textContent = '全員到齊！點擊「開始遊戲」進入甜點棋盤';
+                    monoBtnStartGame.disabled = false;
+                } else {
+                    monoLobbyHint.textContent = '等待房主開始遊戲…';
+                    monoBtnStartGame.disabled = true;
+                }
+            }
+
+            function startHeartbeatMono() {
+                stopHeartbeatMono();
+                if (!isHost) {
+                    helloInterval = setInterval(() => {
+                        if (channel && currentScreen === 'lobby') {
+                            channel.send({ type: 'broadcast', event: 'player_hello', payload: { id: mySeatId, name: myNickname, joinedAt: myJoinedAt } });
+                        }
+                    }, 1000);
+                } else {
+                    hostSyncInterval = setInterval(() => {
+                        if (channel && currentScreen === 'lobby') {
+                            channel.send({ type: 'broadcast', event: 'room_players', payload: { players: players } });
+                        }
+                    }, 2000);
+                }
+            }
+
+            function stopHeartbeatMono() {
+                if (helloInterval) { clearInterval(helloInterval); helloInterval = null; }
+                if (hostSyncInterval) { clearInterval(hostSyncInterval); hostSyncInterval = null; }
+            }
+
+            function connectChannelMono(code) {
+                if (channel) { channel.unsubscribe(); channel = null; }
+                channel = sb.channel('monopoly-' + code, { config: { broadcast: { self: false } } });
+
+                channel.on('broadcast', { event: 'room_players' }, (payload) => {
+                    if (payload.payload && Array.isArray(payload.payload.players)) {
+                        players = payload.payload.players;
+                        if (players.length > 0) {
+                            const hostPlayer = [...players].sort((a, b) => a.joinedAt - b.joinedAt)[0];
+                            isHost = hostPlayer.id === mySeatId;
+                        }
+                        if (currentScreen === 'lobby') renderLobbyMono();
+                    }
+                });
+
+                channel.on('broadcast', { event: 'player_hello' }, (payload) => {
+                    if (!isHost) return;
+                    if (!payload.payload) return;
+                    const p = payload.payload;
+                    if (!p.id || !p.name) return;
+                    if (players.find(x => x.id === p.id)) return;
+                    if (players.length >= MAX_PLAYERS) return;
+                    players.push({ id: p.id, name: p.name, isHost: false, isAI: false, joinedAt: p.joinedAt || Date.now() });
+                    players.sort((a, b) => {
+                        if (a.isHost) return -1;
+                        if (b.isHost) return 1;
+                        return (a.joinedAt || 0) - (b.joinedAt || 0);
+                    });
+                    channel.send({ type: 'broadcast', event: 'room_players', payload: { players: players } });
+                    if (currentScreen === 'lobby') renderLobbyMono();
+                });
+
+                channel.on('broadcast', { event: 'player_leave' }, (payload) => {
+                    if (!isHost) return;
+                    if (!payload.payload || !payload.payload.id) return;
+                    const leaveId = payload.payload.id;
+                    players = players.filter(x => x.id !== leaveId);
+                    channel.send({ type: 'broadcast', event: 'room_players', payload: { players: players } });
+                    if (currentScreen === 'lobby') renderLobbyMono();
+                });
+
+                channel.on('broadcast', { event: 'game_state' }, (payload) => {
+                    if (payload.payload && payload.payload.gameState) {
+                        applyGameStateMono(payload.payload.gameState);
+                    }
+                });
+
+                channel.on('broadcast', { event: 'mono_action' }, (payload) => {
+                    if (!isHost) return;
+                    const data = payload.payload || {};
+                    if (data.action === 'roll') hostHandleRoll(data.seatId);
+                    else if (data.action === 'buy') hostHandleBuy(data.seatId);
+                    else if (data.action === 'upgrade') hostHandleUpgrade(data.seatId);
+                    else if (data.action === 'pay_sleep') hostHandlePaySleep(data.seatId);
+                });
+
+                channel.subscribe((status) => {
+                    if (status === 'SUBSCRIBED') {
+                        if (isHost) channel.send({ type: 'broadcast', event: 'room_players', payload: { players: players } });
+                    }
+                });
+            }
+
+            function leaveRoomMono() {
+                if (channel && roomCode) {
+                    try { channel.send({ type: 'broadcast', event: 'player_leave', payload: { id: mySeatId } }); } catch (e) {}
+                }
+                stopHeartbeatMono();
+                if (channel) { channel.unsubscribe(); channel = null; }
+                players = []; gameState = null;
+                roomCode = ''; isHost = false;
+            }
+
+            function generateRoomCode() { return String(Math.floor(1000 + Math.random() * 9000)); }
+
+            // 建立/加入
+            monoBtnCreateRoom.addEventListener('click', () => {
+                const nick = monoInputNickname.value.trim();
+                if (!nick) { monoLoginError.textContent = '請輸入角色暱稱'; return; }
+                monoLoginError.textContent = '';
+                myNickname = nick; mySeatId = uuid(); myJoinedAt = Date.now();
+                roomCode = generateRoomCode(); isHost = true;
+                players = [{ id: mySeatId, name: myNickname, isHost: true, isAI: false, joinedAt: myJoinedAt }];
+                showScreen('screen-mono-lobby'); currentScreen = 'lobby';
+                renderLobbyMono(); connectChannelMono(roomCode); startHeartbeatMono();
+            });
+
+            monoBtnJoinRoom.addEventListener('click', () => {
+                const nick = monoInputNickname.value.trim();
+                const code = monoInputRoomCode.value.trim();
+                if (!nick) { monoLoginError.textContent = '請輸入角色暱稱'; return; }
+                if (!code || code.length !== 4) { monoLoginError.textContent = '請輸入 4 碼房號'; return; }
+                monoLoginError.textContent = '';
+                myNickname = nick; mySeatId = uuid(); myJoinedAt = Date.now();
+                roomCode = code; isHost = false;
+                players = [{ id: mySeatId, name: myNickname, isHost: false, isAI: false, joinedAt: myJoinedAt }];
+                showScreen('screen-mono-lobby'); currentScreen = 'lobby';
+                renderLobbyMono(); connectChannelMono(roomCode); startHeartbeatMono();
+            });
+
+            monoBtnAddAI.addEventListener('click', () => {
+                if (!isHost) return;
+                if (players.length >= MAX_PLAYERS) { showToast('牌桌已滿'); return; }
+                const aiIndex = players.filter(p => p.isAI).length + 1;
+                players.push({
+                    id: 'ai-' + uuid(),
+                    name: 'AI 店員 ' + aiIndex,
+                    isHost: false, isAI: true,
+                    joinedAt: Date.now()
+                });
+                channel.send({ type: 'broadcast', event: 'room_players', payload: { players: players } });
+                renderLobbyMono();
+            });
+
+            monoBtnCopyCode.addEventListener('click', () => {
+                navigator.clipboard.writeText(roomCode).then(() => showToast('已複製房號：' + roomCode)).catch(() => showToast('房號：' + roomCode));
+            });
+
+            monoBtnLeaveLobby.addEventListener('click', () => {
+                leaveRoomMono();
+                showScreen('screen-mono-login'); currentScreen = 'login';
+            });
+
+            $('btn-mono-back-home-login').addEventListener('click', () => { leaveRoomMono(); showScreen('screen-home'); });
+            $('btn-mono-back-home-lobby').addEventListener('click', () => { leaveRoomMono(); showScreen('screen-home'); });
+            $('btn-mono-back-home-game').addEventListener('click', () => { leaveRoomMono(); showScreen('screen-home'); });
+            $('mono-btn-back-home-result').addEventListener('click', () => { monoModalResult.classList.remove('show'); leaveRoomMono(); showScreen('screen-home'); });
+
+            monoBtnMute.addEventListener('click', () => {
+                muted = !muted;
+                monoBtnMute.textContent = muted ? '🔇' : '🔊';
+            });
+
+            function openRulesMono() { monoModalRules.classList.add('show'); }
+            monoBtnRulesLogin.addEventListener('click', openRulesMono);
+            monoBtnRulesGame.addEventListener('click', openRulesMono);
+            monoBtnCloseRules.addEventListener('click', () => monoModalRules.classList.remove('show'));
+            monoModalRules.addEventListener('click', (e) => { if (e.target === monoModalRules) monoModalRules.classList.remove('show'); });
+
+            monoBtnEventOk.addEventListener('click', () => {
+                monoModalEvent.classList.remove('show');
+                if (isHost) {
+                    channel.send({ type: 'broadcast', event: 'game_state', payload: { gameState: gameState } });
+                }
+            });
+
+            // ===== 遊戲狀態 =====
+            function createInitialGameState(playerList) {
+                return {
+                    round: 1,
+                    currentTurnIndex: 0,
+                    phase: 'playing',
+                    players: playerList.map((p, i) => ({
+                        seatId: p.id,
+                        name: p.name,
+                        isHost: p.isHost,
+                        isAI: !!p.isAI,
+                        money: START_MONEY,
+                        pos: 0,
+                        properties: [],
+                        skipTurns: 0,
+                        bankrupt: false,
+                        lastRoll: 0,
+                        hasRolled: false
+                    })),
+                    log: ['🎲 甜點大富翁開始！'],
+                    pendingEvent: null,
+                    finished: false
+                };
+            }
+
+            function broadcastGameStateMono(state) {
+                if (!channel) return;
+                gameState = state;
+                const send = () => {
+                    if (channel) channel.send({ type: 'broadcast', event: 'game_state', payload: { gameState: state } });
+                };
+                send();
+                setTimeout(send, 300);
+                setTimeout(send, 800);
+                applyGameStateMono(state);
+            }
+
+            function applyGameStateMono(state) {
+                if (!state) return;
+                gameState = state;
+                if (currentScreen === 'lobby') {
+                    showScreen('screen-mono-game'); currentScreen = 'game';
+                    stopHeartbeatMono();
+                }
+                if (state.finished) {
+                    renderMonoBoard();
+                    renderMonoSidebar();
+                    renderMonoActionBar();
+                    renderMonoLog();
+                    showMonoResult(state);
+                    return;
+                }
+                if (state.pendingEvent && isHost) {
+                    showMonoEvent(state.pendingEvent);
+                }
+                renderMonoBoard();
+                renderMonoSidebar();
+                renderMonoActionBar();
+                renderMonoLog();
+                monoRoundBadge.textContent = '第 ' + state.round + ' 回合';
+                monoGameRoomCode.textContent = roomCode;
+            }
+
+            function renderMonoBoard() {
+                if (!gameState) return;
+                let html = '';
+                const cellPositions = [
+                    { col: '1', row: '1' }, { col: '2', row: '1' }, { col: '3', row: '1' }, { col: '4', row: '1' }, { col: '5', row: '1' }, { col: '6', row: '1' }, { col: '7', row: '1' },
+                    { col: '7', row: '2' }, { col: '7', row: '3' }, { col: '7', row: '4' }, { col: '7', row: '5' }, { col: '7', row: '6' },
+                    { col: '7', row: '7' }, { col: '6', row: '7' }, { col: '5', row: '7' }, { col: '4', row: '7' }, { col: '3', row: '7' }, { col: '2', row: '7' }, { col: '1', row: '7' },
+                    { col: '1', row: '6' }, { col: '1', row: '5' }, { col: '1', row: '4' }, { col: '1', row: '3' }, { col: '1', row: '2' }
+                ];
+
+                BOARD.forEach((cell, i) => {
+                    const pos = cellPositions[i];
+                    const owners = gameState.players.filter(p => p.properties.some(pr => pr.pos === i));
+                    const owner = owners[0];
+                    const tokens = gameState.players.filter(p => p.pos === i && !p.bankrupt).map(p =>
+                        '<span class="mono-token" title="' + escapeHtml(p.name) + '">' + (p.isAI ? '🤖' : p.name.charAt(0)) + '</span>'
+                    ).join('');
+                    
+                    let sub = '';
+                    if (cell.type === 'property') {
+                        if (owner) {
+                            const prop = owner.properties.find(pr => pr.pos === i);
+                            sub = '<div class="mono-cell-owner" style="font-size:0.55rem;">' + escapeHtml(owner.name) + ' Lv.' + (prop.level || 1) + '</div>';
+                        } else {
+                            sub = '<div class="mono-cell-price">💰 ' + cell.price.toLocaleString() + '</div>';
+                        }
+                    } else if (cell.type === 'start') sub = '<div class="mono-cell-sub">經過 +2000</div>';
+                    else if (cell.type === 'fate') sub = '<div class="mono-cell-sub">抽卡</div>';
+                    else if (cell.type === 'tax') sub = '<div class="mono-cell-sub">稅 800</div>';
+                    else if (cell.type === 'sleep') sub = '<div class="mono-cell-sub">暫停/500</div>';
+                    else if (cell.type === 'rest') sub = '<div class="mono-cell-sub">休息</div>';
+
+                    html += `<div class="mono-cell${cell.type === 'start' || cell.type === 'tax' ? ' corner' : ''}${owner ? ' owned' : ''}" style="grid-column: ${pos.col}; grid-row: ${pos.row};">
+                        ${cell.groupColor ? `<div class="mono-cell-color" style="background:${cell.groupColor}"></div>` : ''}
+                        <div class="mono-cell-name">${cell.name}</div>
+                        ${sub}
+                        <div class="mono-tokens">${tokens}</div>
+                    </div>`;
+                });
+
+                // 插入正中央 5x5 舞台
+                html += `<div class="mono-center-stage" id="mono-center-stage">
+                    <div class="mono-stage-title">✦ 星夕烘焙屋 ✦</div>
+                    <div style="font-size:0.75rem; color:var(--text-dim);">艾歐澤亞甜點大富翁</div>
+                    <div class="mono-dice-icon">🎲</div>
+                    <div class="mono-stage-actions" id="mono-center-actions">
+                        <!-- 由 renderMonoActionBar 動態填入按鈕 -->
+                    </div>
+                    <div class="mono-log-mini" id="mono-log-mini"></div>
+                </div>`;
+
+                monoBoard.innerHTML = html;
+                renderMonoActionBar();
+                renderMonoLog();
+            }
+
+            function renderMonoSidebar() {
+                if (!gameState) return;
+                let html = '';
+                gameState.players.forEach((p, idx) => {
+                    const isActive = idx === gameState.currentTurnIndex;
+                    html += '<div class="mono-player-card' + (isActive ? ' active' : '') + '">' +
+                        '<div class="mono-pc-name">' + (p.isAI ? '🤖 ' : '🎲 ') + escapeHtml(p.name) + (p.bankrupt ? ' 💀' : '') + (isActive ? ' ⭐' : '') + '</div>' +
+                        '<div class="mono-pc-money">💰 ' + p.money.toLocaleString() + ' Gil</div>' +
+                        '<div class="mono-pc-pos">📍 ' + BOARD[p.pos].name + (p.skipTurns > 0 ? '（暫停 ' + p.skipTurns + ' 回合）' : '') + '</div>' +
+                        '<div class="mono-pc-pos">🏪 店鋪 ' + p.properties.length + ' 間</div>' +
+                        '</div>';
+                });
+                monoSidebar.innerHTML = html;
+            }
+
+            function renderMonoActionBar() {
+                if (!gameState) return;
+                const container = document.getElementById('mono-center-actions');
+                if (!container) return;
+                
+                const me = gameState.players.find(p => p.seatId === mySeatId);
+                const current = gameState.players[gameState.currentTurnIndex];
+                let html = '';
+
+                if (gameState.finished) {
+                    html = '<span class="mono-badge">遊戲結束</span>';
+                } else if (!me || me.bankrupt) {
+                    html = '<span class="mono-badge">💀 你已破產，觀戰中…</span>';
+                } else if (current && current.seatId === mySeatId) {
+                    if (gameState.pendingEvent) {
+                        html = '<span class="mono-badge">請先確認事件</span>';
+                    } else if (me.skipTurns > 0) {
+                        html = '<button class="btn btn-primary" onclick="window._monoSkip()">💤 跳過回合</button>';
+                    } else {
+                        // 主要擲骰按鈕
+                        html = '<button class="btn btn-primary" onclick="window._monoRoll()" ' + (me.hasRolled ? 'disabled' : '') + '>🎲 擲出星光骰子（1～6）</button>';
+                        
+                        // 地產操作
+                        const curPos = me.pos;
+                        const myPropHere = me.properties.find(pr => pr.pos === curPos);
+                        if (myPropHere && myPropHere.level < 3) {
+                            html += '<button class="btn" onclick="window._monoUpgrade()" ' + (me.hasRolled ? 'style="display:none;"' : '') + '>⬆️ 升級店鋪（' + (myPropHere.level * 800) + ' Gil）</button>';
+                        }
+                        const cell = BOARD[me.pos];
+                        if (cell.type === 'property' && !me.properties.some(pr => pr.pos === me.pos)) {
+                            html += '<button class="btn" onclick="window._monoBuy()" ' + (me.hasRolled ? 'style="display:none;"' : '') + '>💰 購買店面（' + cell.price.toLocaleString() + ' Gil）</button>';
+                        }
+                        if (cell.type === 'sleep' && me.skipTurns > 0) {
+                            html += '<button class="btn" onclick="window._monoPaySleep()">☕ 付 500 Gil 買咖啡醒腦</button>';
+                        }
+                    }
+                } else {
+                    html = '<span class="mono-badge">⏳ 等待 ' + (current ? escapeHtml(current.name) : '') + ' 行動…</span>';
+                }
+                container.innerHTML = html;
+            }
+
+            function renderMonoLog() {
+                if (!gameState) return;
+                const miniLog = document.getElementById('mono-log-mini');
+                const fullLog = document.getElementById('mono-log');
+                const logContent = gameState.log.slice(-5).map(l => '<div class="mono-log-entry">' + l + '</div>').join('');
+                
+                if (miniLog) miniLog.innerHTML = logContent;
+                if (fullLog) fullLog.innerHTML = logContent;
+            }
+
+            function showMonoEvent(evt) {
+                monoEventTitle.textContent = '🎴 星夕命運卡';
+                monoEventBody.innerHTML = '<div class="mono-fate-card">' +
+                    '<img src="cards/card_' + evt.id + '.webp" alt="fate" onerror="this.style.display=\'none\';this.parentElement.style.background=\'linear-gradient(135deg,#1a2238,#2a3455)\';">' +
+                    '<div class="mono-fate-title">' + evt.title + '</div>' +
+                    '<div class="mono-fate-text">' + evt.text + '</div>' +
+                    '</div>';
+                monoModalEvent.classList.add('show');
+            }
+
+            function showMonoResult(state) {
+                const sorted = [...state.players].sort((a, b) => {
+                    const aVal = a.money + a.properties.reduce((s, pr) => s + BOARD[pr.pos].price * (pr.level || 1), 0);
+                    const bVal = b.money + b.properties.reduce((s, pr) => s + BOARD[pr.pos].price * (pr.level || 1), 0);
+                    return bVal - aVal;
+                });
+                let html = '';
+                sorted.forEach((p, idx) => {
+                    const total = p.money + p.properties.reduce((s, pr) => s + BOARD[pr.pos].price * (pr.level || 1), 0);
+                    html += '<div class="result-row' + (idx === 0 ? ' is-winner-row' : '') + '">' +
+                        '<span class="result-rank">' + (idx === 0 ? '👑' : (idx + 1)) + '</span>' +
+                        '<span class="result-name">' + escapeHtml(p.name) + (p.seatId === mySeatId ? ' ⭐' : '') + '</span>' +
+                        '<span class="result-score">' + total.toLocaleString() + ' Gil</span>' +
+                        '</div>';
+                });
+                monoResultList.innerHTML = html;
+                const me = state.players.find(p => p.seatId === mySeatId);
+                const champion = sorted[0];
+                monoRecord.isChampion = champion && champion.seatId === mySeatId;
+                updateRecord();
+                monoModalResult.classList.add('show');
+            }
+
+            function nextTurnMono(state) {
+                if (!state || state.finished) return;
+                state.players[state.currentTurnIndex].hasRolled = false;
+                let next = state.currentTurnIndex;
+                do {
+                    next = (next + 1) % state.players.length;
+                } while (state.players[next].bankrupt);
+                
+                state.currentTurnIndex = next;
+                if (next === 0) {
+                    state.round += 1;
+                    if (state.round > MAX_ROUNDS) {
+                        state.finished = true;
+                        state.log.push('🏁 已達 ' + MAX_ROUNDS + ' 回合，結算總資產！');
+                    }
+                }
+
+                broadcastGameStateMono(state);
+                checkAITurn(state);
+            }
+
+            function checkAITurn(state) {
+                if (!state || state.finished) return;
+                const current = state.players[state.currentTurnIndex];
+                if (current.isAI && !current.bankrupt) {
+                    setTimeout(() => {
+                        if (!state.finished) {
+                            hostHandleRoll(current.seatId);
+                        }
+                    }, 1000);
+                }
+            }
+
+            function checkBankruptMono() {
+                if (!gameState) return;
+                gameState.players.forEach(p => {
+                    if (!p.bankrupt && p.money <= 0) {
+                        p.bankrupt = true;
+                        gameState.log.push('💀 <span class="highlight">' + escapeHtml(p.name) + '</span> 破產了！');
+                    }
+                });
+                const alive = gameState.players.filter(p => !p.bankrupt);
+                if (alive.length <= 1) {
+                    gameState.finished = true;
+                    gameState.log.push('🏁 遊戲結束！');
+                }
+            }
+
+            // ===== 房主裁判 =====
+            function hostHandleRoll(seatId) {
+                if (!isHost || !gameState || gameState.finished) return;
+                const player = gameState.players[gameState.currentTurnIndex];
+                if (!player || player.seatId !== seatId) return;
+                if (player.hasRolled) return;
+
+                if (player.skipTurns > 0) {
+                    player.skipTurns--;
+                    player.hasRolled = true;
+                    gameState.log.push('💤 ' + escapeHtml(player.name) + ' 跳過本回合');
+                    broadcastGameStateMono(gameState);
+                    nextTurnMono(gameState);
+                    return;
+                }
+
+                const dice = Math.floor(Math.random() * 6) + 1;
+                player.lastRoll = dice;
+                player.hasRolled = true;
+                
+                const oldPos = player.pos;
+                let newPos = (player.pos + dice) % BOARD.length;
+                if (newPos < oldPos) {
+                    player.money += PASS_START_BONUS;
+                    gameState.log.push('🏠 ' + escapeHtml(player.name) + ' 經過起點，+' + PASS_START_BONUS + ' Gil');
+                }
+                player.pos = newPos;
+                gameState.log.push('🎲 <span class="highlight">' + escapeHtml(player.name) + '</span> 擲出 ' + dice + ' 點，抵達「' + BOARD[newPos].name + '」');
+                handleLandingMono(player, newPos);
+                checkBankruptMono();
+                broadcastGameStateMono(gameState);
+            }
+
+            function hostHandleBuy(seatId) {
+                if (!isHost || !gameState) return;
+                const player = gameState.players[gameState.currentTurnIndex];
+                if (!player || player.seatId !== seatId) return;
+                const cell = BOARD[player.pos];
+                if (cell.type !== 'property') return;
+                if (player.properties.some(pr => pr.pos === player.pos)) return;
+                if (player.money < cell.price) { showToast('資金不足'); return; }
+                player.money -= cell.price;
+                player.properties.push({ pos: player.pos, level: 1 });
+                gameState.log.push('🏪 ' + escapeHtml(player.name) + ' 購買了「' + cell.name + '」（-' + cell.price + ' Gil）');
+                broadcastGameStateMono(gameState);
+                nextTurnMono(gameState);
+            }
+
+            function hostHandleUpgrade(seatId) {
+                if (!isHost || !gameState) return;
+                const player = gameState.players[gameState.currentTurnIndex];
+                if (!player || player.seatId !== seatId) return;
+                const prop = player.properties.find(pr => pr.pos === player.pos);
+                if (!prop || prop.level >= 3) return;
+                const cost = prop.level * 800;
+                if (player.money < cost) { showToast('資金不足'); return; }
+                player.money -= cost;
+                prop.level += 1;
+                const cell = BOARD[player.pos];
+                gameState.log.push('⬆️ ' + escapeHtml(player.name) + ' 將「' + cell.name + '」升級為 Lv.' + prop.level + '（-' + cost + ' Gil）');
+                broadcastGameStateMono(gameState);
+                nextTurnMono(gameState);
+            }
+
+            function hostHandlePaySleep(seatId) {
+                if (!isHost || !gameState) return;
+                const player = gameState.players[gameState.currentTurnIndex];
+                if (!player || player.seatId !== seatId) return;
+                if (player.money < 500) return;
+                player.money -= 500;
+                player.skipTurns = 0;
+                gameState.log.push('☕ ' + escapeHtml(player.name) + ' 付了 500 Gil 買咖啡，解除打瞌睡！');
+                broadcastGameStateMono(gameState);
+                nextTurnMono(gameState);
+            }
+
+            function handleLandingMono(player, pos) {
+                const cell = BOARD[pos];
+                if (cell.type === 'start') {
+                    player.money += PASS_START_BONUS;
+                    gameState.log.push('🏠 ' + escapeHtml(player.name) + ' 停留在起點，+' + PASS_START_BONUS + ' Gil');
+                    nextTurnMono(gameState);
+                } else if (cell.type === 'property') {
+                    const owner = gameState.players.find(p => p.properties.some(pr => pr.pos === pos));
+                    if (owner && owner.seatId !== player.seatId) {
+                        const prop = owner.properties.find(pr => pr.pos === pos);
+                        const rent = cell.rent[Math.min(prop.level - 1, 2)];
+                        player.money -= rent;
+                        owner.money += rent;
+                        gameState.log.push('💸 ' + escapeHtml(player.name) + ' 踩到 ' + escapeHtml(owner.name) + ' 的「' + cell.name + '」，支付過路費 ' + rent + ' Gil');
+                        nextTurnMono(gameState);
+                    } else if (!owner) {
+                        gameState.log.push('🏪 「' + cell.name + '」是無主店面，可購買！');
+                    } else {
+                        nextTurnMono(gameState);
+                    }
+                } else if (cell.type === 'fate') {
+                    const evt = FATE_EVENTS[Math.floor(Math.random() * FATE_EVENTS.length)];
+                    player.money += evt.effect.money;
+                    gameState.pendingEvent = { id: evt.id, title: evt.title, text: evt.text };
+                    gameState.log.push('🎴 ' + escapeHtml(player.name) + ' 抽到命運卡「' + evt.title + '」');
+                } else if (cell.type === 'tax') {
+                    player.money -= 800;
+                    gameState.log.push('🍰 ' + escapeHtml(player.name) + ' 繳納甜點稅 800 Gil');
+                    nextTurnMono(gameState);
+                } else if (cell.type === 'sleep') {
+                    player.skipTurns = 1;
+                    gameState.log.push('💤 ' + escapeHtml(player.name) + ' 在打瞌睡區睡著了，暫停 1 回合（或付 500 Gil 醒腦）');
+                    nextTurnMono(gameState);
+                } else if (cell.type === 'rest') {
+                    gameState.log.push('☕ ' + escapeHtml(player.name) + ' 在午茶小憩休息，免費！');
+                    nextTurnMono(gameState);
+                }
+            }
+
+            // ===== 玩家操作 =====
+            window._monoRoll = function() {
+                if (!gameState || gameState.finished) return;
+                const me = gameState.players.find(p => p.seatId === mySeatId);
+                const current = gameState.players[gameState.currentTurnIndex];
+                if (!me || !current || current.seatId !== mySeatId) return;
+                if (isHost) hostHandleRoll(mySeatId);
+                else channel.send({ type: 'broadcast', event: 'mono_action', payload: { action: 'roll', seatId: mySeatId } });
+            };
+
+            window._monoBuy = function() {
+                if (!gameState || gameState.finished) return;
+                if (isHost) hostHandleBuy(mySeatId);
+                else channel.send({ type: 'broadcast', event: 'mono_action', payload: { action: 'buy', seatId: mySeatId } });
+            };
+
+            window._monoUpgrade = function() {
+                if (!gameState || gameState.finished) return;
+                if (isHost) hostHandleUpgrade(mySeatId);
+                else channel.send({ type: 'broadcast', event: 'mono_action', payload: { action: 'upgrade', seatId: mySeatId } });
+            };
+
+            window._monoPaySleep = function() {
+                if (!gameState || gameState.finished) return;
+                if (isHost) hostHandlePaySleep(mySeatId);
+                else channel.send({ type: 'broadcast', event: 'mono_action', payload: { action: 'pay_sleep', seatId: mySeatId } });
+            };
+
+            window._monoSkip = function() {
+                if (!gameState || gameState.finished) return;
+                if (isHost) {
+                    const player = gameState.players[gameState.currentTurnIndex];
+                    if (player) { player.skipTurns = 0; nextTurnMono(gameState); }
+                }
+            };
+
+            // 再來一局
+            $('mono-btn-rematch').addEventListener('click', () => {
+                monoModalResult.classList.remove('show');
+                if (!isHost) { showToast('請等待房主重新開始'); return; }
+                if (!gameState) return;
+                const newState = createInitialGameState(players);
+                broadcastGameStateMono(newState);
+            });
+
+            monoBtnStartGame.addEventListener('click', () => {
+                if (!isHost) return;
+                if (players.length < 2) { showToast('至少需要 2 位玩家（含 AI）'); return; }
+                const state = createInitialGameState(players);
+                broadcastGameStateMono(state);
+                showScreen('screen-mono-game'); currentScreen = 'game';
+                stopHeartbeatMono();
+                checkAITurn(state);
+            });
+
+            window._monoInit = initMono;
+            window._monoLeaveRoom = leaveRoomMono;
+
+            window.addEventListener('beforeunload', () => {
+                if (channel && roomCode) {
+                    try { channel.send({ type: 'broadcast', event: 'player_leave', payload: { id: mySeatId } }); } catch (e) {}
+                }
+                stopHeartbeatMono();
+                if (channel) channel.unsubscribe();
+            });
+        })();
+    </script>
+</body>
+</html>
