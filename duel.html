@@ -4050,8 +4050,16 @@
                 monoModalResult.classList.add('show');
             }
 
-            function nextTurnMono(state) {
+                    function nextTurnMono(state) {
                 if (!state || state.finished) return;
+
+                // 【防重複推進】時間戳防抖鎖：350ms 內的重複呼叫直接忽略
+                const now = Date.now();
+                if (window._lastTurnSwitchAt && (now - window._lastTurnSwitchAt) < 350) {
+                    return;
+                }
+                window._lastTurnSwitchAt = now;
+
                 state.players[state.currentTurnIndex].hasRolled = false;
                 let next = state.currentTurnIndex;
                 do {
@@ -4071,22 +4079,26 @@
                 checkAITurn(state);
             }
 
-            function checkAITurn(state) {
+                        function checkAITurn(state) {
                 if (!state || state.finished) return;
                 const current = state.players[state.currentTurnIndex];
                 if (current.isAI && !current.bankrupt) {
-                    setTimeout(() => {
-                        if (!state.finished) {
-                            if (current.jailTurns > 0) {
-                                // AI 在地下室：有特赦令就用、有錢就付、否則等
-                                const hasPardon = current.hand && current.hand.some(c => c.key === 'pardon');
-                                if (hasPardon) { hostHandleJailPay(current.seatId, true); return; }
-                                if (current.money >= JAIL_FEE) { hostHandleJailPay(current.seatId); return; }
-                                hostHandleJailWait(current.seatId);
-                                return;
-                            }
-                            hostHandleRoll(current.seatId);
+                    // 【防重複推進】啟動新 AI 計時器前，先清除任何殘留舊計時器
+                    if (window._aiActionTimer) { clearTimeout(window._aiActionTimer); window._aiActionTimer = null; }
+                    window._aiActionTimer = setTimeout(() => {
+                        window._aiActionTimer = null;
+                        if (!state || state.finished) return;
+                        // 身分校驗：確認現在仍輪到這位 AI，避免舊計時器誤觸
+                        if (gameState.players[gameState.currentTurnIndex].seatId !== current.seatId) return;
+                        if (current.jailTurns > 0) {
+                            // AI 在地下室：有特赦令就用、有錢就付、否則等
+                            const hasPardon = current.hand && current.hand.some(c => c.key === 'pardon');
+                            if (hasPardon) { hostHandleJailPay(current.seatId, true); return; }
+                            if (current.money >= JAIL_FEE) { hostHandleJailPay(current.seatId); return; }
+                            hostHandleJailWait(current.seatId);
+                            return;
                         }
+                        hostHandleRoll(current.seatId);
                     }, 1000);
                 }
             }
@@ -4388,24 +4400,27 @@
                                 const cost = myProp.level * 800;
                                 gameState.log.push('🏪 回到自己的「' + cell.name + '」，AI 評估升級中...');
                                 broadcastGameStateMono(gameState);
-                                setTimeout(() => {
-                                    if (!gameState || gameState.finished) return;
-                                    if (player.money >= cost + 1000) {
-                                        player.money -= cost;
-                                        myProp.level += 1;
-                                        gameState.log.push('⬆️ ' + escapeHtml(player.name) + ' 自動將「' + cell.name + '」升級為 Lv.' + myProp.level + '（-' + cost + ' Gil）');
-                                    } else {
-                                        gameState.log.push('💸 ' + escapeHtml(player.name) + ' 資金不足（需 ' + cost + ' + 1,000 預備金），放棄升級「' + cell.name + '」');
-                                    }
-                                    checkBankruptMono();
-                                    broadcastGameStateMono(gameState);
-                                    nextTurnMono(gameState);
-                                }, 800);
-                                return true;
-                            }
-                        }
-                        gameState.log.push('🏪 回到自己的「' + cell.name + '」，可升級...');
-                        return false;
+                                                                            if (window._aiActionTimer) { clearTimeout(window._aiActionTimer); window._aiActionTimer = null; }
+            window._aiActionTimer = setTimeout(() => {
+                window._aiActionTimer = null;
+                if (!gameState || gameState.finished) return;
+                if (gameState.players[gameState.currentTurnIndex].seatId !== player.seatId) return;
+                if (player.money >= cost + 1000) {
+                    player.money -= cost;
+                    myProp.level += 1;
+                    gameState.log.push('⬆️ ' + escapeHtml(player.name) + ' 自動將「' + cell.name + '」升級為 Lv.' + myProp.level + ' (-' + cost + ' Gil)');
+                } else {
+                    gameState.log.push('💸 ' + escapeHtml(player.name) + ' 資金不足，放棄升級「' + cell.name + '」');
+                }
+                checkBankruptMono();
+                broadcastGameStateMono(gameState);
+                nextTurnMono(gameState);
+            }, 800);
+            return true;
+        }
+    }
+    gameState.log.push('🏠 回到自己的「' + cell.name + '」，可升級...');
+    return false;
                     }
                                 } else if (cell.type === 'fate') {
                     // 【修復③】命運格：抽能力卡（統一入口）＋ 隨機事件
