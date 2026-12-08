@@ -4337,7 +4337,7 @@
                     gameState.log.push('🏠 ' + escapeHtml(player.name) + ' 停留在起點，+' + PASS_START_BONUS + ' Gil');
                     nextTurnMono(gameState);
                     return true;
-                } else if (cell.type === 'property') {
+                               } else if (cell.type === 'property') {
                     const owner = gameState.players.find(p => p.properties.some(pr => pr.pos === pos));
                     if (owner && owner.seatId !== player.seatId) {
                         const prop = owner.properties.find(pr => pr.pos === pos);
@@ -4355,9 +4355,55 @@
                         nextTurnMono(gameState);
                         return true;
                     } else if (!owner) {
+                        // 【新增】AI 店員自動購買決策
+                        if (player.isAI) {
+                            gameState.log.push('🏪 「' + cell.name + '」是無主店面，AI 評估中...');
+                            broadcastGameStateMono(gameState);
+                            setTimeout(() => {
+                                if (!gameState || gameState.finished) return;
+                                if (player.money >= cell.price + 1000) {
+                                    player.money -= cell.price;
+                                    player.properties.push({ pos: player.pos, level: 1 });
+                                    gameState.log.push('🏪 ' + escapeHtml(player.name) + ' 自動購買了「' + cell.name + '」（-' + cell.price + ' Gil）');
+                                    const monoGroups = getMonopolyGroups(gameState, player);
+                                    if (monoGroups[cell.group]) {
+                                        gameState.log.push('👑 ' + escapeHtml(player.name) + ' 完成「' + cell.group + '」同色壟斷！該色系過路費 ×2！');
+                                    }
+                                } else {
+                                    gameState.log.push('💸 ' + escapeHtml(player.name) + ' 資金不足（需 ' + cell.price + ' + 1,000 預備金），放棄購買「' + cell.name + '」');
+                                }
+                                checkBankruptMono();
+                                broadcastGameStateMono(gameState);
+                                nextTurnMono(gameState);
+                            }, 800);
+                            return true;
+                        }
                         gameState.log.push('🏪 「' + cell.name + '」是無主店面，等待購買...');
                         return false;
                     } else {
+                        // 【新增】AI 店員自動升級決策
+                        if (player.isAI) {
+                            const myProp = player.properties.find(pr => pr.pos === pos);
+                            if (myProp && myProp.level < 3) {
+                                const cost = myProp.level * 800;
+                                gameState.log.push('🏪 回到自己的「' + cell.name + '」，AI 評估升級中...');
+                                broadcastGameStateMono(gameState);
+                                setTimeout(() => {
+                                    if (!gameState || gameState.finished) return;
+                                    if (player.money >= cost + 1000) {
+                                        player.money -= cost;
+                                        myProp.level += 1;
+                                        gameState.log.push('⬆️ ' + escapeHtml(player.name) + ' 自動將「' + cell.name + '」升級為 Lv.' + myProp.level + '（-' + cost + ' Gil）');
+                                    } else {
+                                        gameState.log.push('💸 ' + escapeHtml(player.name) + ' 資金不足（需 ' + cost + ' + 1,000 預備金），放棄升級「' + cell.name + '」');
+                                    }
+                                    checkBankruptMono();
+                                    broadcastGameStateMono(gameState);
+                                    nextTurnMono(gameState);
+                                }, 800);
+                                return true;
+                            }
+                        }
                         gameState.log.push('🏪 回到自己的「' + cell.name + '」，可升級...');
                         return false;
                     }
@@ -4389,7 +4435,17 @@
                     gameState.log.push('🚨 ' + escapeHtml(player.name) + ' 誤闖禁區，被送進 🦈 鯊鯊地下室關押 ' + JAIL_ROUNDS + ' 回合！（暫移回起點）');
                     nextTurnMono(gameState);
                     return true;
-                } else if (cell.type === 'wheel') {
+                              } else if (cell.type === 'wheel') {
+                    // 【新增】AI 店員不賭輪盤，直接路過
+                    if (player.isAI) {
+                        gameState.log.push('🎰 ' + escapeHtml(player.name) + ' 踩到鯊鯊輪盤，AI 選擇不賭直接路過');
+                        broadcastGameStateMono(gameState);
+                        setTimeout(() => {
+                            if (!gameState || gameState.finished) return;
+                            nextTurnMono(gameState);
+                        }, 600);
+                        return true;
+                    }
                     gameState.pendingWheel = { seatId: player.seatId, bet: WHEEL_BET };
                     gameState.log.push('🎰 ' + escapeHtml(player.name) + ' 踩到鯊鯊輪盤，等待押注...');
                     return false;
