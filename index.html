@@ -1263,10 +1263,19 @@ body.admin .add-card{display:flex}
         <input type="number" id="totalCardsInput" min="1" step="1" value="21" style="width:100px;">
         <span style="font-size:11px;color:var(--ink-soft);opacity:.7">(上限為 cards/ 資料夾內的圖片總數)</span>
       </div>
-      <div class="gacha-threshold-row">
+            <div class="gacha-threshold-row">
         <label>每抽消費門檻 (Gil)：</label>
         <input type="number" id="gachaThresholdInput" min="0" step="1000" value="20000">
         <span style="font-size:11px;color:var(--ink-soft);opacity:.7">(0 = 不限金額)</span>
+      </div>
+
+      <!-- 🎮 小遊戲公開可用卡池範圍 -->
+      <div class="gacha-threshold-row">
+        <label>🎮 小遊戲公開可用卡池範圍：</label>
+        <input type="text" id="adminGameCardRangeInput" value="1-22" placeholder="輸入允許在小遊戲出現的卡號或範圍，如 1-22, 25-30；未列入的訂製卡如 98, 99 絕不會出現在小遊戲中" style="width:100%;max-width:420px;text-align:left;font-family:'Noto Serif TC',serif;font-size:13px;">
+      </div>
+      <div style="font-size:11px;color:var(--ink-soft);opacity:.65;line-height:1.6;margin-top:-6px;margin-bottom:4px;">
+        支援逗號分隔與範圍（例：<b>1-22, 25-30, 33</b>）。未列入的卡號（如訂製卡 98、99）不會出現在小遊戲中。
       </div>
 
       <!-- 多系列卡包管理 -->
@@ -1585,7 +1594,8 @@ const DEFAULT_CARD_SERIES = [{ id: 's1', name: '系列一 · 星夕初遇', star
 let cardSeries = JSON.parse(JSON.stringify(DEFAULT_CARD_SERIES));
 let cardStats = {};
 for(let i=1; i<=21; i++) cardStats[i] = { stars: 3, attr: 'star', job: 'baker', title: '', desc: '' };
-
+// 🎮 小遊戲公開可用卡池範圍（存於 card_stats.game_card_range）
+let gameCardRange = '1-22';
 const STAR_OPTIONS = [
   { v: 3, label: '★★★ 3星 (Cost 2)' },
   { v: 4, label: '★★★★ 4星 (Cost 3)' },
@@ -1996,7 +2006,7 @@ async function loadAllFromSupabase(){
         cardSeries = [{ id: 's1', name: '系列一 · 星夕初遇', start: 1, end: totalCards }];
       }
 
-      let loadedStats = settingsRows.card_stats;
+            let loadedStats = settingsRows.card_stats;
       if(typeof loadedStats === 'string'){ try{ loadedStats = JSON.parse(loadedStats); }catch(e){} }
       cardStats = {};
       for(let i=1; i<=totalCards; i++){
@@ -2009,6 +2019,10 @@ async function loadAllFromSupabase(){
           desc: typeof s.desc === 'string' ? s.desc : ''
         };
       }
+      // 🎮 讀取小遊戲公開可用卡池範圍（存於 card_stats.game_card_range）
+      gameCardRange = (loadedStats && typeof loadedStats.game_card_range === 'string' && loadedStats.game_card_range.trim())
+        ? loadedStats.game_card_range.trim()
+        : '1-22';
     } else {
       // 無 settings：用預設顯示（不 seed 密碼）
       ownerTipCache = 0;
@@ -2021,6 +2035,7 @@ async function loadAllFromSupabase(){
       cardStats = {};
       for(let i=1; i<=21; i++) cardStats[i] = { stars:3, attr:'star', job:'baker', title:'', desc:'' };
     }
+    gameCardRange = '1-22';
 
     if(loadedBackground) D.background = JSON.parse(JSON.stringify(loadedBackground));
 
@@ -2926,9 +2941,11 @@ document.getElementById("generateGiftBtn").onclick = async ()=>{
 function renderGachaSettings(){
   document.getElementById("totalCardsInput").value = totalCards;
   document.getElementById("gachaThresholdInput").value = gachaThreshold;
+  // 🎮 填入小遊戲公開可用卡池範圍
+  const rangeInput = document.getElementById("adminGameCardRangeInput");
+  if(rangeInput) rangeInput.value = gameCardRange || '1-22';
   renderSeriesAdmin();
   renderGiftGrid();
-
   const grid = document.getElementById("cardWeightsGrid");
   grid.innerHTML = "";
   let totalW = 0;
@@ -2968,7 +2985,47 @@ window.updateGachaPct = function(){
     if(el) el.textContent = `${pct}%`;
   });
 };
-
+/* 🎮 驗證小遊戲公開可用卡池範圍字串
+   支援格式：1-22, 25-30, 33（逗號分隔、可含範圍）
+   回傳：正規化後的字串（去除多餘空白），格式錯誤回傳 null */
+function validateGameCardRange(raw){
+  if(typeof raw !== 'string') return null;
+  const s = raw.trim();
+  if(!s) return '1-22'; // 空字串視為預設
+  const parts = s.split(',').map(p => p.trim()).filter(Boolean);
+  if(parts.length === 0) return null;
+  const normalized = [];
+  for(const p of parts){
+    if(/^\d+$/.test(p)){
+      const n = Number(p);
+      if(!Number.isInteger(n) || n < 1) return null;
+      normalized.push(String(n));
+    } else if(/^\d+\s*-\s*\d+$/.test(p)){
+      const m = p.split('-').map(x => Number(x.trim()));
+      if(m.length !== 2 || !Number.isInteger(m[0]) || !Number.isInteger(m[1]) || m[0] < 1 || m[1] < m[0]) return null;
+      normalized.push(`${m[0]}-${m[1]}`);
+    } else {
+      return null;
+    }
+  }
+  return normalized.join(', ');
+}
+  /* 🎮 將 game_card_range 解析為可用卡號陣列（供小遊戲使用） */
+function getGameAvailableCardNumbers(){
+  const range = gameCardRange || '1-22';
+  const set = new Set();
+  range.split(',').forEach(part => {
+    const p = part.trim();
+    if(!p) return;
+    if(/^\d+$/.test(p)){
+      const n = Number(p); if(n >= 1) set.add(n);
+    } else if(/^\d+\s*-\s*\d+$/.test(p)){
+      const [a, b] = p.split('-').map(x => Number(x.trim()));
+      if(a >= 1 && b >= a){ for(let i=a; i<=b; i++) set.add(i); }
+    }
+  });
+  return Array.from(set).sort((a,b)=>a-b);
+}
 document.getElementById("saveGachaSettingsBtn").onclick = async ()=>{
   const newTotalCards = Math.max(1, Number(document.getElementById("totalCardsInput").value) || 1);
   const threshold = Math.max(0, Number(document.getElementById("gachaThresholdInput").value) || 0);
@@ -2996,7 +3053,7 @@ document.getElementById("saveGachaSettingsBtn").onclick = async ()=>{
   document.querySelectorAll("#cardWeightsGrid input[data-title]").forEach(inp => { titleInputs[inp.dataset.title] = inp.value; });
   document.querySelectorAll("#cardWeightsGrid textarea[data-desc]").forEach(ta => { descInputs[ta.dataset.desc] = ta.value; });
 
-  const newStats = {};
+    const newStats = {};
   for(let i=1; i<=newTotalCards; i++){
     const w = existingInputs[i] !== undefined ? Math.max(0, existingInputs[i]) : 10;
     newWeights[i] = w;
@@ -3012,6 +3069,16 @@ document.getElementById("saveGachaSettingsBtn").onclick = async ()=>{
   }
   if(!hasAnyWeight){ toast("請至少讓一張卡片的權重大於 0"); return; }
 
+  // 🎮 讀取並驗證小遊戲公開可用卡池範圍，存入 card_stats.game_card_range
+  const rangeEl = document.getElementById("adminGameCardRangeInput");
+  const rawRange = rangeEl ? rangeEl.value.trim() : "";
+  const validatedRange = validateGameCardRange(rawRange);
+  if(validatedRange === null){
+    toast("小遊戲卡池範圍格式錯誤，請使用如 1-22, 25-30 的格式");
+    return;
+  }
+  gameCardRange = validatedRange;
+  newStats.game_card_range = gameCardRange;
   try{
     const { error } = await sb.from('site_settings').update({
       total_cards: newTotalCards,
