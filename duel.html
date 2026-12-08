@@ -1982,8 +1982,10 @@
 
                     let cardsHtml = '';
                     const hand = p.hand || [];
-                                       hand.forEach((card, idx) => {
-                        const hide = !isSelf && tableState.phase !== 'finished' && idx > 0;
+                                                          hand.forEach((card, idx) => {
+                        // 比照現實賭場：只有「非自己」的閒家第 2 張牌（idx === 1）在結算前蓋牌；
+                        // 第 1 張（idx === 0）與所有加牌（idx >= 2）一律明牌，讓全桌看到爆牌過程。
+                        const hide = !isSelf && tableState.phase !== 'finished' && idx === 1;
                         if (hide) {
                             cardsHtml += '<div class="card card-back"></div>';
                         } else {
