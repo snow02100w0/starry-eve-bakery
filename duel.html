@@ -3688,10 +3688,11 @@
                 });
             }
 
-            function createInitialGameState(playerList) {
+                        function createInitialGameState(playerList) {
                 return {
                     round: 1,
                     currentTurnIndex: 0,
+                    turnSeq: 0,
                     phase: 'playing',
                     players: playerList.map((p, i) => {
                                 const hand = [];
@@ -4050,16 +4051,48 @@
                 monoModalResult.classList.add('show');
             }
 
-                    function nextTurnMono(state) {
+                                                        function nextTurnMono(state, expectedSeq) {
                 if (!state || state.finished) return;
 
-                // 【防重複推進】時間戳防抖鎖：350ms 內的重複呼叫直接忽略
+                // 1. 先做時間戳防抖（防止同一瞬間被連續呼叫）
                 const now = Date.now();
                 if (window._lastTurnSwitchAt && (now - window._lastTurnSwitchAt) < 350) {
                     return;
                 }
                 window._lastTurnSwitchAt = now;
 
+                // 2. 再做 turnSeq 序號鎖（防止過期的計時器推進目前的回合）
+                if (typeof expectedSeq === 'number' && (state.turnSeq || 0) !== expectedSeq) {
+                    return;
+                }
+
+                // 3. 清除殘留計時器
+                if (window._aiActionTimer) { clearTimeout(window._aiActionTimer); window._aiActionTimer = null; }
+
+                // 4. 序號 +1，並更新全局變數
+                state.turnSeq = (state.turnSeq || 0) + 1;
+                window._currentTurnSeq = state.turnSeq;
+
+                // 5. 切換玩家與回合數
+                state.players[state.currentTurnIndex].hasRolled = false;
+                let next = state.currentTurnIndex;
+                do {
+                    next = (next + 1) % state.players.length;
+                } while (state.players[next].bankrupt);
+                
+                state.currentTurnIndex = next;
+                if (next === 0) {
+                    state.round += 1;
+                    if (state.round > MAX_ROUNDS) {
+                        state.finished = true;
+                        state.log.push('🏁 已達 ' + MAX_ROUNDS + ' 回合，結算總資產！');
+                    }
+                }
+
+                // 6. 廣播並觸發下一位 AI
+                broadcastGameStateMono(state);
+                checkAITurn(state);
+            }
                 state.players[state.currentTurnIndex].hasRolled = false;
                 let next = state.currentTurnIndex;
                 do {
