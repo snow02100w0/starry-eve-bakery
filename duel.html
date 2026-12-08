@@ -751,17 +751,19 @@
             <div class="modal-box glass-panel" style="max-width:560px;">
                 <h2 class="game-title" style="font-size:1.3rem;">✦ 21 點規則說明 ✦</h2>
                 <hr class="gold-divider">
-                <div class="rules-content">
+                                <div class="rules-content">
                     <h4>🎴 基本規則（合作挑戰莊家）</h4>
                     <ul>
-                        <li>每位玩家初始獲得 <b>2 張</b>角色卡，目標是讓手牌點數總和盡量接近 <b>21 點</b>，但不可超過。莊家也會獲得 2 張牌（1 明 1 暗）。</li>
-                        <li>卡牌點數：編號 <b>No.01 / No.11 / No.21</b> 為 Ace，可算 <b>1 或 11 點</b>（自動取不爆牌的最大值）；其餘編號依循環對應 <b>2～10 點</b>。</li>
-                        <li>每回合可選擇「<b>🃏 再抽一張（Hit）</b>」或「<b>✋ 停牌（Stand）</b>」，手牌最多 5 張。超過 21 點即為<b>爆牌</b>。</li>
+                        <li>採用<b>標準現實撲克牌組</b>：2 副 52 張共 <b>104 張</b>（4 種花色 × 13 種牌面），每張牌的背景角色美圖從公開卡池隨機搭配。</li>
+                        <li>每位玩家初始獲得 <b>2 張</b>撲克牌，目標是讓手牌點數總和盡量接近 <b>21 點</b>，但不可超過。莊家也會獲得 2 張牌（1 明 1 暗）。</li>
+                        <li>卡牌點數：<b>2～10</b> 依牌面數字計點；<b>J / Q / K</b> 計 <b>10 點</b>；<b>A</b> 預設計 <b>11 點</b>（軟 A），若總點數超過 21 點，系統會自動將手牌中的 A 逐張轉為 <b>1 點</b>。</li>
+                        <li>每回合可選擇「<b>🃏 再抽一張（Hit）</b>」或「<b>✋ 停牌（Stand）</b>」。閒家手牌最多 <b>5 張</b>（過五關），超過 21 點即為<b>爆牌</b>。</li>
                     </ul>
-                    <h4>👑 莊家 AI 規則</h4>
+                    <h4>👑 莊家規則</h4>
                     <ul>
                         <li>當全桌所有玩家都停牌或爆牌後，進入莊家回合：莊家翻開暗牌。</li>
-                        <li>若莊家總點數 <b>小於 17 點</b>，會自動補抽 1 張牌，直到達 17 點（含）以上或爆牌為止。</li>
+                        <li><b>莊家沒有手牌張數上限</b>：若總點數 <b>小於 17 點</b>（AI 莊家），會自動補抽 1 張牌，即使已拿 5 張仍可繼續拿第 6、7 張，直到達 17 點（含）以上或爆牌為止。</li>
+                        <li>真人莊家（房主坐莊）同樣<b>沒有手牌張數上限</b>，只要總點數未達 21 點即可繼續要牌。</li>
                     </ul>
                     <h4>🏆 勝負結算與賠率</h4>
                     <ul>
@@ -1192,8 +1194,8 @@
             const LS_UNLOCKED = 'starry_eve_unlocked_cards';
             const LS_RECORD = 'starry_eve_blackjack_record';
             const LS_CHIPS = 'starry_eve_bj_chips';
-            const MAX_PLAYERS = 5;
-            const MAX_CARDS = 5;
+                     const MAX_PLAYERS = 5;
+            const MAX_CARDS = 5;          // 僅閒家「過五關」使用
             const DEFAULT_CHIPS = 10000;
 
             let muted = false;
@@ -1372,19 +1374,29 @@
                 try { localStorage.setItem(LS_RECORD, JSON.stringify(rec)); } catch (e) {}
             }
 
+                        // 【修改】標準軟 A 計分：A 先算 11，爆牌則逐張轉 1
             function calcHandPoints(hand) {
                 let total = 0;
                 let aceCount = 0;
                 hand.forEach(c => {
-                    if (c.isAce) { aceCount++; total += 1; }
+                    if (c.isAce) { aceCount++; total += 11; }
                     else total += c.points;
                 });
-                for (let i = 0; i < aceCount; i++) {
-                    if (total + 10 <= 21) total += 10;
+                while (total > 21 && aceCount > 0) {
+                    total -= 10;
+                    aceCount--;
                 }
                 return total;
             }
 
+                        // 【修改】改為現實撲克牌計點：A 預設 11 點（軟 A），J/Q/K 為 10 點
+            function getPokerBasePoints(rank) {
+                if (rank === 'A') return { points: 11, isAce: true };
+                if (rank === 'J' || rank === 'Q' || rank === 'K') return { points: 10, isAce: false };
+                return { points: parseInt(rank, 10), isAce: false };
+            }
+
+            // 舊函式保留給大富翁／對決若有用到 cardId 計點的地方（不影響）
             function getCardBasePoints(cardId) {
                 const num = parseInt(cardId, 10);
                 if (isNaN(num)) return { points: 0, isAce: false };
@@ -1394,12 +1406,26 @@
                 return { points: mod, isAce: false };
             }
 
-            function buildCardData(cardId) {
-                const base = getCardBasePoints(cardId);
+            // 【修改】接受撲克牌物件 { suit, rank, cardId }，或舊版 cardId 字串（相容）
+            function buildCardData(pokerCard) {
+                let suit, rank, cardId;
+                if (pokerCard && typeof pokerCard === 'object') {
+                    suit = pokerCard.suit;
+                    rank = pokerCard.rank;
+                    cardId = String(pokerCard.cardId).padStart(2, '0');
+                } else {
+                    // 相容舊呼叫：直接傳 cardId
+                    cardId = String(pokerCard).padStart(2, '0');
+                    suit = '';
+                    rank = '';
+                }
+                const base = rank ? getPokerBasePoints(rank) : getCardBasePoints(cardId);
                 const titleMap = {};
                 allCardData.forEach(c => { titleMap[c.id] = c.title; });
                 return {
                     id: cardId,
+                    suit: suit,
+                    rank: rank,
                     title: titleMap[cardId] || ('角色卡 ' + cardId),
                     imageUrl: 'cards/card_' + cardId + '.webp',
                     points: base.points,
@@ -1449,31 +1475,48 @@
                 return a;
             }
 
-            // 【修改】牌庫只用 PUBLIC_GAME_CARDS 複製 2 副混洗
+                        // 【修改】標準現實撲克牌組：2 副 52 張共 104 張，美圖從白名單隨機搭配
+            const POKER_SUITS = ['♠', '♥', '♦', '♣'];
+            const POKER_RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+
             function buildBjDeck() {
-                const baseDeck = getPublicCardPool();
-                const fullDeck = [...baseDeck, ...baseDeck];
-                return shuffle(fullDeck);
+                const pool = getPublicCardPool();
+                const deck = [];
+                for (let d = 0; d < 2; d++) {
+                    POKER_SUITS.forEach(suit => {
+                        POKER_RANKS.forEach(rank => {
+                            const cardId = pool.length
+                                ? pool[Math.floor(Math.random() * pool.length)]
+                                : '01';
+                            deck.push({
+                                suit: suit,
+                                rank: rank,
+                                cardId: cardId
+                            });
+                        });
+                    });
+                }
+                return shuffle(deck);
             }
 
-            function createNewRound(playersList, mode) {
+                        function createNewRound(playersList, mode) {
                 const deck = buildBjDeck();
                 let idx = 0;
 
                 const dealerCardsArr = [];
                 for (let i = 0; i < 2; i++) {
-                    const cardId = deck[idx % deck.length];
+                    const pokerCard = deck[idx % deck.length];
                     idx++;
-                    dealerCardsArr.push(buildCardData(cardId));
+                    dealerCardsArr.push(buildCardData(pokerCard));
                 }
 
                 const hands = {};
                 playersList.forEach(p => {
                     const cards = [];
                     for (let i = 0; i < 2; i++) {
-                        const cardId = deck[idx % deck.length];
+                        const pokerCard = deck[idx % deck.length];
                         idx++;
-                        cards.push(buildCardData(cardId));
+                        cards.push(buildCardData(pokerCard));
                     }
                     hands[p.seatId || p.id] = cards;
                 });
@@ -1592,9 +1635,9 @@
                 if (!player || player.status !== 'thinking') return;
                 if (player.hand.length >= MAX_CARDS) return;
 
-                const fullDeck = buildBjDeck();
-                const randomCardId = fullDeck[Math.floor(Math.random() * fullDeck.length)];
-                const newCard = buildCardData(randomCardId);
+                                const fullDeck = buildBjDeck();
+                const pokerCard = fullDeck[Math.floor(Math.random() * fullDeck.length)];
+                const newCard = buildCardData(pokerCard);
                 player.hand.push(newCard);
                 player.total = calcHandPoints(player.hand);
 
@@ -1645,10 +1688,10 @@
                             clearInterval(dealerInterval); dealerInterval = null; return;
                         }
                         const dealer = tableState.dealer;
-                        if (dealer.total < 17 && dealer.hand.length < MAX_CARDS) {
+                                                                   if (dealer.total < 17) {
                             const fullDeck = buildBjDeck();
-                            const randomCardId = fullDeck[Math.floor(Math.random() * fullDeck.length)];
-                            dealer.hand.push(buildCardData(randomCardId));
+                            const pokerCard = fullDeck[Math.floor(Math.random() * fullDeck.length)];
+                            dealer.hand.push(buildCardData(pokerCard));
                             dealer.total = calcHandPoints(dealer.hand);
                             if (dealer.total > 21) dealer.isBust = true;
                             broadcastTableStateRepeated(tableState);
@@ -1663,13 +1706,13 @@
             }
 
             // 【修改】真人莊家補牌改從白名單牌庫
-            window.handleDealerHit = function() {
+                        window.handleDealerHit = function() {
                         if (!tableState || !isHost || dealerMode !== 'human') return;
                 const dealer = tableState.dealer;
-                if (dealer.total >= 21 || dealer.hand.length >= MAX_CARDS) return;
+                if (dealer.total >= 21) return;
                 const fullDeck = buildBjDeck();
-                const randomCardId = fullDeck[Math.floor(Math.random() * fullDeck.length)];
-                dealer.hand.push(buildCardData(randomCardId));
+                const pokerCard = fullDeck[Math.floor(Math.random() * fullDeck.length)];
+                dealer.hand.push(buildCardData(pokerCard));
                 dealer.total = calcHandPoints(dealer.hand);
                 if (dealer.total > 21) dealer.isBust = true;
                 broadcastTableStateRepeated(tableState);
@@ -1875,16 +1918,15 @@
                     dealerArea.style.display = 'flex';
                     dealerLabel.textContent = tableState.dealerMode === 'human' ? '🎩 房主親自坐莊' : '👑 星夕招牌莊家';
                     let dCardsHtml = '';
-                    dealer.hand.forEach((card, idx) => {
+                                        dealer.hand.forEach((card, idx) => {
                         const hide = !dealer.revealed && idx > 0 && !(tableState.dealerMode === 'human' && isHost);
                         if (hide) {
                             dCardsHtml += '<div class="card card-back small"></div>';
                         } else {
-                            const base = getCardBasePoints(card.id);
-                            const pointLabel = card.isAce ? 'A' : String(base.points);
                             const num = String(card.id).padStart(2, '0');
+                            const faceLabel = (card.suit || '') + (card.rank || (card.isAce ? 'A' : String(getCardBasePoints(card.id).points)));
                             dCardsHtml += '<div class="card small">' +
-                                '<div class="card-point-badge">' + pointLabel + '</div>' +
+                                '<div class="card-point-badge">' + faceLabel + '</div>' +
                                 '<img src="cards/card_' + num + '.webp" alt="' + card.title + '" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.display=\'none\';this.parentElement.style.background=\'linear-gradient(135deg,#1a2238,#2a3455)\';">' +
                                 '</div>';
                         }
@@ -1940,16 +1982,15 @@
 
                     let cardsHtml = '';
                     const hand = p.hand || [];
-                    hand.forEach((card, idx) => {
+                                       hand.forEach((card, idx) => {
                         const hide = !isSelf && tableState.phase !== 'finished' && idx > 0;
                         if (hide) {
                             cardsHtml += '<div class="card card-back"></div>';
                         } else {
-                            const base = getCardBasePoints(card.id);
-                            const pointLabel = card.isAce ? 'A' : String(base.points);
                             const num = String(card.id).padStart(2, '0');
+                            const faceLabel = (card.suit || '') + (card.rank || (card.isAce ? 'A' : String(getCardBasePoints(card.id).points)));
                             cardsHtml += '<div class="card">' +
-                                '<div class="card-point-badge">' + pointLabel + '</div>' +
+                                '<div class="card-point-badge">' + faceLabel + '</div>' +
                                 '<img src="cards/card_' + num + '.webp" alt="' + card.title + '" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.display=\'none\';this.parentElement.style.background=\'linear-gradient(135deg,#1a2238,#2a3455)\';">' +
                                 '</div>';
                         }
@@ -2040,9 +2081,9 @@
                 const plist = state.players || [];
                 const rec = getRecord();
 
-                let dealerHandStr = dealer.hand.map(c => {
-                    const base = getCardBasePoints(c.id);
-                    return c.isAce ? 'A' : base.points;
+                               let dealerHandStr = dealer.hand.map(c => {
+                    const label = c.rank || (c.isAce ? 'A' : String(getCardBasePoints(c.id).points));
+                    return (c.suit || '') + label + '(' + (c.isAce ? 11 : c.points) + ')';
                 }).join(' + ');
                 dealerFinalInfo.innerHTML = `<span style="color:var(--gold-light);font-weight:700;">👑 莊家最終手牌：</span> ${dealerHandStr} = <span style="color:var(--gold);font-weight:700;font-size:1.2rem;">${dealer.total} 點</span> ${dealer.isBust ? '<span style="color:#ff6464;">（爆牌）</span>' : ''}`;
 
