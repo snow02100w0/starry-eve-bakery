@@ -1712,11 +1712,14 @@
                 settleGame();
             };
 
-            function settleGame() {
+                        function settleGame() {
                 if (!tableState) return;
                 tableState.phase = 'finished';
                 tableState.finishedAt = Date.now();
                 const dealer = tableState.dealer;
+                
+                // 確保總點數是重新計算過的，避免軟A被扣成1點
+                dealer.total = calcHandPoints(dealer.hand);
                 const dealerTotal = dealer.total;
                 const dealerBJ = dealer.hand.length === 2 && dealerTotal === 21;
 
@@ -1752,6 +1755,35 @@
                     p.resultClass = resultClass;
                     p.chipsDelta = delta;
                 });
+
+                if (dealerMode === 'human') {
+                    const hostPlayer = tableState.players.find(p => p.isHost);
+                    let hostDelta = 0;
+                    tableState.players.forEach(p => {
+                        if (!p.isHost) {
+                            hostDelta -= p.chipsDelta;
+                        }
+                    });
+                    if (hostPlayer) {
+                        hostPlayer.chipsDelta = hostDelta;
+                        hostPlayer.isWinner = hostDelta >= 0;
+                        hostPlayer.resultText = hostDelta >= 0 ? `👑 莊家贏 ${hostDelta.toLocaleString()}` : `💸 莊家輸 ${Math.abs(hostDelta).toLocaleString()}`;
+                        hostPlayer.resultClass = hostDelta >= 0 ? 'is-winner-row' : 'is-lose-row';
+                    }
+                }
+
+                const myPlayer = tableState.players.find(p => p.seatId === mySeatId);
+                if (myPlayer) {
+                    myChips += myPlayer.chipsDelta;
+                    if (myChips < 0) myChips = 0;
+                    saveChips();
+                }
+
+                updateMyRecord(tableState);
+                broadcastTableStateRepeated(tableState);
+                playFlipSound();
+                setTimeout(() => showResultModal(tableState), 400);
+            }
 
                 if (dealerMode === 'human') {
                     const hostPlayer = tableState.players.find(p => p.isHost);
@@ -2057,17 +2089,24 @@
                 else channel.send({ type: 'broadcast', event: 'player_action', payload: { action: 'stand', seatId: mySeatId } });
             };
 
-            function showResultModal(state) {
+                        function showResultModal(state) {
                 if (!state) return;
                 const dealer = state.dealer;
                 const plist = state.players || [];
                 const rec = getRecord();
 
+                // 強制重新計算莊家點數與 Blackjack 判定
+                const finalDealerTotal = calcHandPoints(dealer.hand);
+                const dealerBJ = dealer.hand.length === 2 && finalDealerTotal === 21;
+                
+                // 建立莊家手牌顯示字串
                 let dealerHandStr = dealer.hand.map(c => {
-                    const label = c.rank || (c.isAce ? 'A' : String(getCardBasePoints(c.id).points));
-                    return (c.suit || '') + label + '(' + (c.isAce ? 11 : c.points) + ')';
+                    let label = c.rank || (c.isAce ? 'A' : String(getCardBasePoints(c.id).points));
+                    return (c.suit || '') + label;
                 }).join(' + ');
-                dealerFinalInfo.innerHTML = `<span style="color:var(--gold-light);font-weight:700;">👑 莊家最終手牌：</span> ${dealerHandStr} = <span style="color:var(--gold);font-weight:700;font-size:1.2rem;">${dealer.total} 點</span> ${dealer.isBust ? '<span style="color:#ff6464;">（爆牌）</span>' : ''}`;
+                
+                // 顯示最終結果（如果是 BJ 就顯示 21 點）
+                dealerFinalInfo.innerHTML = `<span style="color:var(--gold-light);font-weight:700;">👑 莊家最終手牌：</span> ${dealerHandStr} = <span style="color:var(--gold);font-weight:700;font-size:1.2rem;">${finalDealerTotal} 點</span> ${dealer.isBust ? '<span style="color:#ff6464;">（爆牌）</span>' : (dealerBJ ? ' <span style="color:#ffd966;">（Blackjack）</span>' : '')}`;
 
                 let html = '';
                 const sorted = [...plist].sort((a, b) => {
@@ -2079,16 +2118,23 @@
                     if (!a.isWinner && b.isWinner) return 1;
                     return 0;
                 });
+
                 sorted.forEach(p => {
                     const isBust = p.status === 'bust';
                     const rowClass = p.resultClass || '';
                     const isHostPlayer = p.isHost && dealerMode === 'human';
+                    
+                    // 玩家分數顯示
+                    const playerScoreStr = isBust ? '💥' : p.total + ' 點';
+                    
+                    // 籌碼變動顯示
                     const deltaStr = p.chipsDelta > 0 ? '+' + p.chipsDelta.toLocaleString() + ' Gil' : (p.chipsDelta < 0 ? p.chipsDelta.toLocaleString() + ' Gil' : '0 Gil');
                     const deltaColor = p.chipsDelta > 0 ? '#ffd966' : (p.chipsDelta < 0 ? '#ff6464' : '#b48cff');
+                    
                     html += '<div class="result-row ' + rowClass + '">' +
                         '<span class="result-rank">' + (isHostPlayer ? '🎩' : (p.isWinner ? '👑' : (p.resultText === '平手' ? '🤝' : (isBust ? '💥' : '🎴')))) + '</span>' +
                         '<span class="result-name">' + escapeHtml(p.nickname) + (p.seatId === mySeatId ? ' ⭐' : '') + '</span>' +
-                        '<span class="result-score">' + (isBust ? '💥' : p.total + ' 點') + '</span>' +
+                        '<span class="result-score">' + playerScoreStr + '</span>' +
                         '<span class="result-bust-label" style="color:' + (p.isWinner ? 'var(--gold)' : (p.resultText && p.resultText.includes('平手') ? '#b48cff' : '#f0a0a0')) + '">' + (p.resultText || '') + '</span>' +
                         '<span class="result-score" style="color:' + deltaColor + '; font-size:0.9rem;">' + deltaStr + '</span>' +
                         '</div>';
