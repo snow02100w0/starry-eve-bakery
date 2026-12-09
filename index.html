@@ -759,24 +759,35 @@ body.admin .add-card{display:flex}
   filter:drop-shadow(0 20px 50px rgba(0,0,0,.7));
 }
 .album-preview-card-inner{
-  position:relative;width:100%;height:100%;
+  position:relative;
+  width:max-content; /* 讓內容（圖片）撐開寬度 */
+  height:max-content; /* 讓內容（圖片）撐開高度 */
   transform-style:preserve-3d;
   transition:transform .8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 .album-preview-card-wrap.flipped .album-preview-card-inner{transform:rotateY(180deg);}
 .album-preview-face{
-  position:absolute;inset:0;backface-visibility:hidden;
+  /* 保留 absolute 才能進行 3D 翻轉，但改用 top/left 定位，不強制設定寬高 */
+  position:absolute;top:0;left:0;
+  backface-visibility:hidden;
   border-radius:14px;overflow:hidden;border:2px solid var(--gold-2);
   box-shadow:0 0 0 1px rgba(244,210,154,.25), inset 0 0 30px rgba(0,0,0,.35);
 }
 .album-preview-face.front img{
-  width:100%; height:100%;
-  object-fit:contain; /* 關鍵：改為 contain 保證完整顯示，絕不裁切 */
   display:block;
-  border-radius:14px; /* 確保圖片本身也有圓角 */
+  max-width: min(600px, 85vw); /* 限制最大寬度不超出螢幕 */
+  max-height: 75vh; /* 限制最大高度不超出螢幕 */
+  width: auto;
+  height: auto;
+  object-fit: contain; 
+  border-radius:12px; /* 稍微小一點點，避免蓋到外框 */
 }
 .album-preview-face.back{
   transform:rotateY(180deg);
+  width:100%;
+  height:100%;
+  min-width: 280px; /* 避免背面太小 */
+  min-height: 380px;
   background:
     radial-gradient(circle at 50% 18%,rgba(235,198,128,.14),transparent 55%),
     radial-gradient(circle at 50% 120%,rgba(120,90,200,.20),transparent 60%),
@@ -2884,18 +2895,20 @@ function previewCard(num){
   const img = document.getElementById("albumPreviewImg");
   const wrap = document.getElementById("albumPreviewCardWrap");
   wrap.classList.remove("flipped");
-    img.onload = ()=>{
-    // 取消固定比例，讓圖片自己決定容器大小，並限制最大寬高避免超出畫面
-    wrap.style.width = "auto";
-    wrap.style.height = "auto";
-    // 透過 JS 動態限制最大尺寸，確保在任何裝置上都能完整顯示
-    img.style.maxWidth = "min(600px, 85vw)";
-    img.style.maxHeight = "75vh";
-    // 如果圖片是橫的，可能會太寬，這裡做個保險
-    if (img.naturalWidth > img.naturalHeight) {
-        img.style.maxWidth = "min(700px, 85vw)";
-    }
-  };
+    function previewCard(num){
+  previewCardNum = num;
+  const modal = document.getElementById("albumPreviewModal");
+  const img = document.getElementById("albumPreviewImg");
+  const wrap = document.getElementById("albumPreviewCardWrap");
+  wrap.classList.remove("flipped");
+  
+  // 直接給 src，讓 CSS 處理尺寸
+  img.src = `cards/card_${num}.webp`;
+  
+  document.getElementById("albumPreviewTitle").textContent = getCardTitle(num);
+  document.getElementById("albumPreviewDesc").textContent = getCardDesc(num);
+  modal.classList.add("on");
+}
   img.src = `cards/card_${num}.webp`;
   document.getElementById("albumPreviewTitle").textContent = getCardTitle(num);
   document.getElementById("albumPreviewDesc").textContent = getCardDesc(num);
