@@ -2613,12 +2613,12 @@
                     }
                 } catch (e) {}
 
-                myCardsData = unlockedIds.map(id => {
+                                myCardsData = unlockedIds.map(id => {
                     const stats = cardStatsMap[id] || getDefaultStats(id);
-                    const def = getDefaultStats(id);
-                    const stars = stats.stars ?? def.stars;
-                    const attr = stats.attr ?? def.attr;
-                    const job = stats.job ?? def.job;
+                    // 強制使用資料庫讀取到的數值，若真的沒有才用保底
+                    const stars = stats.stars || 3;
+                    const attr = stats.attr || 'sun';
+                    const job = stats.job || 'baker'; 
                     let basePower, cost;
                     if (stars === 3) { basePower = 1300; cost = 2; }
                     else if (stars === 4) { basePower = 1700; cost = 3; }
