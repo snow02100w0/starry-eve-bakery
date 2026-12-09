@@ -2580,9 +2580,10 @@
             const JOB_LABELS = { 'baker': '🍰 甜點師', 'barista': '☕ 沖泡師', 'idol': '✨ 看板娘' };
             function getJobLabel(job) { return JOB_LABELS[normalizeJob(job)] || job; }
 
-            async function initDuel() {
+                        async function initDuel() {
                 loadRecord(); updateRecordUI();
                 await publicCardsReady;
+                
                 const unlockedJson = localStorage.getItem('starry_eve_unlocked_cards');
                 let unlockedIds = [];
                 if (unlockedJson) { try { const parsed = JSON.parse(unlockedJson); if (Array.isArray(parsed)) unlockedIds = parsed.map(String); } catch (e) {} }
@@ -2600,6 +2601,13 @@
                     return;
                 }
 
+                // 先清空舊的對戰大廳，避免玩家看到預設資料閃爍
+                $('duel-screenLobby').style.display = 'none';
+                $('duel-screenRoom').style.display = 'none';
+
+                cardStatsMap = {}; // 重置確保乾淨
+
+                // 確保等待 Supabase 資料讀取完畢
                 try {
                     const { data, error } = await sb.from('site_settings').select('card_series, card_stats').eq('id', 1).single();
                     if (!error && data) {
@@ -2607,25 +2615,50 @@
                         const stats = data.card_stats || {};
                         for (const [id, s] of Object.entries(stats)) {
                             if (!isPublicCard(id)) continue;
-                            const def = getDefaultStats(id);
-                            cardStatsMap[id] = { stars: s.stars ?? def.stars, attr: s.attr ?? def.attr, job: s.job ?? def.job };
+                            
+                            // 兼容字串與數字 Key
+                            const strId = String(id).padStart(2, '0');
+                            cardStatsMap[strId] = { 
+                                stars: s.stars || 3, 
+                                attr: s.attr || 'sun', 
+                                job: s.job || 'baker' 
+                            };
                         }
                     }
-                } catch (e) {}
+                } catch (e) {
+                    console.error("無法讀取卡牌設定，將使用預設值", e);
+                }
 
-                                myCardsData = unlockedIds.map(id => {
-                    const stats = cardStatsMap[id] || getDefaultStats(id);
-                    // 強制使用資料庫讀取到的數值，若真的沒有才用保底
-                    const stars = stats.stars || 3;
-                    const attr = stats.attr || 'sun';
-                    const job = stats.job || 'baker'; 
+                // 建構 myCardsData (此時 cardStatsMap 已確保載入完畢)
+                myCardsData = unlockedIds.map(id => {
+                    const strId = String(id).padStart(2, '0');
+                    // 兼容字串與數字 Key 查找
+                    const stats = cardStatsMap[strId] || cardStatsMap[Number(id)];
+                    
+                    // 如果資料庫有設定就100%聽資料庫的，真的沒有才用保底
+                    const finalStats = stats || { stars: 3, attr: 'sun', job: 'baker' };
+                    
+                    const stars = finalStats.stars;
+                    const attr = finalStats.attr;
+                    const job = finalStats.job;
+                    
                     let basePower, cost;
                     if (stars === 3) { basePower = 1300; cost = 2; }
                     else if (stars === 4) { basePower = 1700; cost = 3; }
                     else { basePower = 2100; cost = 4; }
-                    return { id, stars, attr, job, basePower, cost, img: `cards/card_${id}.webp` };
+                    
+                    return { 
+                        id: strId, 
+                        stars: stars, 
+                        attr: attr, 
+                        job: job, 
+                        basePower: basePower, 
+                        cost: cost, 
+                        img: `cards/card_${strId}.webp` 
+                    };
                 });
 
+                // 資料全部組裝完畢後，才顯示大廳並渲染
                 $('duel-screenLobby').style.display = 'block';
                 $('duel-screenRoom').style.display = 'none';
                 renderDeckGrid();
