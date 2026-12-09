@@ -1021,11 +1021,14 @@
         </div>
 
         <!-- 大富翁：規則 -->
-        <div class="modal-overlay" id="mono-modal-rules">
-            <div class="modal-box glass-panel" style="max-width:560px;">
-                <h2 class="game-title" style="font-size:1.3rem;">✦ 甜點大富翁規則 ✦</h2>
-                <hr class="gold-divider">
-                <div class="rules-content">
+                <!-- 大富翁：規則 -->
+        <div class="modal-overlay" id="mono-modal-rules" style="align-items: flex-start; padding-top: 5vh; padding-bottom: 5vh;">
+            <div class="modal-box glass-panel" style="max-width: 680px; width: 95%; max-height: 90vh; display: flex; flex-direction: column;">
+                <h2 class="game-title" style="font-size:1.3rem; flex-shrink: 0;">✦ 甜點大富翁規則 ✦</h2>
+                <hr class="gold-divider" style="margin: 12px 0; flex-shrink: 0;">
+                
+                <!-- 內容滑動區 -->
+                <div class="rules-content" style="overflow-y: auto; flex: 1; padding-right: 10px; font-size: 0.92rem; line-height: 1.8;">
                     <h4>🎲 基本流程</h4>
                     <ul>
                         <li>2～4 人輪流擲骰（1～6），沿 24 格環狀棋盤移動。</li>
@@ -1061,7 +1064,9 @@
                         <li>任一玩家破產（資產 ≤ 0）或滿 20 回合時結算，總資產最高者奪冠。</li>
                     </ul>
                 </div>
-                <div class="modal-actions">
+                
+                <!-- 底部按鈕固定區 -->
+                <div class="modal-actions" style="flex-shrink: 0; margin-top: 16px;">
                     <button class="btn" id="mono-btn-close-rules">關閉</button>
                 </div>
             </div>
