@@ -1173,7 +1173,7 @@
                 settleGame();
             };
 
-            function settleGame() {
+              function settleGame() {
                 if (!tableState) return;
                 tableState.phase = 'finished';
                 tableState.finishedAt = Date.now();
@@ -1183,6 +1183,17 @@
                 dealer.total = calcHandPoints(dealer.hand);
                 const dealerTotal = dealer.total;
                 const dealerBJ = dealer.hand.length === 2 && dealerTotal === 21;
+
+                // ===== 新增：同步莊家手牌與點數給「房主玩家」 =====
+                if (dealerMode === 'human') {
+                    const hostPlayer = tableState.players.find(p => p.isHost);
+                    if (hostPlayer) {
+                        hostPlayer.hand = dealer.hand; // 將莊家手牌同步給房主
+                        hostPlayer.total = dealerTotal; // 將莊家總點數同步給房主
+                        hostPlayer.isBlackjack = dealerBJ; // 同步 Blackjack 狀態
+                    }
+                }
+                // ===============================================
 
                 // 先結算閒家籌碼，使用 player.bet 作為下注金額
                 tableState.players.forEach(p => {
@@ -1680,7 +1691,17 @@
                     const isBust = p.status === 'bust';
                     const rowClass = p.resultClass || '';
                     const isHostPlayer = p.isHost && dealerMode === 'human';
-                    const playerScoreStr = isBust ? '💥' : p.total + ' 點';
+                    
+                    // ===== 修改：如果是莊家（房主），顯示莊家的最終點數 =====
+                    let playerScoreStr;
+                    if (isHostPlayer) {
+                        playerScoreStr = finalDealerTotal + ' 點'; // 使用頂部計算好的 finalDealerTotal
+                        if (dealer.isBust) playerScoreStr = '💥';
+                    } else {
+                        playerScoreStr = isBust ? '💥' : p.total + ' 點';
+                    }
+                    // ==========================================================
+
                     const deltaStr = p.chipsDelta > 0 ? '+' + p.chipsDelta.toLocaleString() + ' Gil' : (p.chipsDelta < 0 ? p.chipsDelta.toLocaleString() + ' Gil' : '0 Gil');
                     const deltaColor = p.chipsDelta > 0 ? '#ffd966' : (p.chipsDelta < 0 ? '#ff6464' : '#b48cff');
                     
@@ -1692,6 +1713,7 @@
                         '<span class="result-score" style="color:' + deltaColor + '; font-size:0.9rem;">' + deltaStr + '</span>' +
                         '</div>';
                 });
+                // ... (以下維持原樣)
                 resultList.innerHTML = html;
 
                 const winRate = rec.total > 0 ? Math.round((rec.wins / rec.total) * 100) : 0;
