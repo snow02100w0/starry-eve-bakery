@@ -2045,7 +2045,7 @@ async function loadAllFromSupabase(){
       gameCardRange = (loadedStats && typeof loadedStats.game_card_range === 'string' && loadedStats.game_card_range.trim())
         ? loadedStats.game_card_range.trim()
         : '1-22';
-      window._rawCardStats = loadedStats;
+            window._rawCardStats = loadedStats;
     } else {
       ownerTipCache = 0;
       D.home = {title: DEFAULT_DATA.home.title, desc: DEFAULT_DATA.home.desc};
@@ -2057,8 +2057,9 @@ async function loadAllFromSupabase(){
       cardStats = {};
       for(let i=1; i<=21; i++) cardStats[i] = { stars:3, attr:'star', job:'baker', title:'', desc:'' };
       window._rawCardStats = null;
+      gameCardRange = '1-22';        // ← 新增：只在無資料時給預設
     }
-    gameCardRange = '1-22';
+    // gameCardRange = '1-22';       // ← 刪除這行
 
     if(loadedBackground) D.background = JSON.parse(JSON.stringify(loadedBackground));
 
