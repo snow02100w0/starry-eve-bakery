@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>星夕烘焙屋 · 星光遊戲大廳</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        /* ===== 基礎與大廳樣式 ===== */
+        :root {
+            --midnight: #0f1424;
+            --midnight-light: #1a2238;
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
+            --gold-dark: #b8942e;
+            --glass-bg: rgba(20, 28, 48, 0.55);
+            --glass-border: rgba(212, 175, 55, 0.45);
+            --text-main: #f0e6d0;
+            --text-dim: #a8a090;
+            --shadow-glow: 0 0 24px rgba(212, 175, 55, 0.25);
+            --radius-lg: 20px;
+            --radius-md: 14px;
+            --font-serif: 'Noto Serif TC', 'Zen Maru Gothic', serif;
+            --font-maru: 'Zen Maru Gothic', 'Noto Serif TC', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; width: 100%; overflow: hidden; }
+        body {
+            background-color: var(--midnight);
+            background-image:
+                radial-gradient(ellipse at 20% 10%, rgba(212, 175, 55, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 90%, rgba(100, 120, 200, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(30, 40, 70, 0.6) 0%, var(--midnight) 100%);
+            color: var(--text-main);
+            font-family: var(--font-maru);
+            display: flex; align-items: center; justify-content: center;
+            -webkit-font-smoothing: antialiased; user-select: none;
+        }
+        body::before {
+            content: ''; position: fixed; inset: 0;
+            background-image:
+                radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.7) 50%, transparent 50%),
+                radial-gradient(1px 1px at 30% 60%, rgba(255,255,255,0.5) 50%, transparent 50%),
+                radial-gradient(1.5px 1.5px at 55% 35%, rgba(255,255,255,0.8) 50%, transparent 50%),
+                radial-gradient(1px 1px at 75% 80%, rgba(255,255,255,0.4) 50%, transparent 50%),
+                radial-gradient(1px 1px at 90% 15%, rgba(255,255,255,0.6) 50%, transparent 50%),
+                radial-gradient(1.5px 1.5px at 45% 85%, rgba(255,255,255,0.5) 50%, transparent 50%),
+                radial-gradient(1px 1px at 65% 45%, rgba(255,255,255,0.7) 50%, transparent 50%),
+                radial-gradient(1px 1px at 15% 75%, rgba(255,255,255,0.5) 50%, transparent 50%);
+            background-repeat: no-repeat; animation: twinkle 8s ease-in-out infinite alternate;
+            pointer-events: none; z-index: 0;
+        }
+        @keyframes twinkle { 0% { opacity: 0.6; } 100% { opacity: 1; } }
+        #app { position: relative; z-index: 1; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 12px; overflow: hidden; }
+        .screen { display: flex; width: 100%; max-width: 1100px; height: 100%; max-height: 850px; flex-direction: column; align-items: center; justify-content: center; }
+        
+        .glass-panel {
+            background: var(--glass-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+            border: 1.5px solid var(--glass-border); border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-glow), inset 0 0 40px rgba(212, 175, 55, 0.04);
+            padding: 24px 28px; position: relative;
+        }
+        .glass-panel::before {
+            content: ''; position: absolute; inset: 6px;
+            border: 1px solid rgba(212, 175, 55, 0.2); border-radius: calc(var(--radius-lg) - 6px); pointer-events: none;
+        }
+
+        .game-title { font-family: var(--font-serif); font-weight: 700; font-size: clamp(1.6rem, 4vw, 2.4rem); letter-spacing: 0.12em; color: var(--gold-light); text-shadow: 0 0 20px rgba(212, 175, 55, 0.4), 0 2px 4px rgba(0,0,0,0.5); text-align: center; }
+        .game-subtitle { font-size: clamp(0.75rem, 1.6vw, 0.95rem); color: var(--text-dim); letter-spacing: 0.3em; text-align: center; margin-top: 6px; }
+        .gold-divider { height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 16px 0; border: none; }
+
+        .home-panel { width: 100%; max-width: 950px; display: flex; flex-direction: column; gap: 24px; padding: 40px 32px; }
+        .home-header { text-align: center; }
+        .home-header .game-title { font-size: clamp(2rem, 5vw, 3rem); }
+        .home-header .game-subtitle { font-size: clamp(0.9rem, 2vw, 1.1rem); letter-spacing: 0.4em; margin-top: 10px; }
+        
+        .home-cards { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+        .home-card {
+            flex: 1 1 280px; max-width: 320px; background: rgba(16, 22, 40, 0.7);
+            border: 1.5px solid rgba(212, 175, 55, 0.35); border-radius: var(--radius-lg);
+            padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center;
+            cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+            position: relative; overflow: hidden; text-decoration: none; color: inherit;
+        }
+        .home-card:hover { border-color: var(--gold); box-shadow: 0 0 30px rgba(212, 175, 55, 0.4), inset 0 0 20px rgba(212, 175, 55, 0.1); transform: translateY(-5px); }
+        .home-card-icon { font-size: 3rem; filter: drop-shadow(0 0 10px rgba(212,175,55,0.6)); }
+        .home-card h2 { font-family: var(--font-serif); font-size: 1.4rem; color: var(--gold-light); letter-spacing: 0.05em; }
+        .home-card p { font-size: 0.85rem; color: var(--text-dim); line-height: 1.6; }
+        .home-card .tags { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+        .home-card .tag { font-size: 0.7rem; padding: 2px 10px; border-radius: 12px; background: rgba(212, 175, 55, 0.15); border: 1px solid rgba(212, 175, 55, 0.4); color: var(--gold-light); }
+
+        .btn { background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(212, 175, 55, 0.08)); border: 1.5px solid var(--gold); color: var(--gold-light); border-radius: var(--radius-md); padding: 12px 24px; font-family: var(--font-maru); font-size: clamp(0.85rem, 2vw, 1rem); font-weight: 600; letter-spacing: 0.08em; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 0 12px rgba(212, 175, 55, 0.15); }
+        .btn:hover { background: linear-gradient(135deg, rgba(212, 175, 55, 0.35), rgba(212, 175, 55, 0.15)); box-shadow: 0 0 24px rgba(212, 175, 55, 0.35); transform: translateY(-1px); }
+        .btn-primary { background: linear-gradient(135deg, var(--gold), var(--gold-dark)); color: var(--midnight); border-color: var(--gold-light); font-weight: 700; }
+        .btn-small { padding: 8px 16px; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <section id="screen-home" class="screen active">
+            <div class="glass-panel home-panel">
+                <div class="home-header">
+                    <h1 class="game-title">星夕烘焙屋</h1>
+                    <p class="game-subtitle">✦ 星光遊戲大廳 ✦</p>
+                </div>
+                <hr class="gold-divider">
+                <div class="home-cards">
+                    <div class="home-card" id="home-card-bj">
+                        <div class="home-card-icon">🃏</div>
+                        <h2>星夕角色卡 21 點</h2>
+                        <p>1～5 人同桌連線，合作挑戰莊家！支援 AI 莊家與房主親自坐莊。</p>
+                        <div class="tags">
+                            <span class="tag">AI 莊家</span>
+                            <span class="tag">娛樂籌碼</span>
+                            <span class="tag">Blackjack 1.5x</span>
+                        </div>
+                    </div>
+                    <div class="home-card" id="home-card-duel">
+                        <div class="home-card-icon">⚔️</div>
+                        <h2>星光卡牌對決</h2>
+                        <p>雙人三戰兩勝，運用 Cost 9 能量、屬性相剋與職業技能戰勝對手！</p>
+                        <div class="tags">
+                            <span class="tag">Cost 9 能量</span>
+                            <span class="tag">屬性相剋</span>
+                            <span class="tag">烘焙屋職業技能</span>
+                        </div>
+                    </div>
+                    <div class="home-card" id="home-card-monopoly">
+                        <div class="home-card-icon">🎲</div>
+                        <h2>艾歐澤亞甜點大富翁</h2>
+                        <p>2～4 人同桌連線，擲骰買地、升級店鋪、抽取命運卡，爭奪甜點大亨寶座！</p>
+                        <div class="tags">
+                            <span class="tag">2～4 人派對</span>
+                            <span class="tag">房主裁判制</span>
+                            <span class="tag">同色壟斷加倍</span>
+                        </div>
+                    </div>
+                </div>
+                <div style="text-align:center; margin-top: 10px;">
+                    <button class="btn btn-small" id="btn-return-home">🏠 返回星夕烘焙屋</button>
+                </div>
+                <div style="text-align: center; font-size: 0.75rem; color: var(--text-dim); margin-top: 20px; line-height: 1.6; letter-spacing: 0.05em; padding: 0 20px;">
+                    <p>© SQUARE ENIX</p>
+                    <p>本網站為 FFXIV 玩家同人 RP 店家娛樂企劃（僅限遊戲內 Gil 互動，無任何現實貨幣營利），部分角色卡含 AI 輔助生成內容，僅供店內交流收藏。</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        document.getElementById('home-card-bj').addEventListener('click', () => { window.location.href = 'bj.html'; });
+        document.getElementById('home-card-duel').addEventListener('click', () => { window.location.href = 'duel.html'; });
+        document.getElementById('home-card-monopoly').addEventListener('click', () => { window.location.href = 'mono.html'; });
+        document.getElementById('btn-return-home').addEventListener('click', () => { window.location.href = 'home.html'; });
+    </script>
+</body>
+</html>
