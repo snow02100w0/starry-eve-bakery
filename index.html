@@ -4023,7 +4023,7 @@ function renderHistoryList(){
   }).join('');
 }
 function copyGachaCode(code, draws){
-  const msg = `感謝光臨星夕烘焙屋！這是您的神祕卡包序號：${code}（共 ${draws} 次抽卡機會），快去官網點擊右上「兌換卡包」拆開吧！`;
+  const msg = `/t <t> 感謝光臨星夕烘焙屋！這是您的神祕卡包序號：${code}（共 ${draws} 次抽卡機會），快去官網點擊右上「兌換卡包」拆開吧！`;
   navigator.clipboard.writeText(msg).then(()=> toast("已複製序號訊息！")).catch(err=>{ console.error('複製失敗', err); toast("複製失敗，請手動選取"); });
 }
 async function confirmOrder(id){
