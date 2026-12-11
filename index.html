@@ -2500,7 +2500,7 @@ async function renderTipWallets(){
     html += `<div class="wallet-card" style="grid-column: 1 / -1;">
       <div class="wallet-header"><div class="wallet-title">💰 我的個人收入錢包 (${escapeHtml(currentStaffName)})</div></div>
       <div class="wallet-amount">${myTipCache.toLocaleString()} <span style="font-size:16px;opacity:.6">Gil</span></div>
-      <div class="wallet-actions"><button class="btn" onclick="openCalc()">🧮 開啟小費累加計算機</button></div>
+      <div class="wallet-actions"><button class="btn" onclick="openCalc()">🧮 開啟收入累加計算機</button></div>
     </div>`;
   } else if(isOwner){
     const all = await rpcGetAllTips();
